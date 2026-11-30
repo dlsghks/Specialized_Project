@@ -29,16 +29,18 @@ function DemiRaceGallery() {
     const { gallery } = demiProfile;
     const photos = [...gallery.slice(lead), ...gallery.slice(0, lead)];
     return (
-        <section className="community-detail__section community-width" aria-labelledby="race-gallery-title">
+        <section className="community-detail__section community-width athlete-detail__carousel" aria-labelledby="race-gallery-title">
             <header className="community-detail__heading">
                 <h2 id="race-gallery-title">레이스 갤러리</h2>
-                <div className="community-athletes__arrows">
+            </header>
+            <div className="athlete-detail__carousel-track athlete-detail__carousel-track--gallery">
+                <div className="athlete-detail__gallery">
+                    {photos.map((photo) => <img src={photo.image} alt={photo.alt} loading="lazy" data-wide={photo.wide} key={photo.image} />)}
+                </div>
+                <div className="athlete-detail__carousel-arrows">
                     <button type="button" disabled={lead === 0} onClick={() => setLead(lead - 1)} aria-label="이전 레이스 사진"><ChevronLeft aria-hidden="true" /></button>
                     <button type="button" disabled={lead === gallery.length - 1} onClick={() => setLead(lead + 1)} aria-label="다음 레이스 사진"><ChevronRight aria-hidden="true" /></button>
                 </div>
-            </header>
-            <div className="athlete-detail__gallery">
-                {photos.map((photo) => <img src={photo.image} alt={photo.alt} loading="lazy" data-wide={photo.wide} key={photo.image} />)}
             </div>
             <p className="community-detail__sr-only" role="status">{photos[0].alt} · {lead + 1} / {gallery.length}</p>
         </section>
@@ -51,29 +53,31 @@ function DemiRaceKit() {
     const update = (swiper: SwiperClass) => setEdges({ start: swiper.isBeginning, end: swiper.isEnd });
 
     return (
-        <section className="community-detail__section community-width" aria-labelledby="race-kit-title">
+        <section className="community-detail__section community-width athlete-detail__carousel" aria-labelledby="race-kit-title">
             <header className="community-detail__heading">
                 <div><h2 id="race-kit-title">로드 우승 장비</h2><p>데미 볼러링의 로드 레이스 장비를 살펴보세요.</p></div>
             </header>
-            <Swiper className="athlete-detail__kit" slidesPerView={1.65} breakpoints={kitBreakpoints} spaceBetween={16} grabCursor watchSlidesProgress
-                speed={window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350}
-                onSwiper={(swiper) => { slider.current = swiper; update(swiper); }} onSlideChange={update} onProgress={update} onResize={update}>
-                {raceKit.map(({ key, id, name, detail, image, price }) => (
-                    <SwiperSlide key={key}>
-                        {({ isVisible }) => (
-                            <Link to={`/products/${id}`} className="athlete-detail__kit-card" tabIndex={isVisible ? undefined : -1}>
-                                <div><img src={image} alt="" loading="lazy" /></div>
-                                <h3>{name}</h3>
-                                <p>{detail}</p>
-                                <strong>{formatProductPrice(price)}</strong>
-                            </Link>
-                        )}
-                    </SwiperSlide>
-                ))}
-            </Swiper>
-            <div className="community-athletes__arrows athlete-detail__kit-arrows">
-                <button type="button" disabled={edges.start} onClick={() => slider.current?.slidePrev()} aria-label="이전 로드 장비"><ChevronLeft aria-hidden="true" /></button>
-                <button type="button" disabled={edges.end} onClick={() => slider.current?.slideNext()} aria-label="다음 로드 장비"><ChevronRight aria-hidden="true" /></button>
+            <div className="athlete-detail__carousel-track">
+                <Swiper className="athlete-detail__kit" slidesPerView={1.65} breakpoints={kitBreakpoints} spaceBetween={16} grabCursor watchSlidesProgress
+                    speed={window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350}
+                    onSwiper={(swiper) => { slider.current = swiper; update(swiper); }} onSlideChange={update} onProgress={update} onResize={update}>
+                    {raceKit.map(({ key, id, name, detail, image, price }) => (
+                        <SwiperSlide key={key}>
+                            {({ isVisible }) => (
+                                <Link to={`/products/${id}`} className="athlete-detail__kit-card" tabIndex={isVisible ? undefined : -1}>
+                                    <div><img src={image} alt="" loading="lazy" /></div>
+                                    <h3>{name}</h3>
+                                    <p>{detail}</p>
+                                    <strong>{formatProductPrice(price)}</strong>
+                                </Link>
+                            )}
+                        </SwiperSlide>
+                    ))}
+                </Swiper>
+                <div className="athlete-detail__carousel-arrows">
+                    <button type="button" disabled={edges.start} onClick={() => slider.current?.slidePrev()} aria-label="이전 로드 장비"><ChevronLeft aria-hidden="true" /></button>
+                    <button type="button" disabled={edges.end} onClick={() => slider.current?.slideNext()} aria-label="다음 로드 장비"><ChevronRight aria-hidden="true" /></button>
+                </div>
             </div>
         </section>
     );
