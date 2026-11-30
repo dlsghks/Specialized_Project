@@ -148,7 +148,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
                     <div>
                         <h2>{summary ? "선택 요약" : "구매 안내"}</h2>
                         {summary && <p>{summary}</p>}
-                        {page?.officialPurchaseOnly && <p>11월 30일 공식몰 표시가 기준입니다. 최신 가격과 재고는 공식몰에서 확인해 주세요.</p>}
+                        {page?.officialPurchaseOnly && <p>표시 가격과 재고는 달라질 수 있어요. 최신 정보는 공식몰에서 확인해 주세요.</p>}
                         {page?.priceFrom && <p>가상 주문에는 표시된 시작가가 적용됩니다.</p>}
                         {purchaseUrl && <a className="product-purchase__official" href={purchaseUrl} target="_blank" rel="noreferrer">공식몰에서 구매</a>}
                     </div>

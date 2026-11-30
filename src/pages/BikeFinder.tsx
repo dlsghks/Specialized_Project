@@ -66,6 +66,8 @@ type QuestionId = keyof typeof questions;
 type Answers = Partial<Record<QuestionId, number>>;
 const terrainQuestions = ["road", "gravel", "trail", "city"] as const;
 
+const budgetLimits = [499_999, 999_999, 2_499_999, 4_999_999, 9_999_999, Infinity];
+
 const images = `${import.meta.env.BASE_URL}images/`;
 const backgrounds: Record<QuestionId, string> = {
     rider: "home/rider-community-story.webp",
@@ -81,8 +83,8 @@ const backgrounds: Record<QuestionId, string> = {
 
 function getRecommendation(answers: Answers) {
     if (answers.rider === 1) {
-        if (answers.age === 0) return { id: "hotwalk", name: "Hotwalk", reason: "가볍게 균형 잡기를 연습하는 아이에게 어울려요.", photo: 7 };
-        if (answers.age === 2) return { name: "Jett 24", reason: "더 큰 휠이 필요한 어린이 라이더에게 어울려요." };
+        if (answers.age === 0) return { id: "hotwalk", name: "Hotwalk", reason: "가볍게 균형 잡기를 연습하는 아이에게 어울려요." };
+        if (answers.age === 2) return { id: "jett-24", name: "Jett 24", reason: "더 큰 휠이 필요한 어린이 라이더에게 어울려요." };
         return { id: "jett-20", name: "Jett 20", reason: "페달링을 익히고 동네에서 타기 시작하는 아이에게 어울려요." };
     }
     if (answers.assist === 0) return { id: "turbo-vado", name: "Turbo Vado SL 2 4.0", reason: "전기 어시스트가 필요한 일상 주행에 어울려요." };
@@ -99,17 +101,6 @@ function getRecommendation(answers: Answers) {
     return { id: "roubaix-sl8-comp", name: "Roubaix SL8 Comp", reason: "포장도로에서 오래 편하게 타고 싶은 라이더에게 어울려요." };
 }
 
-function FinderPhoto({ photo, image, label }: { photo?: number; image?: string; label: string }) {
-    if (image) return <div className="bike-finder__photo"><img src={image} alt={label} /></div>;
-    if (photo === undefined) return null;
-
-    return (
-        <div className="bike-finder__photo bike-finder__photo--preview" role="img" aria-label={label}>
-            <div style={{ backgroundImage: `url("${images}bike-finder/wireframe-photos.webp")`, backgroundPosition: `center ${photo * 100 / 9}%` }} />
-        </div>
-    );
-}
-
 export const BikeFinder = () => {
     const [answers, setAnswers] = useState<Answers>({});
     const [index, setIndex] = useState(0);
@@ -124,11 +115,11 @@ export const BikeFinder = () => {
     const step = steps[index];
     const question: Question = questions[step];
     const bike = getRecommendation(answers);
-    const product = bike.id ? bikes.find(({ id }) => id === bike.id) : undefined;
-    const productUrl = product ? `/products/${product.id}` : "/products";
+    const product = bikes.find(({ id }) => id === bike.id);
+    const productUrl = product ? `/products/${product.id}` : kids ? "/products?category=아동용" : "/products";
     const productImage = product?.image;
-    const hasPhoto = Boolean(bike.photo !== undefined || productImage);
-    const photo = <FinderPhoto photo={bike.photo} image={productImage} label={bike.name} />;
+    const photo = productImage && <div className="bike-finder__photo"><img src={productImage} alt={bike.name} /></div>;
+    const exceedsBudget = product?.price != null && answers.budget !== undefined && product.price > budgetLimits[answers.budget];
     const background = screen !== "questions"
         ? kids ? backgrounds.age : backgrounds[terrainQuestions[answers.terrain ?? 0]]
         : kids && step === "budget" ? backgrounds.city : backgrounds[step];
@@ -202,12 +193,14 @@ export const BikeFinder = () => {
                         <ul className="bike-finder__tags" aria-label="선택한 답변">
                             {steps.map((id) => <li key={id}>{questions[id].options[answers[id] ?? 0].label}</li>)}
                         </ul>
-                        <article className="bike-finder__result" data-photo={hasPhoto}>
+                        <article className="bike-finder__result" data-photo={Boolean(productImage)}>
                             {photo}
                             <div>
                                 <span className="bike-finder__eyebrow">추천 자전거</span>
                                 <h2>{bike.name}</h2><p>{bike.reason}</p>
                                 {product && <strong className="bike-finder__price">{formatProductPrice(product.price)}</strong>}
+                                {exceedsBudget && <p>이 모델의 가격은 선택한 예산보다 높아요.</p>}
+                                {product?.page?.officialPurchaseOnly && <p>구매 가능 여부는 상품 상세의 공식몰 링크에서 확인해 주세요.</p>}
                                 <div className="bike-finder__actions">
                                     <button type="button" onClick={() => setScreen("size")}>내 사이즈 찾기</button>
                                     <Link to={productUrl}>{product ? "상품 보기" : "상품 둘러보기"}</Link>
@@ -241,7 +234,7 @@ export const BikeFinder = () => {
                     </section>
                 )}
                 {screen === "ride" && (
-                    <article className="bike-finder__result" data-photo={hasPhoto}>
+                    <article className="bike-finder__result" data-photo={Boolean(productImage)}>
                         {photo}
                         <div><h2>{bike.name}</h2><p>가까운 매장과 시승 예약을 확인해 보세요.</p>
                             <div className="bike-finder__actions"><Link to="/dealers/reserve">시승 예약</Link><Link to="/dealers">대리점 찾기</Link></div>

@@ -1,6 +1,6 @@
 import { officialSaleListings } from "./saleListings";
 import { studioBikePhoto } from "./studioBikePhotos";
-import { hotwalk, jett20 } from "./kidsProducts";
+import { hotwalk, jett20, jett24 } from "./kidsProducts";
 import { additionalBikes } from "./additionalBikes";
 import { stumpjumper } from "./mountainProducts";
 import { roadProducts } from "./roadProducts";
@@ -39,6 +39,7 @@ export const bikes: readonly Product[] = [
     ...roadProducts,
     stumpjumper,
     jett20,
+    jett24,
     hotwalk,
     ...additionalBikes,
 ];
