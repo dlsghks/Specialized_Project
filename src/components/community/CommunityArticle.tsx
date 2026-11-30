@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Minus, Play, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { communityGuides, communityImages, officialCommunity } from "../../data/community";
-import { detailPhoto, radialStory } from "../../data/communityDetails";
+import { detailPhoto, radialStory, storyBodySections } from "../../data/communityDetails";
 import { communityStories, storySearch, storyTagLabel, type Story } from "../../data/communityStories";
 import { DetailNavigation, DetailShare } from "./CommunityDetailActions";
 
@@ -14,20 +14,20 @@ const tableOfContents = [
     { id: "radial-faq", name: "자주 묻는 질문" },
 ];
 
-function StoryContents() {
-    const [active, setActive] = useState(() => window.location.hash.slice(1) || tableOfContents[0].id);
+function StoryContents({ sections }: { sections: readonly { id: string; name: string }[] }) {
+    const [active, setActive] = useState(() => window.location.hash.slice(1) || sections[0].id);
 
     useEffect(() => {
-        const sync = () => setActive(window.location.hash.slice(1) || tableOfContents[0].id);
+        const sync = () => setActive(window.location.hash.slice(1) || sections[0].id);
         window.addEventListener("hashchange", sync);
         return () => window.removeEventListener("hashchange", sync);
-    }, []);
+    }, [sections]);
 
     return (
         <aside className="story-detail__side">
             <nav aria-labelledby="article-contents-title">
                 <h2 id="article-contents-title">목차</h2>
-                {tableOfContents.map(({ id, name }) => (
+                {sections.map(({ id, name }) => (
                     <a href={`#${id}`} key={id} aria-current={active === id ? "location" : undefined}>
                         {name}
                     </a>
@@ -63,7 +63,7 @@ function RadialArticle() {
     return (
         <>
             <div className="story-detail__section story-detail__opening community-width">
-                <StoryContents />
+                <StoryContents sections={tableOfContents} />
                 <section id="radial-casing" className="story-detail__copy">
                     <span className="community-detail__eyebrow">01</span>
                     <h2>{tableOfContents[0].name}</h2>
@@ -187,6 +187,30 @@ function RelatedStories({ entry }: { entry: Story }) {
     );
 }
 
+function StoryBody({ entry, guideCategory }: { entry: Story; guideCategory?: string }) {
+    const sections = [
+        { id: "story-intro", name: "소개", text: entry.summary },
+        ...(storyBodySections[entry.id] ?? []),
+    ];
+
+    return (
+        <div className="story-detail__section story-detail__opening community-width">
+            <StoryContents sections={sections} />
+            <div className="story-detail__body">
+                {sections.map(({ id, name, text }) => (
+                    <section id={id} className="story-detail__copy" key={id}>
+                        <h2>{name}</h2>
+                        <p>{text}</p>
+                    </section>
+                ))}
+                <a className="community-detail__button" href={officialCommunity + entry.id}>
+                    {guideCategory ? "공식 가이드 읽기" : "공식 원문 읽기"} <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+            </div>
+        </div>
+    );
+}
+
 export function CommunityArticle({ entry, guideCategory, returnToStories }: { entry: Story; guideCategory?: string; returnToStories: string }) {
     const isRadial = entry.id === radialStory.id;
     return (
@@ -207,12 +231,7 @@ export function CommunityArticle({ entry, guideCategory, returnToStories }: { en
                     </div>
                 </div>
             </header>
-            {isRadial ? <RadialArticle /> : (
-                <div className="story-detail__section story-detail__copy story-detail__summary">
-                    <p>{entry.summary}</p>
-                    <a className="community-detail__button" href={officialCommunity + entry.id}>{guideCategory ? "공식 가이드 읽기" : "공식 원문 읽기"} <ArrowUpRight size={16} aria-hidden="true" /></a>
-                </div>
-            )}
+            {isRadial ? <RadialArticle /> : <StoryBody entry={entry} guideCategory={guideCategory} />}
             <div className="community-detail__meta story-detail__article-width story-detail__meta">
                 <div className="community-detail__chips">
                     <span>태그</span>
