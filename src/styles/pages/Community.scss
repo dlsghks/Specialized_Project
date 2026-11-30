@@ -55,29 +55,33 @@
     }
 }
 
-.community-nav { background: #f2f2f2; }
+.community-nav { background: #fff; }
 
 .community-nav__inner {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1.25rem;
+    border-bottom: 1px solid #dedede;
     font-size: clamp(.8rem, .95vw, 1rem);
 
     nav {
-        display: flex;
-        align-items: stretch;
-        gap: clamp(1rem, 2.1vw, 2.5rem);
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(6, minmax(max-content, 1fr));
+        gap: clamp(.35rem, 1.35vw, 1.5rem);
         min-width: 0;
         overflow-x: auto;
-        scrollbar-width: thin;
+        scrollbar-width: none;
         white-space: nowrap;
     }
 
     nav > :is(a, span) {
         display: flex;
         align-items: center;
-        min-height: 3.65rem;
+        justify-content: center;
+        min-height: clamp(3rem, 4.25vw, 4.8rem);
+        padding-inline: .65rem;
+        font-weight: 700;
         border-block-end: 2px solid transparent;
         color: #545454;
     }
@@ -85,11 +89,12 @@
     nav [aria-disabled="true"] { color: #737373; }
     nav a:is(:hover, [aria-current]) { color: #171717; }
     nav a:focus-visible { outline-offset: -3px; }
-    nav [aria-current] { border-color: var(--community-accent); font-weight: 800; }
-    > p { flex-shrink: 0; color: var(--community-muted); font-variant-numeric: tabular-nums; }
+    nav [aria-current] { border-color: var(--community-accent); color: var(--community-accent); }
 }
 
 .community-content { padding: clamp(1.15rem, 1.85vw, 2rem) 0 clamp(3.6rem, 7vw, 8rem); }
+
+.community-content__tools { color: var(--community-muted); margin-bottom: 1rem; }
 
 .community-story-tools {
     display: flex;
@@ -277,13 +282,10 @@
 }
 
 @media (max-width: 860px) {
-    .community-nav__inner:has(.community-story-tools) { flex-wrap: wrap; gap: 0; }
-    .community-nav__inner:has(.community-story-tools) nav { width: 100%; }
     .community-story-tools { width: 100%; justify-content: space-between; padding: .55rem 0; }
 }
 
 @media (max-width: 639px) {
-    .community-nav__inner > p { display: none; }
     .community-guides__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.25rem; }
 }
 
