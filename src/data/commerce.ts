@@ -35,6 +35,7 @@ type Shop = { cart: CartItem[]; orders: Order[] };
 export type OrderRequest = {
     id: string;
     items: CartItem[];
+    singleItem?: boolean;
     shipping: ShippingMethod;
     pickupStore?: string;
     payment: PaymentMethod;
@@ -182,7 +183,10 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
         if (current.orders.some(({ id }) => id === request.id)) return current;
 
         const ids = new Set(request.items.map(({ id }) => id));
-        const items = current.cart.filter(({ id }) => ids.has(id));
+        const selected = current.cart.filter(({ id }) => ids.has(id));
+        const items = request.singleItem && selected.length === 1
+            ? selected.map((item) => ({ ...item, quantity: 1 }))
+            : selected;
         const reviewed = new Map(request.items.map((item) => [item.id, item]));
         if (!items.length || items.length !== request.items.length ||
             items.some(({ id, quantity, price }) => quantity !== reviewed.get(id)?.quantity || price !== reviewed.get(id)?.price) ||
@@ -199,7 +203,14 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
             payment: request.payment,
             totals: calculateTotals(items, request.coupon, request.points),
         };
-        return { cart: current.cart.filter(({ id }) => !ids.has(id)), orders: [order, ...current.orders] };
+        const cart = current.cart.flatMap((item) => {
+            if (!ids.has(item.id)) return [item];
+            if (request.singleItem && selected.length === 1 && item.quantity > 1) {
+                return [{ ...item, quantity: item.quantity - 1 }];
+            }
+            return [];
+        });
+        return { cart, orders: [order, ...current.orders] };
     });
     return state.orders.find(({ id }) => id === request.id)!;
 }

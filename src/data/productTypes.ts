@@ -14,7 +14,6 @@ export type ProductDetailData = {
     colors?: readonly { name: string; swatch: string; gallery?: readonly ProductPhoto[]; purchaseUrl?: string }[];
     sizes?: readonly { value: ProductSize; available?: boolean }[];
     pickupOnly?: boolean;
-    officialPurchaseOnly?: boolean;
     priceFrom?: boolean;
     equipmentGallery?: boolean;
     purchaseUrl?: string;
