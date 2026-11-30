@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
 import { showcaseProductIds } from "../data/showcaseProducts";
+import { studioBikePhoto } from "../data/studioBikePhotos";
 import { photoFramingStyle } from "../data/photoFraming";
 import { DealerFinder } from "./Dealers";
 import { bikePhoto, customizeBikes } from "./customizeBikes";
@@ -12,7 +13,6 @@ import "../styles/pages/Home.scss";
 
 const base = import.meta.env.BASE_URL + "images/";
 const homeImages = base + "home/";
-const productDetail = "/products/4293533";
 const equipment = "/products?type=equipment";
 const showcaseBikes = customizeBikes.map((bike) => ({
     id: bike.id,
@@ -49,10 +49,10 @@ const parts = [
 const stories = [
     {
         title: "오르막에서 다시 속도를 붙이기 편했어요.", text: "늘 타던 언덕에서 잠깐 속도를 줄였다가 다시 페달을 밟아 봤어요.",
-        caption: "한강라이더 · 시승 후기 · 54 사이즈", bike: grades[0], image: homeImages + "rider-community-story.webp",
+        caption: "한강라이더 · 시승 후기 · 54 사이즈", bike: grades[0], productId: "4293533", bikeImage: grades[0].image, image: homeImages + "rider-community-story.webp",
     },
-    { title: "길이 달라지면 라이딩도 달라져요", text: "자주 달리는 길과 라이딩 스타일에 맞는 자전거를 찾아보세요.", bike: grades[1], image: base + "customize/categories/road.webp" },
-    { title: "주말에 함께 달릴 코스를 찾아서", text: "라이더들과 함께 나누는 새로운 길과 주행 이야기를 둘러보세요.", bike: grades[2], image: homeImages + "hero-community.webp" },
+    { title: "길이 달라지면 라이딩도 달라져요", text: "자주 달리는 길과 라이딩 스타일에 맞는 자전거를 찾아보세요.", caption: "스토리 · 가이드 · 로드 자전거", bike: grades[1], productId: "4293534", bikeImage: studioBikePhoto("tarmac-s-level", grades[1].image, "측면").image, image: base + "customize/categories/road.webp" },
+    { title: "주말에 함께 달릴 코스를 찾아서", text: "라이더들과 함께 나누는 새로운 길과 주행 이야기를 둘러보세요.", caption: "라이더 커뮤니티 · 주말 라이딩", bike: grades[2], productId: "4293529", bikeImage: studioBikePhoto("tarmac-comp", grades[2].image, "측면").image, image: homeImages + "hero-community.webp" },
 ];
 
 const wrap = (index: number, count: number) => (index + count) % count;
@@ -262,7 +262,7 @@ export const Home = () => {
                                         {storyLabel}
                                     </Link>
                                 </div>
-                                {story.caption && <p className="home-community__caption">{story.caption}</p>}
+                                <p className="home-community__caption">{story.caption}</p>
                                 <h3>{story.title}</h3>
                                 <p>{story.text}</p>
                                 <Link className="home-community__read" to="/community">후기 읽기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
@@ -273,11 +273,9 @@ export const Home = () => {
                                         <h3>{story.bike.name}</h3>
                                         <p>{story.bike.specs.slice(0, 3).join(" · ")}</p>
                                     </div>
-                                    {story.bike.url
-                                        ? <a className="home-community__detail" href={story.bike.url}>모델 자세히 보기 <ChevronRight size={16} aria-hidden="true" /></a>
-                                        : <Link className="home-community__detail" to={productDetail}>모델 자세히 보기 <ChevronRight size={16} aria-hidden="true" /></Link>}
+                                    <Link className="home-community__detail" to={`/products/${story.productId}`}>모델 자세히 보기 <ChevronRight size={16} aria-hidden="true" /></Link>
                                 </div>
-                                <img src={story.bike.image} alt={story.bike.name} loading="lazy" />
+                                <img src={story.bikeImage} alt={story.bike.name} loading="lazy" />
                             </div>
                         </article>
                         <div className="home-community__aside home-community__aside--next" aria-hidden="true">

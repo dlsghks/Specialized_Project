@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { catalogBikeTransform } from "../../data/catalogBikeFraming";
 import { formatProductPrice } from "../../data/products";
 import type { Product } from "../../data/productTypes";
 
@@ -35,10 +36,11 @@ export function ProductCard({ product, compared, compareDisabled, onCompare }: P
     return (
         <li>
             <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
-                {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} alt="" loading="lazy" decoding="async"
+                {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
                     onError={({ currentTarget }) => {
                         if (!fallback || currentTarget.getAttribute("src") === fallback) return;
                         currentTarget.removeAttribute("srcset");
+                        currentTarget.style.transform = catalogBikeTransform(id, true) ?? "";
                         currentTarget.src = fallback;
                     }} /> : <>제품 이미지<span aria-hidden="true">● ● ●</span></>}
             </Link>
