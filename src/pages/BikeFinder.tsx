@@ -85,14 +85,16 @@ function getRecommendation(answers: Answers) {
         if (answers.age === 2) return { name: "Jett 24", reason: "더 큰 휠이 필요한 어린이 라이더에게 어울려요." };
         return { id: "jett-20", name: "Jett 20", reason: "페달링을 익히고 동네에서 타기 시작하는 아이에게 어울려요.", image: `${images}bike-finder/jett-20.webp` };
     }
-    if (answers.assist === 0) return { id: "turbo-vado", name: "Turbo Vado", reason: "전기 어시스트가 필요한 일상 주행에 어울려요." };
-    if (answers.terrain === 1) return { id: "4294829", name: "Crux 5 S-Level", reason: "그래블과 비포장을 빠르게 달리는 라이딩에 어울려요." };
+    if (answers.assist === 0) return { id: "turbo-vado", name: "Turbo Vado SL 2 4.0", reason: "전기 어시스트가 필요한 일상 주행에 어울려요." };
+    if (answers.terrain === 1) return answers.gravel === 0
+        ? { id: "4294829", name: "Crux 5 S-Level", reason: "그래블과 비포장을 빠르게 달리는 라이딩에 어울려요." }
+        : { id: "4223512", name: "Diverge 4 Comp Alloy", reason: "비포장길 탐험과 장거리 그래블 라이딩에 어울려요." };
     if (answers.terrain === 2) return answers.trail === 2
         ? { id: "4293955", name: "S-Works Demo 11", reason: "가파르고 거친 다운힐 코스를 위한 자전거예요." }
         : answers.trail === 0
-            ? { id: "chisel", name: "Chisel", reason: "크로스컨트리 코스에 어울려요." }
+            ? { id: "4263610", name: "Rockhopper Comp", reason: "크로스컨트리 코스에 어울려요." }
             : { id: "stumpjumper", name: "Stumpjumper 15 EVO Alloy", reason: "기복이 큰 트레일에 어울려요." };
-    if (answers.terrain === 3) return { id: "sirrus-x", name: "Sirrus X", reason: "출퇴근과 일상 주행에 어울려요." };
+    if (answers.terrain === 3) return { id: "sirrus-x", name: "Sirrus X 3.0", reason: "출퇴근과 일상 주행에 어울려요." };
     if (answers.road === 0) return { id: "4293533", name: "Tarmac SL9", reason: "속도와 반응성을 중시하는 포장도로 라이더에게 어울려요." };
     return { id: "roubaix-sl8-comp", name: "Roubaix SL8 Comp", reason: "포장도로에서 오래 편하게 타고 싶은 라이더에게 어울려요." };
 }

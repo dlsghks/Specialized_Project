@@ -28,21 +28,51 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery, ligh
     const [{ view, direction, previousView }, setGallery] = useState({
         view: 0, direction: 0, previousView: null as number | null,
     });
+    const request = useRef(0);
+    const [fallbackViews, setFallbackViews] = useState<readonly number[]>([]);
     const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
     const zoom = useRef<HTMLDialogElement>(null);
-    const selected = gallery[view];
-    const outgoing = previousView === null ? undefined : gallery[previousView];
+    const resolvePhoto = (index: number) => {
+        const photo = gallery[index];
+        return photo?.fallbackImage && fallbackViews.includes(index)
+            ? { ...photo, image: photo.fallbackImage, blendBackground: true }
+            : photo;
+    };
+    const selected = resolvePhoto(view);
+    const outgoing = previousView === null ? undefined : resolvePhoto(previousView);
     const hasMultipleViews = gallery.length > 1;
     const selectedPhotoName = [name, colorName, selected?.label].filter(Boolean).join(" · ");
 
-    const moveGallery = (offset: number) => {
+    const moveGallery = async (offset: number) => {
         if (!offset || !hasMultipleViews) return;
-        setGallery((current) => ({
-            ...current,
-            previousView: current.view,
-            view: (current.view + offset + gallery.length) % gallery.length,
+        const next = (view + offset + gallery.length) % gallery.length;
+        const photo = resolvePhoto(next);
+        const sequence = ++request.current;
+        const preload = new Image();
+        preload.src = photo.image;
+
+        try {
+            await preload.decode();
+        } catch {
+            if (!photo.fallbackImage) return;
+            preload.src = photo.fallbackImage;
+            try {
+                await preload.decode();
+            } catch {
+                return;
+            }
+        }
+
+        if (sequence !== request.current) return;
+        if (preload.getAttribute("src") !== gallery[next].image && !fallbackViews.includes(next)) {
+            setFallbackViews([...fallbackViews, next]);
+        }
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setGallery({
+            previousView: reducedMotion ? null : view,
+            view: next,
             direction: Math.sign(offset),
-        }));
+        });
     };
 
     const startSwipe = (event: PointerEvent<HTMLDivElement>) => {
