@@ -114,7 +114,6 @@ export function Community() {
                         <Link to="?tab=store-reviews" aria-current={tab === "store-reviews" ? "page" : undefined}>매장 체험 후기</Link>
                         <Link to="?tab=stories" aria-current={tab === "stories" ? "page" : undefined}>스토리 · 가이드</Link>
                         <Link to="?tab=athletes" aria-current={tab === "athletes" ? "page" : undefined}>선수</Link>
-                        <a href={tab === "all" ? "#community-news" : officialCommunity + "stories"}>뉴스 · 이벤트</a>
                     </nav>
                 </div>
             </div>
