@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { AthleteRow } from "../components/community/AthleteRow";
 import { CommunityOverview } from "../components/community/CommunityOverview";
+import { StoreReviews } from "../components/community/StoreReviews";
 import { StoryListing } from "../components/community/StoryListing";
 import { athleteGroups, communityGuides, communityImages, officialCommunity } from "../data/community";
 import { communityStories, storySearch, storyTags } from "../data/communityStories";
@@ -12,6 +13,11 @@ const communityHeroes = {
         image: "overview/rider-community-hero.webp",
         title: "라이더 커뮤니티",
         description: "스페셜라이즈드와 함께하는 라이더들의 이야기",
+    },
+    "store-reviews": {
+        image: "overview/dealer-interior.webp",
+        title: "매장 체험 후기",
+        description: "시승, 사이즈 상담과 정비까지 매장에서의 경험을 살펴보세요.",
     },
     stories: {
         image: "stories-hero.webp",
@@ -56,7 +62,7 @@ export function Community() {
     const [params, setParams] = useSearchParams();
     const { hash } = useLocation();
     const requestedTab = params.get("tab");
-    const tab = requestedTab === "athletes" || requestedTab === "stories" ? requestedTab : "all";
+    const tab = requestedTab === "athletes" || requestedTab === "stories" || requestedTab === "store-reviews" ? requestedTab : "all";
     const hero = communityHeroes[tab];
     const discipline = tab === "athletes" ? athleteGroups.find((group) => group.id === params.get("discipline")) : undefined;
     const visibleGroups = discipline ? [discipline] : athleteGroups;
@@ -70,11 +76,8 @@ export function Community() {
     const menu = useRef<HTMLElement>(null);
 
     useLayoutEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
-
-    useLayoutEffect(() => {
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+        else window.scrollTo(0, 0);
     }, [hash, tab]);
 
     useLayoutEffect(() => {
@@ -101,17 +104,9 @@ export function Community() {
                 <div className="community-nav__inner community-width">
                     <nav aria-label="커뮤니티 메뉴" ref={menu}>
                         <Link to="?tab=all" aria-current={tab === "all" ? "page" : undefined}>전체</Link>
-                        {tab === "all" ? (
-                            <>
-                                <a href="#community-purchase-reviews">구매자 사용 후기</a>
-                                <a href="#community-store-reviews">매장 방문 후기</a>
-                            </>
-                        ) : (
-                            <>
-                                <span aria-disabled="true" title="준비 중">구매자 사용 후기</span>
-                                <span aria-disabled="true" title="준비 중">매장 방문 후기</span>
-                            </>
-                        )}
+                        {tab === "all" ? <a href="#community-purchase-reviews">구매자 사용 후기</a>
+                            : <span aria-disabled="true" title="준비 중">구매자 사용 후기</span>}
+                        <Link to="?tab=store-reviews" aria-current={tab === "store-reviews" ? "page" : undefined}>매장 체험 후기</Link>
                         <Link to="?tab=stories" aria-current={tab === "stories" ? "page" : undefined}>스토리 · 가이드</Link>
                         <Link to="?tab=athletes" aria-current={tab === "athletes" ? "page" : undefined}>선수</Link>
                         <a href={tab === "all" ? "#community-news" : officialCommunity + "stories"}>뉴스 · 이벤트</a>
@@ -141,6 +136,7 @@ export function Community() {
                     </nav>
                 )}
                 {tab === "all" && <CommunityOverview />}
+                {tab === "store-reviews" && <StoreReviews />}
                 {tab === "athletes" && (
                     <div className="community-roster">
                         {visibleGroups.map((group) => <AthleteRow key={group.id} group={group} filtered={Boolean(discipline)} />)}
