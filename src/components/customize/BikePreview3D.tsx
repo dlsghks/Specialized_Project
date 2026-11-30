@@ -148,7 +148,7 @@ export default function BikePreview3D({ kind, color, parts, part, overview, zoom
     const host = useRef<HTMLDivElement>(null);
     const viewer = useRef<ReturnType<typeof createViewer> | null>(null);
     const firstView = useRef(true);
-    const previousView = useRef<{ part?: PartKind; overview: boolean } | undefined>(undefined);
+    const previousView = useRef<{ kind: BikeKind; part?: PartKind; overview: boolean; zoom: number; cameraReset: number } | undefined>(undefined);
     const partPose = useRef<CameraPose | undefined>(undefined);
     const { tire, wheel, handlebar, saddle } = parts;
 
@@ -179,10 +179,16 @@ export default function BikePreview3D({ kind, color, parts, part, overview, zoom
         if (previous?.part !== part) partPose.current = undefined;
         else if (overview && !previous?.overview) partPose.current = current.getPose();
 
-        const restore = !overview && previous?.overview && previous.part === part ? partPose.current : undefined;
-        current.setView(kind, overview ? undefined : part, zoom, firstView.current, restore);
+        let pose = !overview && previous?.overview && previous.part === part ? partPose.current : undefined;
+        const zoomOnly = previous && previous.kind === kind && previous.part === part && previous.overview === overview
+            && previous.cameraReset === cameraReset && previous.zoom !== zoom;
+        if (zoomOnly) {
+            pose = current.getPose();
+            pose.position.sub(pose.target).multiplyScalar(previous.zoom / zoom).add(pose.target);
+        }
+        current.setView(kind, overview ? undefined : part, zoom, firstView.current || zoomOnly, pose);
         if (!overview) partPose.current = undefined;
-        previousView.current = { part, overview };
+        previousView.current = { kind, part, overview, zoom, cameraReset };
         firstView.current = false;
     }, [kind, part, overview, zoom, cameraReset]);
 

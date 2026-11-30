@@ -340,7 +340,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                             onClick={() => { setShow3D(!show3D); setZoom(1); }}>{show3D ? "제품 사진" : "3D 보기"}</button>}
                         <button type="button" aria-label="확대" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn /></button>
                         <button type="button" aria-label="축소" disabled={zoom <= .7} onClick={() => setZoom(Math.max(.7, zoom - .15))}><ZoomOut /></button>
-                        <button type="button" aria-label={cameraButtonLabel} title={cameraButtonLabel} onClick={toggleCameraView}><RotateCcw /></button>
+                        <button type="button" aria-label={cameraButtonLabel} title={cameraButtonLabel} disabled={!show3D} onClick={toggleCameraView}><RotateCcw /></button>
                     </div>
                 </section>
                 <div className="bike-build__summary-slot">
