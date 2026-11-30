@@ -71,7 +71,6 @@ for (const catalog of Object.values(customizeParts)) {
                 page: {
                     gallery,
                     purchaseUrl: productUrl,
-                    officialPurchaseOnly: true,
                     priceFrom: detail?.priceFrom,
                     equipmentGallery: true,
                     highlights: detail?.specifications.slice(0, 2),

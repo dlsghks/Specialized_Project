@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ProductGallery } from "../components/products/ProductGallery";
 import { ProductDetailSections } from "../components/products/ProductDetailSections";
 import { addCartItem } from "../data/commerce";
@@ -17,6 +17,8 @@ export function ProductDetail() {
 
 function ProductDetailView({ product }: { product: Product }) {
     const { hash } = useLocation();
+    const navigate = useNavigate();
+    const purchasePending = useRef(false);
     const page = product.page;
     const colors = page?.colors ?? [];
     const sizes = page?.sizes ?? [];
@@ -29,7 +31,7 @@ function ProductDetailView({ product }: { product: Product }) {
     const color = colors[colorIndex];
     const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image }] : []);
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
-    const canAddToCart = product.price !== null && !page?.officialPurchaseOnly;
+    const canPurchase = product.price !== null;
     const needsSize = sizes.length > 0 && size === null;
     const summary = [color?.name, sizes.length ? size ?? "사이즈 미선택" : null, page?.pickupOnly ? "매장 수령" : null]
         .filter((value) => value != null).join(" / ");
@@ -46,12 +48,15 @@ function ProductDetailView({ product }: { product: Product }) {
         geometryPanel.current.scrollIntoView();
     };
 
-    const addProduct = async () => {
-        if (page?.officialPurchaseOnly || product.price === null || needsSize || adding) return;
+    const addProduct = async (buyNow: boolean) => {
+        if (product.price === null || needsSize || purchasePending.current) return;
+        purchasePending.current = true;
         setAdding(true);
+        setPurchaseStatus("");
+        const id = JSON.stringify([product.id, color?.name, size]);
         try {
             await addCartItem({
-                id: JSON.stringify([product.id, color?.name, size]),
+                id,
                 productId: product.id,
                 name: product.name,
                 price: product.price,
@@ -59,11 +64,13 @@ function ProductDetailView({ product }: { product: Product }) {
                 image: gallery[0]?.image,
                 pickupOnly: page?.pickupOnly,
                 options: [color ? `색상 ${color.name}` : "", size === null ? "" : `사이즈 ${size}`].filter(Boolean),
-            });
-            setPurchaseStatus("added");
+            }, buyNow);
+            if (buyNow) navigate("/checkout", { state: { buyNowId: id } });
+            else setPurchaseStatus("added");
         } catch {
             setPurchaseStatus("error");
         } finally {
+            purchasePending.current = false;
             setAdding(false);
         }
     };
@@ -125,24 +132,24 @@ function ProductDetailView({ product }: { product: Product }) {
                         </div>
                     </div>
                 )}
-                {(summary || purchaseUrl || product.price !== null) && (
-                    <div className="product-purchase">
-                        {summary ? <div><h2>선택 요약</h2><p>{summary}</p></div> : <div><h2>구매 안내</h2></div>}
-                        <div className="product-purchase__actions">
-                            {canAddToCart && (
-                                <button type="button" disabled={needsSize || adding} onClick={() => { void addProduct(); }}>장바구니 담기</button>
-                            )}
-                            {purchaseUrl && (needsSize
-                                ? <button type="button" disabled>바로 구매</button>
-                                : <a href={purchaseUrl} target="_blank" rel="noreferrer">공식몰에서 구매</a>)}
-                        </div>
-                        {purchaseStatus && (
-                            <p className="product-purchase__status" role="status">
-                                {purchaseStatus === "added" ? <>장바구니에 담았어요. <Link to="/cart">장바구니 보기</Link></> : "장바구니에 담지 못했어요. 다시 시도해 주세요."}
-                            </p>
-                        )}
+                <div className="product-purchase">
+                    <div>
+                        <h2>{summary ? "선택 요약" : "구매 안내"}</h2>
+                        {summary && <p>{summary}</p>}
+                        {page?.priceFrom && <p>가상 주문에는 표시된 시작가가 적용됩니다.</p>}
+                        {purchaseUrl && <a className="product-purchase__official" href={purchaseUrl} target="_blank" rel="noreferrer">공식몰에서 구매</a>}
                     </div>
-                )}
+                    <div className="product-purchase__actions">
+                        <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
+                        <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding}
+                            onClick={() => { void addProduct(true); }}>바로 구매</button>
+                    </div>
+                    {purchaseStatus && (
+                        <p className="product-purchase__status" role="status">
+                            {purchaseStatus === "added" ? <>장바구니에 담았어요. <Link to="/cart">장바구니 보기</Link></> : "상품을 담지 못했어요. 다시 시도해 주세요."}
+                        </p>
+                    )}
+                </div>
             </section>
 
             {page && <ProductDetailSections page={page} size={size} geometryPanel={geometryPanel} />}

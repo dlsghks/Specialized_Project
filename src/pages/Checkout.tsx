@@ -18,7 +18,11 @@ export function Checkout() {
     const location = useLocation();
     const { cart } = useShop();
     const selectedIds: unknown = location.state?.selectedIds;
-    const items = Array.isArray(selectedIds) ? cart.filter(({ id }) => selectedIds.includes(id)) : cart;
+    const buyNowId: unknown = location.state?.buyNowId;
+    const singleItem = typeof buyNowId === "string";
+    const items = singleItem
+        ? cart.filter(({ id }) => id === buyNowId).map((item) => ({ ...item, quantity: 1 }))
+        : Array.isArray(selectedIds) ? cart.filter(({ id }) => selectedIds.includes(id)) : cart;
     const pickupOnly = items.some((item) => item.pickupOnly);
     const [shipping, setShipping] = useState<ShippingMethod>(pickupOnly ? "pickup" : "delivery");
     const fulfillment = pickupOnly ? "pickup" : shipping;
@@ -47,7 +51,7 @@ export function Checkout() {
         setCartChanged(false);
         setReview({
             id: createOrderId(), items, shipping: fulfillment, pickupStore: fulfillment === "pickup" ? store : undefined,
-            payment, coupon: couponApplied, points,
+            payment, coupon: couponApplied, points, singleItem,
         });
         paymentDialog.current?.showModal();
     };
