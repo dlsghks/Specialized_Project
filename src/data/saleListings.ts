@@ -33,3 +33,25 @@ export const officialSaleListings: readonly Product[] = listings.map(
         page: { purchaseUrl: `https://www.specialized.com${path}`, officialPurchaseOnly: true },
     }),
 );
+
+// Equipment can suit multiple riding disciplines.
+export const saleEquipmentDisciplines: Readonly<Partial<Record<string, readonly string[]>>> = {
+    "1000297900": ["mountain"],
+    "1000208618": ["road", "gravel"],
+    "1000150973": ["road", "gravel", "mountain"],
+    "1000135009": ["road"],
+    "1000256681": ["road"],
+    "199014": ["mountain", "gravel"],
+    "1000234003": ["mountain"],
+    "1000208938": ["road"],
+    "1000148879": ["road", "gravel", "mountain"],
+    "216654": ["road", "gravel"],
+    "1000233896": ["mountain"],
+    "1000207922": ["road", "gravel", "city"],
+    "220707": ["gravel"],
+    "1000217829": ["mountain"],
+    "1000148806": ["road", "gravel", "city"],
+    "220884": ["gravel", "city"],
+    "1000094913": ["road", "gravel", "mountain", "city"],
+    "172045": ["road", "gravel", "mountain", "city"],
+};

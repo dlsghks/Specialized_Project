@@ -15,6 +15,8 @@ const [sWorksFrame] = frames;
 const [, sLevel, comp] = grades;
 const sl9Filters = { 사이즈: ["49", "52", "54", "56", "58"], 소재: ["카본"], 브랜드: ["스램"], 구성: ["2x", "11 · 12 · 13-Speed"] };
 
+const bikeCategories = new Set(["로드", "산악", "그래블", "액티브", "아동용"]);
+
 export const bikes: readonly Product[] = [
     tarmacProduct,
     ...showcaseProducts,
@@ -42,6 +44,7 @@ export const bikes: readonly Product[] = [
     jett24,
     hotwalk,
     ...additionalBikes,
+    ...officialSaleListings.filter(({ category }) => bikeCategories.has(category)),
 ];
 
 const equipmentParts = new Map<string, Product>();
@@ -72,6 +75,7 @@ for (const catalog of Object.values(customizeParts)) {
 
 export const equipment: readonly Product[] = [
     ...equipmentParts.values(),
+    ...officialSaleListings.filter(({ category }) => !bikeCategories.has(category)),
     {
         id: "4293537", name: sWorksFrame.name, category: "프레임셋", price: sWorksFrame.price, detail: sWorksFrame.detail,
         image: sWorksFrame.image, filters: { 사이즈: ["49", "52", "54", "56"], 컬러: ["검은색"], 소재: ["카본"] },
@@ -85,7 +89,7 @@ export const equipment: readonly Product[] = [
     { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000, image: gearAssets + "S-Works_Ares2.webp" },
 ];
 
-export const products = [...bikes, ...equipment, ...officialSaleListings];
+export const products = [...bikes, ...equipment];
 export const saleProducts = products.filter(({ price, listPrice }) =>
     price !== null && listPrice !== undefined && listPrice > price);
 export const won = new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" });
