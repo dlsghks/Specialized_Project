@@ -251,7 +251,7 @@ export const Home = () => {
                     <ul className="home-components">
                         {parts.map(({ name, label, image }) => (
                             <li key={name}>
-                                <Link to={equipment} aria-label={label + " 장비 둘러보기"}>
+                                <Link to={equipment + "&category=" + encodeURIComponent(label)} aria-label={label + " 장비 둘러보기"}>
                                     <span className="home-components__media"><img src={image} alt="" loading="lazy" /></span>
                                     <div><span><strong>{name}</strong><span>{label}</span></span><ArrowRight size={19} aria-hidden="true" /></div>
                                 </Link>
