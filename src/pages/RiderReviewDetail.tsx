@@ -6,6 +6,7 @@ import { ReviewStars, RiderReviewCards } from "../components/community/RiderRevi
 import { formatProductPrice, products } from "../data/products";
 import { riderReviewImage, riderReviewList, riderReviewPath, riderReviews, type RiderReview } from "../data/riderReviews";
 import { NotFound } from "./NotFound";
+import "../styles/pages/Community.scss";
 
 const riderFields = ["키", "인심", "구매 사이즈", "라이딩 경력", "라이딩 빈도", "주 코스"];
 const scoreFields = ["승차감", "무게감", "핸들링"];
