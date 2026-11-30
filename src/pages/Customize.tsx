@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
@@ -9,6 +9,8 @@ import { photoFramingStyle } from "../data/photoFraming";
 import { gearImage, type GearItem } from "./gearCart";
 import { bikePhoto, customizeBikes, customizeCategories, type CustomizeBike, type FrameColor } from "./customizeBikes";
 import { partImage, partSteps, type PartCatalog, type PartKind } from "./customizeParts";
+
+const BikePreview3D = lazy(() => import("../components/customize/BikePreview3D"));
 
 const firstPartStep = 4;
 const steps = ["CATEGORY", "MODEL", "SIZE", "COLOR", ...partSteps.map(({ label }) => label), "추천 장비"];
@@ -177,7 +179,8 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     };
     const selectPart = (kind: PartKind, id: string | null) => {
         setBuild((current) => ({ ...current, parts: { ...current.parts, [kind]: id } }));
-        advance();
+        setOverviewStep(null);
+        setCameraReset((current) => current + 1);
     };
     const [summaryOpen, setSummaryOpen] = useState(draft?.summaryOpen ?? true);
 
@@ -192,6 +195,15 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
 
     const [helpOpen, setHelpOpen] = useState(false);
     const [zoom, setZoom] = useState(1);
+    const [show3D, setShow3D] = useState(true);
+    const [webGLUnavailable, setWebGLUnavailable] = useState(false);
+    const [cameraReset, setCameraReset] = useState(0);
+    const [overviewStep, setOverviewStep] = useState<number | null>(null);
+    const partFocus = overviewStep === step ? undefined : activePart?.key;
+    const on3DUnavailable = useCallback(() => {
+        setShow3D(false);
+        setWebGLUnavailable(true);
+    }, []);
     const [notice, setNotice] = useState("");
     const { cart: cartItems } = useShop();
     const [addingBike, setAddingBike] = useState(false);
@@ -281,25 +293,35 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                         </div>
                         <ul>
                             <li><span><List size={20} aria-hidden="true" /></span><div><strong>옵션 선택</strong><p>아래 메뉴에서 항목을 고르고 원하는 옵션을 선택하세요.</p></div></li>
-                            <li><span><RotateCcw size={20} aria-hidden="true" /></span><div><strong>3D 화면 조작</strong><p>버튼으로 제품 이미지를 확대하거나 축소하세요.</p></div></li>
-                            <li><span><Eye size={20} aria-hidden="true" /></span><div><strong>선택 결과 확인</strong><p>선택한 옵션은 오른쪽 SUMMARY에 반영돼요. 사진이 준비된 컬러는 미리보기에서도 확인할 수 있어요.</p></div></li>
+                            <li><span><RotateCcw size={20} aria-hidden="true" /></span><div><strong>3D 화면 조작</strong><p>드래그해서 자전거를 돌려보세요. 부품 단계에서는 해당 부품을 가까이 보여드려요.</p></div></li>
+                            <li><span><Eye size={20} aria-hidden="true" /></span><div><strong>선택 결과 확인</strong><p>선택한 옵션은 오른쪽 SUMMARY에 반영돼요. 3D 미리보기에서 컬러와 부품을 확인할 수 있어요.</p></div></li>
                         </ul>
                         <Link to="/support"><MessageCircle size={19} aria-hidden="true" /> 고객 지원 연결 <ChevronRight size={19} aria-hidden="true" /></Link>
                     </section>
-                    <div className="bike-build__stage">
-                        <div className="bike-build__stage-photo" style={{ scale: zoom }}>
-                            <img key={stageColor.image ?? basePhoto} src={stageColor.image ?? basePhoto} width={900} height={506}
-                                alt={stageColor.image ? `${model} · ${stageColor.name}` : model} style={photoFramingStyle(stageColor.framing)} />
-                        </div>
+                    <div className="bike-build__stage" data-view={show3D ? "3d" : "photo"}>
+                        {show3D ? (
+                            <Suspense fallback={<p role="status">3D 미리보기를 준비하고 있어요.</p>}>
+                                <BikePreview3D kind={bike.categoryId} color={build.color ?? 0} parts={build.parts}
+                                    focus={partFocus} zoom={zoom} cameraReset={cameraReset} onUnavailable={on3DUnavailable} />
+                            </Suspense>
+                        ) : (
+                            <div className="bike-build__stage-photo" style={{ scale: zoom }}>
+                                <img key={stageColor.image ?? basePhoto} src={stageColor.image ?? basePhoto} width={900} height={506}
+                                    alt={stageColor.image ? `${model} · ${stageColor.name}` : model} style={photoFramingStyle(stageColor.framing)} />
+                            </div>
+                        )}
                     </div>
-                    {!previewColor.image && <p className="bike-build__preview-status" role="status">선택한 컬러의 사진은 준비 중이에요. 기본 사진을 표시하고 있어요.</p>}
-                    {failedColor === requestedColor && stageColor !== requestedColor &&
+                    {webGLUnavailable && <p className="bike-build__mode-note" role="status">이 브라우저에서는 사진으로 미리보기를 표시해요.</p>}
+                    {show3D && <p className="bike-build__mode-note">3D 데모 · 드래그하여 회전</p>}
+                    {!show3D && !previewColor.image && <p className="bike-build__preview-status" role="status">선택한 컬러의 사진은 준비 중이에요. 기본 사진을 표시하고 있어요.</p>}
+                    {!show3D && failedColor === requestedColor && stageColor !== requestedColor &&
                         <p className="bike-build__preview-status" role="status">컬러 사진을 불러오지 못했어요. 이전 사진을 표시하고 있어요.</p>}
                     <div className="bike-build__controls" aria-label="미리보기 조작">
-                        <button type="button" disabled aria-label="3D 회전 준비 중" title="3D 회전 준비 중"><RotateCcw /></button>
+                        {!webGLUnavailable && <button className="bike-build__view-mode" type="button" aria-pressed={show3D}
+                            onClick={() => { setShow3D(!show3D); setZoom(1); }}>{show3D ? "제품 사진" : "3D 보기"}</button>}
                         <button type="button" aria-label="확대" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn /></button>
                         <button type="button" aria-label="축소" disabled={zoom <= .7} onClick={() => setZoom(Math.max(.7, zoom - .15))}><ZoomOut /></button>
-                        <button type="button" aria-label="미리보기 초기화" onClick={() => setZoom(1)}><RotateCcw /></button>
+                        <button type="button" aria-label="전체 보기 및 시점 초기화" onClick={() => { setZoom(1); setOverviewStep(step); setCameraReset((current) => current + 1); }}><RotateCcw /></button>
                     </div>
                 </section>
                 <div className="bike-build__summary-slot">
@@ -385,8 +407,12 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                 </button>
                             ))}
                         </div>
-                        <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
-                            onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
+                        <div className="bike-build__part-actions">
+                            <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
+                                onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
+                            <button className="bike-build__finish" type="button" disabled={build.parts[activePart.key] === undefined}
+                                onClick={() => { setOverviewStep(null); setZoom(1); advance(); }}>다음 단계 <ChevronRight size={16} aria-hidden="true" /></button>
+                        </div>
                     </div>
                 )}
                 {step === gearStep && (
