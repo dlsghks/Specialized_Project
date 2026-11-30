@@ -115,6 +115,7 @@
 
 .catalog__photo {
     position: relative;
+    overflow: hidden;
     display: grid;
     place-items: center;
     aspect-ratio: 1.5;
