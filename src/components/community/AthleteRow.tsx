@@ -3,12 +3,32 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
-import { athleteImage, type AthleteGroup } from "../../data/community";
+import { athleteImage, type Athlete, type AthleteGroup } from "../../data/community";
 
 const breakpoints = {
     640: { slidesPerView: 3 },
     980: { slidesPerView: 4 },
 };
+
+export function AthleteCard({ athlete, tabIndex }: { athlete: Athlete; tabIndex?: number }) {
+    return (
+        <Link className="community-athlete" to={`/community/${athlete.id}`} aria-label={`${athlete.name} 프로필 보기`} tabIndex={tabIndex}>
+            <div className="community-athlete__photo">
+                <img src={athleteImage(athlete.id)} alt="" loading="lazy" draggable={false} />
+                <div className="community-athlete__overlay" aria-hidden="true">
+                    <span>{athlete.team}</span>
+                    <strong>{athlete.name}</strong>
+                    <span className="community-athlete__cta">프로필 보기</span>
+                </div>
+            </div>
+            <div className="community-card-meta">
+                <span>{athlete.country}</span>
+                <h3>{athlete.name}</h3>
+                <span>{athlete.team}</span>
+            </div>
+        </Link>
+    );
+}
 
 export function AthleteRow({ group, filtered }: { group: AthleteGroup; filtered: boolean }) {
     const slider = useRef<SwiperClass | null>(null);
@@ -56,22 +76,7 @@ export function AthleteRow({ group, filtered }: { group: AthleteGroup; filtered:
                 onBreakpoint={updateView} onSlideChange={updateView}>
                 {group.athletes.map((athlete) => (
                     <SwiperSlide key={athlete.id}>
-                        {({ isVisible }) => <Link className="community-athlete" to={`/community/${athlete.id}`}
-                            aria-label={`${athlete.name} 프로필 보기`} tabIndex={isVisible ? undefined : -1}>
-                            <div className="community-athlete__photo">
-                                <img src={athleteImage(athlete.id)} alt="" loading="lazy" draggable={false} />
-                                <div className="community-athlete__overlay" aria-hidden="true">
-                                    <span>{athlete.team}</span>
-                                    <strong>{athlete.name}</strong>
-                                    <span className="community-athlete__cta">프로필 보기</span>
-                                </div>
-                            </div>
-                            <div className="community-card-meta">
-                                <span>{athlete.country}</span>
-                                <h3>{athlete.name}</h3>
-                                <span>{athlete.team}</span>
-                            </div>
-                        </Link>}
+                        {({ isVisible }) => <AthleteCard athlete={athlete} tabIndex={isVisible ? undefined : -1} />}
                     </SwiperSlide>
                 ))}
             </Swiper>
