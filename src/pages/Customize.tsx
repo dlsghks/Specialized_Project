@@ -3,6 +3,7 @@ import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
 import { addCartItem, gearCartId, gearCartItem, useShop } from "../data/commerce";
+import { studioPhotoProps } from "../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../data/photoFraming";
 
 import { gearImage, type GearItem } from "./gearCart";
@@ -75,10 +76,10 @@ function BuildSteps({ step, furthestStep, onSelect }: { step: number; furthestSt
     );
 }
 
-function OptionPhoto({ src, scale }: { src: string; scale?: number }) {
+function OptionPhoto({ src, scale, removeBackground }: { src: string; scale?: number; removeBackground?: boolean }) {
     return (
         <span className="bike-build__option-photo">
-            <img src={src} alt="" width={640} height={360} style={{ scale }} />
+            <img key={src} src={src} {...studioPhotoProps({ image: src, removeBackground })} alt="" width={640} height={360} style={{ scale }} />
         </span>
     );
 }
@@ -96,7 +97,7 @@ function CategoryOptions({ categoryId, onSelect }: { categoryId?: string; onSele
 function ModelOption({ bike, onSelect }: { bike: CustomizeBike; onSelect?: () => void }) {
     return (
         <Link className="bike-build__option bike-build__bike-card" to={`/customize/${bike.id}`} state={{ modelSelected: true }} onClick={onSelect}>
-            <OptionPhoto src={bikePhoto(bike.image)} />
+            <OptionPhoto src={bike.colors[0].image ?? bikePhoto(bike.image)} />
             <strong>{bike.name}</strong>
         </Link>
     );
@@ -378,7 +379,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                             {catalog[activePart.key].map(({ id, name, thumbnailScale }) => (
                                 <button key={id} className="bike-build__option bike-build__bike-card bike-build__part-card"
                                     type="button" aria-pressed={build.parts[activePart.key] === id} onClick={() => selectPart(activePart.key, id)}>
-                                    <OptionPhoto src={partImage(id)} scale={thumbnailScale} />
+                                    <OptionPhoto src={partImage(id)} scale={thumbnailScale} removeBackground />
                                     <strong>{name}</strong>
                                     {build.parts[activePart.key] === id && <span className="bike-build__part-selected" aria-hidden="true"><Check size={13} /> 선택됨</span>}
                                 </button>
@@ -399,7 +400,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                 {gear.map(({ name, image }) => (
                                     <li key={image}>
                                         <div className="bike-build__gear-media">
-                                            <OptionPhoto src={gearImage(image)} />
+                                            <OptionPhoto src={gearImage(image)} removeBackground />
                                             <button className="bike-build__gear-detail" type="button" aria-label={`${name} 상세보기`} onClick={() => {
                                                 setGearDetail({ name, image });
                                                 gearDialog.current?.showModal();
@@ -423,7 +424,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                 <form method="dialog"><button aria-label="상세보기 닫기"><X size={20} aria-hidden="true" /></button></form>
                 {gearDetail && <>
                     <h2>{gearDetail.name}</h2>
-                    <img src={gearImage(gearDetail.image)} alt={gearDetail.name} />
+                    <img key={gearDetail.image} src={gearImage(gearDetail.image)} {...studioPhotoProps({ image: gearImage(gearDetail.image), removeBackground: true })} alt={gearDetail.name} />
                 </>}
             </dialog>
         </article>
