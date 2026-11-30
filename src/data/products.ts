@@ -1,3 +1,4 @@
+import { additionalBikes } from "./additionalBikes";
 import { stumpjumper } from "./mountainProducts";
 import { roadProducts } from "./roadProducts";
 import { showcaseProducts } from "./showcaseProducts";
@@ -38,18 +39,10 @@ export const bikes: readonly Product[] = [
         },
     },
     ...roadProducts,
-    {
-        id: "chisel", name: "Chisel", category: "산악", price: 2800000,
-        filters: { 사이즈: ["S", "M", "L", "XL"], 컬러: ["녹색"], 소재: ["알루미늄"], 브랜드: ["시마노"], 구성: ["1x", "11 · 12 · 13-Speed"] },
-    },
     stumpjumper,
     { id: "jett-20", name: "Jett 20", category: "아동용", price: 540000 },
-    {
-        id: "sirrus-x", name: "Sirrus X", category: "액티브", price: 1250000,
-        filters: { 사이즈: ["XS", "S", "M", "L"], 컬러: ["회색"], 소재: ["알루미늄"], 브랜드: ["마이크로시프트"], 구성: ["1x"] },
-    },
     { id: "hotwalk", name: "Hotwalk", category: "아동용", price: 320000 },
-    { id: "turbo-vado", name: "Turbo Vado", category: "액티브", price: 5500000 },
+    ...additionalBikes,
 ];
 
 const equipmentParts = new Map<string, Product>();
