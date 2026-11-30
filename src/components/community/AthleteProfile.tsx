@@ -3,7 +3,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import { athleteImage, officialCommunity, type Athlete, type AthleteGroup } from "../../data/community";
-import { demiProfile, detailPhoto } from "../../data/communityDetails";
+import { athleteProfiles, demiProfile, detailPhoto } from "../../data/communityDetails";
 import { communityStories, storySearch } from "../../data/communityStories";
 import { formatProductPrice, products } from "../../data/products";
 import { colors, tarmacProduct } from "../../pages/productTarmac";
@@ -24,9 +24,8 @@ const raceKit = [
 
 const kitBreakpoints = { 540: { slidesPerView: 2.5 }, 850: { slidesPerView: 3.4 }, 1200: { slidesPerView: 4.45 } };
 
-function DemiRaceGallery() {
+function AthleteRaceGallery({ gallery }: { gallery: readonly { image: string; alt: string; wide: boolean }[] }) {
     const [lead, setLead] = useState(0);
-    const { gallery } = demiProfile;
     const photos = [...gallery.slice(lead), ...gallery.slice(0, lead)];
     return (
         <section className="community-detail__section community-width athlete-detail__carousel" aria-labelledby="race-gallery-title">
@@ -83,9 +82,23 @@ function DemiRaceKit() {
     );
 }
 
+function AthleteResults({ results }: { results: readonly { race: string; years: string; result: string }[] }) {
+    return (
+        <section className="community-detail__section community-width" aria-labelledby="athlete-results-title">
+            <header className="community-detail__heading"><h2 id="athlete-results-title">성적 <strong>{results.length}</strong></h2></header>
+            <ul className="athlete-detail__results">
+                {results.map(({ race, years, result }) => (
+                    <li key={race}><div><span>{years}</span><h3>{race}</h3></div><b>{result}</b></li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
 export function AthleteProfile({ athlete, group }: { athlete: Athlete; group: AthleteGroup }) {
     const isDemi = athlete.id === "demi-vollering";
     const name = isDemi ? demiProfile.name : athlete.name;
+    const profile = isDemi ? demiProfile : athleteProfiles[athlete.id];
     const story = communityStories.find(({ id, tags }) => id === athlete.id && tags.includes("athletes-pro-cycling"));
     const position = group.athletes.indexOf(athlete);
     const previous = group.athletes.at((position || group.athletes.length) - 1);
@@ -131,26 +144,21 @@ export function AthleteProfile({ athlete, group }: { athlete: Athlete; group: At
 
             <section className="community-detail__section community-width athlete-detail__story" aria-labelledby="athlete-story-title">
                 <div><span className="community-detail__eyebrow">STORY</span>
-                    <h2 id="athlete-story-title">{isDemi ? demiProfile.title : `${name}의 이야기`}</h2>
+                    <h2 id="athlete-story-title">{profile?.title ?? `${name}의 이야기`}</h2>
                 </div>
                 <div className="athlete-detail__bio">
-                    {isDemi ? demiProfile.bio.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+                    {profile ? profile.bio.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
                         : <p>{story?.summary ?? `${athlete.team} 소속 ${group.label} 선수입니다.`}</p>}
                     {story && !isDemi && <Link to={`/community/stories/${story.id}`}>스토리 읽기 <ArrowUpRight size={15} aria-hidden="true" /></Link>}
                 </div>
             </section>
 
+            {profile?.results.length ? <AthleteResults results={profile.results} /> : null}
+
+            {isDemi && <AthleteRaceGallery gallery={demiProfile.gallery} />}
+
             {isDemi && (
                 <>
-                    <section className="community-detail__section community-width" aria-labelledby="athlete-results-title">
-                        <header className="community-detail__heading"><h2 id="athlete-results-title">성적 <strong>{demiProfile.results.length}</strong></h2></header>
-                        <ul className="athlete-detail__results">
-                            {demiProfile.results.map(({ race, years, result }) => (
-                                <li key={race}><div><span>{years}</span><h3>{race}</h3></div><b>{result}</b></li>
-                            ))}
-                        </ul>
-                    </section>
-                    <DemiRaceGallery />
                     <section className="athlete-detail__feature" aria-labelledby="featured-bike-title">
                         <div className="athlete-detail__feature-inner community-width">
                             <div className="athlete-detail__feature-copy">
@@ -198,7 +206,7 @@ export function AthleteProfile({ athlete, group }: { athlete: Athlete; group: At
                         <Link to={list}>전체 선수 보기</Link>
                     </header>
                     <div className="community-guides__grid">
-                        {group.athletes.slice(0, 4).map((entry) => <AthleteCard key={entry.id} athlete={entry} />)}
+                        {group.athletes.filter(({ id }) => id !== athlete.id).slice(0, 4).map((entry) => <AthleteCard key={entry.id} athlete={entry} />)}
                     </div>
                 </section>
             </div>

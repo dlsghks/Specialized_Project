@@ -75,3 +75,38 @@ export const radialStory = {
         },
     ],
 };
+
+export const athleteProfiles: Partial<Record<string, {
+    title: string;
+    bio: string[];
+    results: { race: string; years: string; result: string }[];
+}>> = {
+    "lotte-kopecky": {
+        title: "로드와 트랙을 넘나드는 올라운더",
+        bio: ["로테 코페키는 로드와 트랙 모두에서 활약하는 벨기에 선수입니다. 자갈길과 짧고 가파른 오르막이 섞인 클래식 레이스에서도 여러 차례 우승했습니다."],
+        results: [
+            { race: "여자 엘리트 로드 세계선수권", years: "2023 · 2024", result: "우승" },
+            { race: "투어 오브 플랜더스", years: "2022 · 2023 · 2025", result: "우승" },
+            { race: "스트라데 비앙케", years: "2022 · 2024", result: "우승" },
+        ],
+    },
+    "loic-bruni": {
+        title: "다운힐 월드컵에서 쌓아 올린 기록",
+        bio: ["로익 브루니는 프랑스의 다운힐 선수입니다. 주니어 세계선수권에서 우승한 뒤 엘리트 부문에서도 세계선수권과 월드컵 종합 우승을 여러 차례 차지했습니다."],
+        results: [
+            { race: "UCI 엘리트 다운힐 세계선수권", years: "2015 · 2017 · 2018 · 2019 · 2022", result: "우승" },
+            { race: "UCI 엘리트 다운힐 월드컵", years: "2019 · 2021 · 2023 · 2024", result: "종합 우승" },
+        ],
+    },
+};
+
+export const storyBodySections: Partial<Record<string, readonly { id: string; name: string; text: string }[]>> = {
+    "best-road-bikes": [
+        { id: "ride-style", name: "라이딩 목적부터 정하기", text: "레이스와 빠른 그룹 라이딩이 목표라면 타막처럼 속도를 중시한 모델을 살펴보세요. 거친 포장도로를 오래 달린다면 루베의 안정적인 자세와 승차감이 더 잘 맞을 수 있습니다." },
+        { id: "road-bike-models", name: "입문과 장거리 주행에 맞는 모델", text: "첫 로드 자전거로는 알레처럼 접근성이 좋은 알루미늄 모델을 고려할 수 있습니다. 장거리에서도 가벼운 주행 감각을 선호한다면 에이토스 2도 비교해 보세요." },
+    ],
+    "demo-11-creator-story": [
+        { id: "demo-prototype", name: "모건 힐에서 시작된 프로토타입", text: "Demo 11 개발은 스페셜라이즈드의 모건 힐 혁신 센터에서 시작됐습니다. 팀은 시제품을 만들고 실제 다운힐 레이스에서 얻은 피드백을 다음 설계에 반영했습니다." },
+        { id: "demo-racing", name: "선수와 개발팀이 함께 만든 자전거", text: "로익 브루니와 핀 아일스는 레이스 현장에서 자전거를 타며 연구개발팀과 개선점을 공유했습니다. 공식 영상은 실험 단계의 시제품이 월드컵 무대에 오르기까지의 과정을 다룹니다." },
+    ],
+};

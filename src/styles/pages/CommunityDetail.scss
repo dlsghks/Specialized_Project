@@ -383,9 +383,13 @@
         h2 + p { margin-top: 1rem; }
     }
 
-    &__article-width > &__copy, &__summary { width: min(100%, 55rem); margin-inline: auto; }
-    &__summary { padding-inline: 1.25rem; }
-    &__summary p { margin: 0 0 1.4rem; }
+    &__article-width > &__copy { width: min(100%, 55rem); margin-inline: auto; }
+    &__body {
+        display: grid;
+        justify-items: start;
+        gap: clamp(1.35rem, 3vw, 3rem);
+        min-width: 0;
+    }
 
     &__callout {
         margin-top: clamp(1.5rem, 2.3vw, 2.8rem);
