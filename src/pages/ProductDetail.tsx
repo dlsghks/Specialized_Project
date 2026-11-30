@@ -81,7 +81,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
     return (
         <article className="product-detail">
             <ProductGallery key={galleryVersion} name={product.name} subtitle={page?.subtitle ?? product.detail ?? product.category}
-                badge={page?.badge} colorName={color?.name} gallery={gallery} equipment={page?.equipmentGallery} />
+                badge={page?.badge} colorName={color?.name} gallery={gallery} light={page?.lightGallery} />
 
             <section className="product-order product-detail__content" aria-labelledby="product-name">
                 <div className="product-options">
@@ -118,6 +118,12 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
                         </div>
                     )}
                     <div className="product-order__price">
+                        {product.listPrice && product.price !== null && product.listPrice > product.price && (
+                            <p className="product-order__discount">
+                                <del>{formatProductPrice(product.listPrice)}</del>
+                                <span>{Math.round((1 - product.price / product.listPrice) * 100)}% 할인</span>
+                            </p>
+                        )}
                         <strong>{formatProductPrice(product.price, page?.priceFrom)}</strong>
                         {page?.reviews && <a href="#product-reviews">라이더 구매 후기</a>}
                     </div>

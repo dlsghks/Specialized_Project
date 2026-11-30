@@ -92,7 +92,7 @@ function getRecommendation(answers: Answers) {
         : { id: "chisel", name: "Chisel", reason: "산길과 트레일을 달리는 데 어울려요." };
     if (answers.terrain === 3) return { id: "sirrus-x", name: "Sirrus X", reason: "출퇴근과 일상 주행에 어울려요." };
     if (answers.road === 0) return { id: "4293533", name: "Tarmac SL9", reason: "속도와 반응성을 중시하는 포장도로 라이더에게 어울려요." };
-    return { id: "roubaix-sl8-comp", name: "Roubaix SL8 Comp", reason: "포장도로에서 오래 편하게 타고 싶은 라이더에게 어울려요.", image: `${images}bike-finder/roubaix-sl8-comp.webp` };
+    return { id: "roubaix-sl8-comp", name: "Roubaix SL8 Comp", reason: "포장도로에서 오래 편하게 타고 싶은 라이더에게 어울려요." };
 }
 
 function FinderPhoto({ photo, image, label }: { photo?: number; image?: string; label: string }) {
