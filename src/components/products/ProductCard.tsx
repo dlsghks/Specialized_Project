@@ -26,7 +26,7 @@ export function ProductCard({ product, compared, compareDisabled, onCompare }: P
                         onChange={(event) => onCompare(id, event.target.checked)} />
                 </label>
             </div>
-            <p>{detail ?? category} · {formatProductPrice(price)}</p>
+            <p>{detail ?? category} · {formatProductPrice(price, product.page?.priceFrom)}</p>
         </li>
     );
 }

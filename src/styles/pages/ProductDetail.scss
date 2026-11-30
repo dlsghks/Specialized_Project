@@ -30,6 +30,34 @@
     background: linear-gradient(180deg, #2d2e30 0%, #37393b 52%, #737678 76%, #fff 100%);
 }
 
+.product-detail__hero[data-equipment] {
+    background: linear-gradient(180deg, #e7e8e9, #f2f3f3 70%, #fff);
+
+    .product-gallery__heading {
+        color: #151515;
+
+        p { color: #454545; }
+    }
+
+    .product-gallery__controls button {
+        background: #fff7;
+
+        &[aria-pressed="true"] { border-color: #151515; }
+    }
+
+    .product-detail__dialog {
+        background: #edf0f0;
+
+        button { color: #fff; }
+        img { max-height: 75svh; }
+    }
+
+    img[data-blend-background] {
+        filter: brightness(1.06);
+        mix-blend-mode: multiply;
+    }
+}
+
 .product-gallery {
     position: relative;
     display: grid;

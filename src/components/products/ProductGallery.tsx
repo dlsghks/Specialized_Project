@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent, type SyntheticEvent } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { photoFramingStyle } from "../../data/photoFraming";
 import type { ProductPhoto } from "../../data/productTypes";
@@ -9,9 +9,22 @@ type ProductGalleryProps = {
     badge?: string;
     colorName?: string;
     gallery: readonly ProductPhoto[];
+    equipment?: boolean;
 };
 
-export function ProductGallery({ name, subtitle, badge, colorName, gallery }: ProductGalleryProps) {
+function photoProps(photo: ProductPhoto) {
+    return {
+        "data-blend-background": photo.blendBackground || undefined,
+        onError: (event: SyntheticEvent<HTMLImageElement>) => {
+            const image = event.currentTarget;
+            if (!photo.fallbackImage || image.getAttribute("src") === photo.fallbackImage) return;
+            image.dataset.blendBackground = "true";
+            image.src = photo.fallbackImage;
+        },
+    };
+}
+
+export function ProductGallery({ name, subtitle, badge, colorName, gallery, equipment }: ProductGalleryProps) {
     const [{ view, direction, previousView }, setGallery] = useState({
         view: 0, direction: 0, previousView: null as number | null,
     });
@@ -48,7 +61,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
     };
 
     return (
-        <div className="product-detail__hero">
+        <div className="product-detail__hero" data-equipment={equipment || undefined}>
             <section className="product-gallery" aria-label="상품 이미지">
                 <header className="product-gallery__heading">
                     {badge && <span>{badge}</span>}
@@ -65,7 +78,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
                         }}>
                         {outgoing && (
                             <div className="product-gallery__outgoing" key={outgoing.image + "-outgoing"} aria-hidden="true">
-                                <img src={outgoing.image} alt="" width={1440} height={810} draggable={false}
+                                <img src={outgoing.image} {...photoProps(outgoing)} alt="" width={1440} height={810} draggable={false}
                                     style={photoFramingStyle(outgoing.framing)} />
                             </div>
                         )}
@@ -73,7 +86,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
                             onAnimationEnd={() => setGallery((current) =>
                                 current.view === view ? { ...current, previousView: null } : current)}
                             key={selected.image}>
-                            <img src={selected.image} alt={selectedPhotoName} width={1440} height={810} fetchPriority="high" draggable={false}
+                            <img src={selected.image} {...photoProps(selected)} alt={selectedPhotoName} width={1440} height={810} fetchPriority="high" draggable={false}
                                 style={photoFramingStyle(selected.framing)} />
                         </div>
                     </div>
@@ -86,9 +99,9 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
                             <button className="product-gallery__previous" type="button" aria-label="이전 이미지" onClick={() => moveGallery(-1)}><ChevronLeft aria-hidden="true" /></button>
                             <button className="product-gallery__next" type="button" aria-label="다음 이미지" onClick={() => moveGallery(1)}><ChevronRight aria-hidden="true" /></button>
                             <div className="product-gallery__controls" role="group" aria-label="갤러리 사진 선택">
-                                {gallery.map(({ label, image, thumbnail, framing }, index) => (
-                                    <button key={label} type="button" aria-label={label} aria-pressed={view === index} onClick={() => moveGallery(index - view)}>
-                                        <img src={thumbnail ?? image} alt="" width={104} height={59} style={photoFramingStyle(framing)} />
+                                {gallery.map((photo, index) => (
+                                    <button key={photo.label} type="button" aria-label={photo.label} aria-pressed={view === index} onClick={() => moveGallery(index - view)}>
+                                        <img src={photo.thumbnail ?? photo.image} {...photoProps(photo)} alt="" width={104} height={59} style={photoFramingStyle(photo.framing)} />
                                     </button>
                                 ))}
                             </div>
@@ -100,7 +113,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
             {selected && <dialog className="product-detail__dialog" ref={zoom} aria-label="확대 이미지">
                 <form method="dialog"><button aria-label="확대 이미지 닫기"><X size={22} aria-hidden="true" /></button></form>
                 <div className="product-detail__dialog-photo">
-                    <img src={selected.image} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
+                    <img src={selected.image} {...photoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
                 </div>
             </dialog>}
         </div>

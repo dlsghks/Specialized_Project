@@ -241,10 +241,10 @@ function Catalog({ isEquipment, query, category, group }: {
                         </button>
                     </div>
                     <ul id="catalog-compare-slots" className="catalog-compare__slots" hidden={comparisonCollapsed}>
-                        {comparedProducts.map(({ id, name, price, image }) => (
+                        {comparedProducts.map(({ id, name, price, image, page }) => (
                             <li key={id} className="catalog-compare__product">
                                 <div className="catalog-compare__thumbnail" aria-hidden="true">{image && <img src={image} alt="" />}</div>
-                                <div><strong title={name}>{name}</strong><p>{formatProductPrice(price)}</p></div>
+                                <div><strong title={name}>{name}</strong><p>{formatProductPrice(price, page?.priceFrom)}</p></div>
                                 <button type="button" aria-label={`${name} 비교에서 제거`} onClick={() => removeComparison(id)}><X size={16} /></button>
                             </li>
                         ))}
@@ -269,7 +269,7 @@ function Catalog({ isEquipment, query, category, group }: {
                         <thead><tr><th scope="col">항목</th>{comparedProducts.map(({ id, name }) => <th scope="col" key={id}>{name}</th>)}</tr></thead>
                         <tbody>
                             <tr><th scope="row">카테고리</th>{comparedProducts.map(({ id, category }) => <td key={id}>{category}</td>)}</tr>
-                            <tr><th scope="row">가격</th>{comparedProducts.map(({ id, price }) => <td key={id}>{formatProductPrice(price)}</td>)}</tr>
+                            <tr><th scope="row">가격</th>{comparedProducts.map(({ id, price, page }) => <td key={id}>{formatProductPrice(price, page?.priceFrom)}</td>)}</tr>
                             <tr><th scope="row">구성</th>{comparedProducts.map(({ id, detail }) => <td key={id}>{detail ?? "—"}</td>)}</tr>
                         </tbody>
                     </table>

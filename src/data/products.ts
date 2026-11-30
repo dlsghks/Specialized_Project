@@ -1,3 +1,4 @@
+import { equipmentDetails } from "./equipmentDetails";
 import { customizeParts, partImage, partSteps } from "../pages/customizeParts";
 import { frames, gradeLabels, grades, tarmacProduct } from "../pages/productTarmac";
 import type { Product } from "./productTypes";
@@ -57,7 +58,26 @@ const equipmentParts = new Map<string, Product>();
 for (const catalog of Object.values(customizeParts)) {
     for (const { key, category } of partSteps) {
         for (const { id, name, productUrl } of catalog[key]) {
-            equipmentParts.set(id, { id, name, category, price: null, image: partImage(id), page: { purchaseUrl: productUrl } });
+            const detail = equipmentDetails[id];
+            const image = partImage(id);
+            const gallery = detail?.photos?.map((photo, index) => ({
+                label: index === 0 ? "대표 이미지" : "추가 이미지",
+                image: photo,
+                thumbnail: photo.replace("w=1600", "w=240"),
+                fallbackImage: image,
+            })) ?? [{ label: "제품 사진", image, blendBackground: true }];
+            equipmentParts.set(id, {
+                id, name, category, price: detail?.price ?? null, image,
+                page: {
+                    gallery,
+                    purchaseUrl: productUrl,
+                    officialPurchaseOnly: true,
+                    priceFrom: detail?.priceFrom,
+                    equipmentGallery: true,
+                    highlights: detail?.specifications.slice(0, 2),
+                    specifications: detail?.specifications,
+                },
+            });
         }
     }
 }
@@ -73,4 +93,5 @@ export const equipment: readonly Product[] = [
 
 export const products = [...bikes, ...equipment];
 export const won = new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" });
-export const formatProductPrice = (price: Product["price"]) => price === null ? "공식몰에서 가격 확인" : won.format(price);
+export const formatProductPrice = (price: Product["price"], from = false) =>
+    price === null ? "공식몰에서 가격 확인" : `${from ? "시작가 " : ""}${won.format(price)}`;
