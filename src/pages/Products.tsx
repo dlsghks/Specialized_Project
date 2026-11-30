@@ -4,6 +4,7 @@ import { Check, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "../components/products/ProductCard";
 import { bikes, equipment, formatProductPrice, products as allProducts } from "../data/products";
 import type { Product } from "../data/productTypes";
+import { customizeParts, partSteps } from "./customizeParts";
 import "../styles/pages/catalog/Products.scss";
 
 const sorts = ["추천순", "인기순", "가격 낮은 순", "가격 높은 순", "최신순"] as const;
@@ -45,24 +46,43 @@ function matchesFilter(product: Product, key: string, option: string) {
     return filterValues(product, key).includes(option);
 }
 
+const equipmentDisciplines = {
+    road: { label: "로드 장비", parts: customizeParts["tarmac-sl9"] },
+    mountain: { label: "산악용 장비", parts: customizeParts["demo-11"] },
+    gravel: { label: "그래블 장비", parts: customizeParts["crux-5"] },
+    city: { label: "시티 자전거 장비", parts: null },
+} as const;
+type EquipmentDiscipline = keyof typeof equipmentDisciplines;
+
 export const Products = () => {
     const [params] = useSearchParams();
     const isEquipment = params.get("type") === "equipment";
     const query = params.get("q")?.trim() ?? "";
     const category = params.get("category");
     const group = params.get("group");
-    return <Catalog key={JSON.stringify([isEquipment, query, category, group])}
-        isEquipment={isEquipment} query={query} category={category} group={group} />;
+    const model = params.get("model");
+    const disciplineParam = params.get("discipline");
+    const discipline = disciplineParam && Object.hasOwn(equipmentDisciplines, disciplineParam)
+        ? disciplineParam as EquipmentDiscipline : null;
+    return <Catalog key={JSON.stringify([isEquipment, query, category, group, model, discipline])}
+        isEquipment={isEquipment} query={query} category={category} group={group} model={model} discipline={discipline} />;
 };
 
-function Catalog({ isEquipment, query, category, group }: {
+function Catalog({ isEquipment, query, category, group, model, discipline }: {
     isEquipment: boolean;
     query: string;
     category: string | null;
     group: string | null;
+    model: string | null;
+    discipline: EquipmentDiscipline | null;
 }) {
-    const products = isEquipment ? equipment : query ? allProducts : bikes;
-    const title = query ? "상품 검색 결과" : isEquipment ? "장비" : category === "액티브" ? "시티 자전거" : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
+    const equipmentDiscipline = isEquipment && discipline ? equipmentDisciplines[discipline] : null;
+    const disciplineParts = equipmentDiscipline?.parts;
+    const partIds = disciplineParts && new Set(partSteps.flatMap(({ key }) => disciplineParts[key].map(({ id }) => id)));
+    const availableEquipment = equipmentDiscipline ? equipment.filter((product) =>
+        partIds ? partIds.has(product.id) : product.category === "헬멧" || product.id === "romin-evo-mimic") : equipment;
+    const products = isEquipment ? availableEquipment : query ? allProducts : bikes;
+    const title = query ? "상품 검색 결과" : isEquipment ? equipmentDiscipline?.label ?? "장비" : category === "액티브" ? "시티 자전거" : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
     const searchTerms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const [filterOpen, setFilterOpen] = useState(false);
     const [sort, setSort] = useState<Sort>("추천순");
@@ -70,6 +90,7 @@ function Catalog({ isEquipment, query, category, group }: {
     const [filters, setFilters] = useState<Record<string, string[]>>({
         ...(category ? { 카테고리: [category] } : {}),
         ...(group ? { 그룹: [group] } : {}),
+        ...(model ? { 모델: [model] } : {}),
     });
     const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
     const [page, setPage] = useState(1);
