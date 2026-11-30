@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { ProductGallery } from "../components/products/ProductGallery";
 import { ProductDetailSections } from "../components/products/ProductDetailSections";
 import { addCartItem } from "../data/commerce";
+import { frameColorGallery } from "../data/productColorFraming";
 import { formatProductPrice, products } from "../data/products";
 import { productDetailPage } from "../data/verifiedProductOptions";
 import type { Product, ProductDetailData, ProductSize } from "../data/productTypes";
@@ -34,7 +35,8 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const geometryPanel = useRef<HTMLDetailsElement>(null);
     const color = colors[colorIndex];
     const sizes = color?.sizes ?? page?.sizes ?? [];
-    const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : []);
+    const gallery = frameColorGallery(product.id, color?.name,
+        color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : []));
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
     const canPurchase = product.price !== null;
     const needsSize = sizes.length > 0 && size === null;
