@@ -29,7 +29,7 @@ const reviewGroups = [
     },
     {
         id: "community-store-reviews",
-        title: "매장 방문 후기",
+        title: "매장 체험 후기",
         cards: [
             { title: "가까운 매장 찾기", summary: "지역이나 매장명으로 매장을 검색할 수 있어요.", image: "community/overview/dealer-interior.webp", to: "/dealers" },
             { title: "매장 방문 전 확인하기", summary: "지도에서 매장 위치와 연락처를 확인해 보세요.", image: "community/overview/dealer-exterior.webp", to: "/dealers" },
@@ -91,7 +91,7 @@ export function CommunityOverview() {
                         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`}>
                             <div className="community-overview__review-heading">
                                 <h3 id={`${group.id}-title`}>{group.title}</h3>
-                                <span>후기 준비 중</span>
+                                {group.id === "community-store-reviews" ? <Link to="?tab=store-reviews">전체 보기</Link> : <span>후기 준비 중</span>}
                             </div>
                             <div className="community-overview__review-cards">
                                 {group.cards.map((card) => <OverviewCard key={card.title} {...card} image={imageRoot + card.image} />)}
