@@ -72,6 +72,8 @@ export const Home = () => {
     const [bikeIndex, setBikeIndex] = useState(0);
     const [bikeColors, setBikeColors] = useState<Record<string, number>>({ "tarmac-sl9": 1 });
     const [storyIndex, setStoryIndex] = useState(0);
+    const featuredStory = useRef<HTMLElement>(null);
+    const storyDirection = useRef(0);
     const [heroPaused, setHeroPaused] = useState(false);
     const [showGuide, setShowGuide] = useState(false);
     const highlight = highlights[highlightIndex];
@@ -79,6 +81,20 @@ export const Home = () => {
     const currentColorIndex = bikeColors[currentBike.id] ?? 0;
     const story = stories[storyIndex];
     const storyLabel = `STORY ${String(storyIndex + 1).padStart(2, "0")}`;
+
+    useLayoutEffect(() => {
+        if (!storyDirection.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const animation = featuredStory.current?.animate(
+            [{ transform: `translateX(${storyDirection.current * 24}px)`, opacity: .75 }, { transform: "translateX(0)", opacity: 1 }],
+            { duration: 260, easing: "ease-out" },
+        );
+        return () => animation?.cancel();
+    }, [storyIndex]);
+
+    const changeStory = (offset: number) => {
+        storyDirection.current = offset;
+        setStoryIndex((index) => wrap(index + offset, stories.length));
+    };
 
     const changeBikeColor = async (index: number) => {
         const { id, colors } = currentBike;
@@ -118,19 +134,19 @@ export const Home = () => {
         event.currentTarget.setPointerCapture(event.pointerId);
     };
 
-    const finishSwipe = (event: PointerEvent<HTMLDivElement>) => {
+    const finishSwipe = (event: PointerEvent<HTMLDivElement>, move: (offset: number) => void) => {
         const start = swipe.current;
         if (!start || start.id !== event.pointerId) return;
         swipe.current = null;
         const x = event.clientX - start.x;
         const y = event.clientY - start.y;
-        if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y)) changeHighlight(x < 0 ? 1 : -1);
+        if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y)) move(x < 0 ? 1 : -1);
     };
 
     return (
         <div className="home">
             <section className="home-hero" aria-label="주요 서비스">
-                <div className="home-hero__viewport" onPointerDown={startSwipe} onPointerUp={finishSwipe}
+                <div className="home-hero__viewport" onPointerDown={startSwipe} onPointerUp={(event) => finishSwipe(event, changeHighlight)}
                     onPointerCancel={() => { swipe.current = null; }} onLostPointerCapture={() => { swipe.current = null; }}>
                     <div className="home-hero__media" aria-hidden="true">
                         {highlights.map(({ key, image }, index) => (
@@ -250,11 +266,14 @@ export const Home = () => {
                     <div className="home-section-heading">
                         <div><h2 id="community-title">RIDER COMMUNITY</h2><p>라이더들의 시승 후기와 라이딩 이야기를 만나보세요.</p></div>
                     </div>
-                    <div className="home-community__carousel">
+                    <div className="home-community__carousel" onPointerDown={startSwipe}
+                        onPointerUp={(event) => finishSwipe(event, changeStory)}
+                        onPointerCancel={() => { swipe.current = null; }} onLostPointerCapture={() => { swipe.current = null; }}
+                        onDragStart={(event) => { if (event.target instanceof HTMLImageElement) event.preventDefault(); }}>
                         <div className="home-community__aside home-community__aside--previous" aria-hidden="true">
                             <img src={stories[wrap(storyIndex - 1, stories.length)].image} alt="" loading="lazy" />
                         </div>
-                        <article className="home-community__featured">
+                        <article className="home-community__featured" ref={featuredStory}>
                             <div className="home-community__story">
                                 <div className="home-community__story-media">
                                     <img src={story.image} alt="" loading="lazy" />
@@ -282,9 +301,9 @@ export const Home = () => {
                             <img src={stories[wrap(storyIndex + 1, stories.length)].image} alt="" loading="lazy" />
                         </div>
                         <button className="home-carousel-button home-carousel-button--previous" type="button" aria-label="이전 라이딩 이야기"
-                            onClick={() => setStoryIndex((index) => wrap(index - 1, stories.length))}><ChevronLeft aria-hidden="true" /></button>
+                            onClick={() => changeStory(-1)}><ChevronLeft aria-hidden="true" /></button>
                         <button className="home-carousel-button home-carousel-button--next" type="button" aria-label="다음 라이딩 이야기"
-                            onClick={() => setStoryIndex((index) => wrap(index + 1, stories.length))}><ChevronRight aria-hidden="true" /></button>
+                            onClick={() => changeStory(1)}><ChevronRight aria-hidden="true" /></button>
                     </div>
                     <div className="home-community__progress">
                         <span aria-live="polite">{countText(storyIndex, stories.length)}</span>
