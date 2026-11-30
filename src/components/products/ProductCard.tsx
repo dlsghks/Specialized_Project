@@ -9,14 +9,38 @@ type ProductCardProps = {
     onCompare: (id: string, checked: boolean) => void;
 };
 
+const cardWidths = [480, 960, 1440, 1920];
+const cardSizes = "auto, (max-width: 760px) 50vw, 25vw";
+
+function cardImageUrl(source: string, width: number) {
+    const image = new URL(source);
+    image.searchParams.set("w", String(width));
+    image.searchParams.delete("h");
+    image.searchParams.set("fm", "webp");
+    return image.href;
+}
+
 export function ProductCard({ product, compared, compareDisabled, onCompare }: ProductCardProps) {
     const { id, name, detail, category, price, image } = product;
+    const page = product.page;
+    const defaultVariant = page?.colors?.find(({ name }) => name === page.defaultColor) ?? page?.colors?.[0];
+    const primaryPhoto = defaultVariant?.gallery?.[0] ?? page?.gallery?.[0];
+    const cardSource = primaryPhoto?.image ?? image;
+    const cdnImage = cardSource?.startsWith("https://resources.specialized.com/") ? cardSource : undefined;
+    const src = cdnImage ? cardImageUrl(cdnImage, 960) : cardSource;
+    const srcSet = cdnImage ? cardWidths.map((width) => `${cardImageUrl(cdnImage, width)} ${width}w`).join(", ") : undefined;
+    const fallback = primaryPhoto?.fallbackImage ?? (image !== cardSource ? image : undefined);
     const url = `/products/${id}`;
 
     return (
         <li>
-            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!image}>
-                {image ? <img src={image} alt="" loading="lazy" /> : <>제품 이미지<span aria-hidden="true">● ● ●</span></>}
+            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
+                {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} alt="" loading="lazy" decoding="async"
+                    onError={({ currentTarget }) => {
+                        if (!fallback || currentTarget.getAttribute("src") === fallback) return;
+                        currentTarget.removeAttribute("srcset");
+                        currentTarget.src = fallback;
+                    }} /> : <>제품 이미지<span aria-hidden="true">● ● ●</span></>}
             </Link>
             <div className="catalog__card-heading">
                 <h2><Link to={url}>{name}</Link></h2>
