@@ -9,6 +9,7 @@ import { customizeParts, partImage, partSteps } from "../pages/customizeParts";
 import { frames, gradeLabels, grades, tarmacProduct } from "../pages/productTarmac";
 import type { Product } from "./productTypes";
 
+const gearAssets = `${import.meta.env.BASE_URL}images/customize/gear/`;
 const [sWorksFrame] = frames;
 const [, sLevel, comp] = grades;
 const sl9Filters = { 사이즈: ["49", "52", "54", "56", "58"], 소재: ["카본"], 브랜드: ["스램"], 구성: ["2x", "11 · 12 · 13-Speed"] };
@@ -78,8 +79,8 @@ export const equipment: readonly Product[] = [
             highlights: [["프레임", sWorksFrame.detail]],
         },
     },
-    { id: "evade-4", name: "S-Works Evade 4 LTD", category: "헬멧", price: 450000 },
-    { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000 },
+    { id: "evade-4", name: "S-Works Evade 4 LTD", category: "헬멧", price: 450000, image: gearAssets + "S-Works_Evade4.webp" },
+    { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000, image: gearAssets + "S-Works_Ares2.webp" },
 ];
 
 export const products = [...bikes, ...equipment];

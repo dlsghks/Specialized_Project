@@ -46,7 +46,7 @@ export const additionalBikes: Product[] = models.map((bike, index) => {
     return {
         id: bike.id, name: bike.name, category: bike.category, model: bike.model,
         group: "group" in bike ? bike.group : "자전거", price: bike.price,
-        image: gallery[0].thumbnail,
+        image: gallery[0].image,
         filters: { 사이즈: bike.sizes },
         page: {
             pickupOnly: true,

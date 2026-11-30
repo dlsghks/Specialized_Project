@@ -56,6 +56,10 @@ export const equipmentDetails: Partial<Record<string, EquipmentDetail>> = {
             ["케이싱", "60 TPI 2겹"],
             ["컴파운드", "GRIPTON T9"],
         ],
+        photos: [
+            image("00120-001_TIRE_BUTCHER-GRID-TRAIL-2BR-TIRE-29X26_HERO"),
+            image("00120-001_TIRE_BUTCHER-GRID-TRAIL-2BR-TIRE-29X26_FRONT"),
+        ],
     },
     "control-sl-v-370": {
         price: 525_000,
