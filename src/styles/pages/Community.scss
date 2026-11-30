@@ -26,7 +26,7 @@
         position: absolute;
         inset: 0 0 0 auto;
         z-index: -1;
-        width: min(var(--community-hero-image-share, 74%), var(--community-hero-image-width));
+        width: min(56%, 70rem);
         height: 100%;
         object-fit: cover;
         object-position: right center;
@@ -39,25 +39,12 @@
     p { color: #4b4b4b; font-size: clamp(.82rem, 1.35vw, 1.35rem); }
 }
 
-.community-hero[data-tab="all"] {
-    --community-hero-image-share: 56%;
-    --community-hero-image-width: 70rem;
-}
-
-.community-hero[data-tab="stories"] {
-    --community-hero-image-width: 989px;
-
-    img { object-position: right 45%; }
-}
-
-.community-hero[data-tab="rider-reviews"],
-.community-hero[data-tab="store-reviews"],
-.community-hero[data-tab="athletes"] { --community-hero-image-width: 780px; }
+.community-hero[data-tab="stories"] img { object-position: right 45%; }
 
 @media (max-width: 760px) {
     .community-hero {
         img {
-            width: min(100%, var(--community-hero-image-width));
+            width: 100%;
             mask-image: linear-gradient(90deg, transparent 16%, #000b 90%);
         }
 
