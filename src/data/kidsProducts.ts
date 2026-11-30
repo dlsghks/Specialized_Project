@@ -73,7 +73,7 @@ export const jett24: Product = {
     filters: { 사이즈: ["24"], 소재: ["알루미늄"] },
     page: {
         subtitle: "24인치 어린이 자전거",
-        officialPurchaseOnly: true,
+        officialPriceReference: true,
         purchaseUrl: "https://www.specialized.com/kr/ko/제트-24-jett-24/p/216940?color=349739-216940",
         highlights: [["용도", "어린이 라이딩"], ["휠", "24인치"]],
         gallery: [{ label: "측면", image: assets + "jett-24-side.webp" }],

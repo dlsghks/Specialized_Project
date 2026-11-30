@@ -30,7 +30,7 @@ const listings = [
 export const officialSaleListings: readonly Product[] = listings.map(
     ([id, name, category, price, listPrice, path, image]) => ({
         id, name, category, price, listPrice, image,
-        page: { purchaseUrl: `https://www.specialized.com${path}`, officialPurchaseOnly: true },
+        page: { purchaseUrl: `https://www.specialized.com${path}`, officialPriceReference: true },
     }),
 );
 

@@ -200,7 +200,7 @@ export const BikeFinder = () => {
                                 <h2>{bike.name}</h2><p>{bike.reason}</p>
                                 {product && <strong className="bike-finder__price">{formatProductPrice(product.price)}</strong>}
                                 {exceedsBudget && <p>이 모델의 가격은 선택한 예산보다 높아요.</p>}
-                                {product?.page?.officialPurchaseOnly && <p>구매 가능 여부는 상품 상세의 공식몰 링크에서 확인해 주세요.</p>}
+                                {product?.page?.officialPriceReference && <p>구매 가능 여부는 상품 상세의 공식몰 링크에서 확인해 주세요.</p>}
                                 <div className="bike-finder__actions">
                                     <button type="button" onClick={() => setScreen("size")}>내 사이즈 찾기</button>
                                     <Link to={productUrl}>{product ? "상품 보기" : "상품 둘러보기"}</Link>

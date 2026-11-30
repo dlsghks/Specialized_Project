@@ -4,7 +4,8 @@ import { ProductGallery } from "../components/products/ProductGallery";
 import { ProductDetailSections } from "../components/products/ProductDetailSections";
 import { addCartItem } from "../data/commerce";
 import { formatProductPrice, products } from "../data/products";
-import type { Product, ProductSize } from "../data/productTypes";
+import { productDetailPage } from "../data/verifiedProductOptions";
+import type { Product, ProductDetailData, ProductSize } from "../data/productTypes";
 import { NotFound } from "./NotFound";
 import "../styles/pages/ProductDetail.scss";
 
@@ -14,16 +15,16 @@ export function ProductDetail() {
     const product = products.find((entry) => entry.id === id);
 
     if (!product) return <NotFound />;
-    const colorName = params.get("color") ?? product.page?.defaultColor;
-    const colorIndex = Math.max(0, product.page?.colors?.findIndex(({ name }) => name === colorName) ?? 0);
-    return <ProductDetailView key={`${product.id}:${colorIndex}`} product={product} initialColor={colorIndex} />;
+    const page = productDetailPage(product);
+    const colorName = params.get("color") ?? page?.defaultColor;
+    const colorIndex = Math.max(0, page?.colors?.findIndex(({ name }) => name === colorName) ?? 0);
+    return <ProductDetailView key={`${product.id}:${colorIndex}`} product={product} page={page} initialColor={colorIndex} />;
 }
 
-function ProductDetailView({ product, initialColor }: { product: Product; initialColor: number }) {
+function ProductDetailView({ product, page, initialColor }: { product: Product; page?: ProductDetailData; initialColor: number }) {
     const { hash } = useLocation();
     const navigate = useNavigate();
     const purchasePending = useRef(false);
-    const page = product.page;
     const colors = page?.colors ?? [];
     const [colorIndex, setColorIndex] = useState(initialColor);
     const [galleryVersion, setGalleryVersion] = useState(0);
@@ -35,7 +36,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
     const sizes = color?.sizes ?? page?.sizes ?? [];
     const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : []);
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
-    const canPurchase = product.price !== null && !page?.officialPurchaseOnly;
+    const canPurchase = product.price !== null;
     const needsSize = sizes.length > 0 && size === null;
     const summary = [color?.name, sizes.length ? size ?? "사이즈 미선택" : null, page?.pickupOnly ? "매장 수령" : null]
         .filter((value) => value != null).join(" / ");
@@ -86,8 +87,8 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
 
             <section className="product-order product-detail__content" aria-labelledby="product-name">
                 <div className="product-options">
-                    {color && (
-                        <div>
+                    <div>
+                        {color ? <>
                             <div className="product-options__heading"><h2>컬러</h2><p>{color.name}</p></div>
                             <div className="product-options__choices">
                                 {colors.map(({ name, swatch }, index) => (
@@ -102,10 +103,10 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
                                         }} />
                                 ))}
                             </div>
-                        </div>
-                    )}
-                    {sizes.length > 0 && (
-                        <div className="product-options__size">
+                        </> : <div className="product-options__heading"><h2>컬러</h2><p>선택 옵션 미등록</p></div>}
+                    </div>
+                    <div className="product-options__size">
+                        {sizes.length > 0 ? <>
                             <div className="product-options__heading">
                                 <h2>사이즈</h2>
                                 {!!page?.geometry?.rows.length && <button type="button" className="product-options__guide" onClick={showGeometry}>사이즈 가이드</button>}
@@ -116,8 +117,8 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
                                         onClick={() => { setSize(value); setPurchaseStatus(""); }}>{value}</button>
                                 ))}
                             </div>
-                        </div>
-                    )}
+                        </> : <div className="product-options__heading"><h2>사이즈</h2><p>선택 옵션 미등록</p></div>}
+                    </div>
                     <div className="product-order__price">
                         {product.listPrice && product.price !== null && product.listPrice > product.price && (
                             <p className="product-order__discount">
@@ -148,15 +149,17 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
                     <div>
                         <h2>{summary ? "선택 요약" : "구매 안내"}</h2>
                         {summary && <p>{summary}</p>}
-                        {page?.officialPurchaseOnly && <p>표시 가격과 재고는 달라질 수 있어요. 최신 정보는 공식몰에서 확인해 주세요.</p>}
-                        {page?.priceFrom && <p>가상 주문에는 표시된 시작가가 적용됩니다.</p>}
+                        {page?.officialPriceReference && <p>표시 가격과 재고는 달라질 수 있어요. 최신 정보는 공식몰에서 확인해 주세요.</p>}
+                        {!canPurchase && <p>가격이 등록되면 장바구니와 바로 구매를 이용할 수 있어요.</p>}
+                        {canPurchase && needsSize && <p>장바구니에 담거나 구매하려면 사이즈를 선택해 주세요.</p>}
+                        {canPurchase && <p>{page?.priceFrom ? "가상 주문에는 표시된 시작가가 적용됩니다." : "장바구니와 바로 구매는 가상 주문 기능입니다."}</p>}
                         {purchaseUrl && <a className="product-purchase__official" href={purchaseUrl} target="_blank" rel="noreferrer">공식몰에서 구매</a>}
                     </div>
-                    {!page?.officialPurchaseOnly && <div className="product-purchase__actions">
+                    <div className="product-purchase__actions">
                         <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
                         <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding}
                             onClick={() => { void addProduct(true); }}>바로 구매</button>
-                    </div>}
+                    </div>
                     {purchaseStatus && (
                         <p className="product-purchase__status" role="status">
                             {purchaseStatus === "added" ? <>장바구니에 담았어요. <Link to="/cart">장바구니 보기</Link></> : "상품을 담지 못했어요. 다시 시도해 주세요."}

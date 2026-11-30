@@ -9,7 +9,7 @@ type ProductGrade = { name: string; price: number; image: string; specs: readonl
 type ProductFrame = { name: string; detail: string; price: number; image: string; url: string };
 
 export type ProductDetailData = {
-    officialPurchaseOnly?: boolean;
+    officialPriceReference?: boolean;
     badge?: string;
     subtitle?: string;
     gallery?: readonly ProductPhoto[];
