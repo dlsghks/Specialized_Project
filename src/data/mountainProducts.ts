@@ -15,7 +15,6 @@ export const stumpjumper: Product = {
     filters: { 사이즈: sizes, 컬러: ["검은색", "갈색"], 소재: ["알루미늄"], 브랜드: ["스램"], 구성: ["1x", "11 · 12 · 13-Speed"] },
     page: {
         subtitle: "SRAM NX Eagle · RockShox / X-Fusion",
-        lightGallery: true,
         pickupOnly: true,
         purchaseUrl,
         sizes: sizes.map((value) => ({ value })),

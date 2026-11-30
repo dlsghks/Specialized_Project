@@ -24,7 +24,6 @@ export const roadProducts: Product[] = [
         filters: { 사이즈: ["44", "49", "52"], 컬러: ["파란색", "하얀색"], 소재: ["카본"], 브랜드: ["시마노"] },
         page: {
             subtitle: "Shimano 105 Di2",
-            lightGallery: true,
             pickupOnly: true,
             purchaseUrl: roubaix,
             sizes: [44, 49, 52].map((value) => ({ value })),
@@ -60,7 +59,6 @@ export const roadProducts: Product[] = [
         filters: { 사이즈: ["44", "49", "52", "54", "56", "58"], 컬러: ["회색", "검은색", "파란색"], 소재: ["알루미늄"], 브랜드: ["시마노"], 구성: ["2x"] },
         page: {
             subtitle: "Shimano Tiagra",
-            lightGallery: true,
             purchaseUrl: allez,
             sizes: [44, 49, 52, 54, 56, 58].map((value) => ({ value })),
             geometry: {

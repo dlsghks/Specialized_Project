@@ -17,7 +17,6 @@ export type ProductDetailData = {
     sizes?: readonly SizeOption[];
     pickupOnly?: boolean;
     priceFrom?: boolean;
-    lightGallery?: boolean;
     purchaseUrl?: string;
     story?: { title: string; description: string; image: string };
     features?: { title: string; items: readonly ProductFeature[] };

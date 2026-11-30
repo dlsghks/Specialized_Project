@@ -16,7 +16,6 @@ export const jett20: Product = {
     filters: { 사이즈: ["20"], 컬러: ["파란색", "검은색", "녹색", "빨간색"], 소재: ["알루미늄"] },
     page: {
         subtitle: "20인치 어린이 자전거",
-        lightGallery: true,
         pickupOnly: true,
         purchaseUrl,
         sizes: [{ value: 20 }],
@@ -52,7 +51,6 @@ export const hotwalk: Product = {
     filters: { 사이즈: ["12"], 컬러: ["노란색", "녹색", "파란색", "보라"], 소재: ["알루미늄"] },
     page: {
         subtitle: "12인치 어린이 밸런스 바이크",
-        lightGallery: true,
         purchaseUrl: hotwalkUrl,
         defaultColor: "Gloss Purple Haze",
         sizes: [{ value: 12 }],

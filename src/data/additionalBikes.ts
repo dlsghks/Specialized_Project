@@ -40,7 +40,7 @@ const models = [
 export const additionalBikes: Product[] = models.map((bike, index) => {
     const gallery = photos[index].map((path, angle) => ({
         label: angles[angle],
-        image: `${cdn}${path}?fit=max&w=1600&q=85`,
+        image: `${cdn}${path}?fit=max&w=2200&q=90`,
         thumbnail: `${cdn}${path}?fit=max&w=240&q=78`,
     }));
     return {
@@ -49,7 +49,6 @@ export const additionalBikes: Product[] = models.map((bike, index) => {
         image: gallery[0].thumbnail,
         filters: { 사이즈: bike.sizes },
         page: {
-            lightGallery: true,
             pickupOnly: true,
             sizes: bike.sizes.map((value) => ({ value })),
             colors: [{ name: bike.color, swatch: bike.swatch, gallery }],

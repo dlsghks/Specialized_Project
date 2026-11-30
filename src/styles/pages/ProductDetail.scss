@@ -30,36 +30,6 @@
     background: linear-gradient(180deg, #2d2e30 0%, #37393b 52%, #737678 76%, #fff 100%);
 }
 
-.product-detail__hero[data-light] {
-    background: linear-gradient(180deg, #e7e8e9, #f2f3f3 70%, #fff);
-
-    .product-gallery__heading {
-        color: #151515;
-
-        p { color: #454545; }
-    }
-
-    .product-gallery__controls button {
-        background: #fff7;
-
-        &[aria-pressed="true"] { border-color: #151515; }
-    }
-
-    .product-detail__dialog {
-        background: #edf0f0;
-
-        button { color: #fff; }
-        img { max-height: 75svh; }
-    }
-
-    img[data-blend-background] { filter: brightness(1.06); }
-
-    .product-gallery__image > div:has(> img[data-blend-background]),
-    :is(.product-gallery__controls, .product-detail__dialog-photo) img[data-blend-background] {
-        mix-blend-mode: multiply;
-    }
-}
-
 .product-gallery {
     position: relative;
     display: grid;
@@ -125,6 +95,13 @@
     &[data-swipe="true"]:active { cursor: grabbing; }
     > div { grid-area: 1 / 1; height: 100%; width: 100%; min-height: 0; min-width: 0; overflow: hidden; }
     img { height: 100%; width: 100%; object-fit: contain; pointer-events: none; }
+}
+
+.product-detail__hero img[data-blend-background] { filter: brightness(1.07); }
+
+.product-gallery__image > div:has(> img[data-blend-background]),
+:is(.product-gallery__controls, .product-detail__dialog-photo) img[data-blend-background] {
+    mix-blend-mode: multiply;
 }
 
 .product-gallery__image { --gallery-slide-offset: 100%; }
@@ -194,7 +171,7 @@
 
     form { display: flex; justify-content: flex-end; padding: .65rem; }
     button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; background: #111; }
-    img { width: 100%; height: auto; object-fit: contain; }
+    img { width: 100%; height: auto; max-height: 75svh; object-fit: contain; }
     &::backdrop { background: #000b; }
 }
 

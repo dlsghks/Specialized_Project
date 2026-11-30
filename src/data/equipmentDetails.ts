@@ -7,8 +7,8 @@ type EquipmentDetail = {
     photos?: readonly string[];
 };
 
-const media = (path: string) => `https://resources.specialized.com/media-libraries/mleF1gIlpsGs/images/containers/${path}?fit=max&w=1600&h=1600&q=85`;
-const image = (key: string) => `https://resources.specialized.com/image/${key}?fit=max&w=1600&h=1200&fm=webp&q=85`;
+const media = (path: string) => `https://resources.specialized.com/media-libraries/mleF1gIlpsGs/images/containers/${path}?fit=max&w=2200&h=2200&q=90`;
+const image = (key: string) => `https://resources.specialized.com/image/${key}?fit=max&w=2200&h=2200&fm=webp&q=90`;
 
 // Prices and configurations from the corresponding Specialized Korea product pages.
 export const equipmentDetails: Partial<Record<string, EquipmentDetail>> = {
