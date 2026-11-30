@@ -86,6 +86,7 @@ export const equipment: readonly Product[] = [
         },
     },
     { id: "evade-4", name: "S-Works Evade 4 LTD", category: "헬멧", price: 450000, image: gearAssets + "S-Works_Evade4.webp" },
+    { id: "s-works-carbon-rib-cage-3", name: "S-Works Carbon Rib Cage 3", category: "물통 케이지", price: 99000, image: gearAssets + "S-Works_Carbon_Rib_Cage3.webp" },
     { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000, image: gearAssets + "S-Works_Ares2.webp" },
 ];
 
