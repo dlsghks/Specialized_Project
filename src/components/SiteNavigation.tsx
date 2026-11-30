@@ -67,7 +67,7 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
                 <ul className="site-navigation__shop">
                     <li><button ref={bikes} type="button" onClick={() => changeScreen("bikes")}><ChevronRight aria-hidden="true" />자전거</button></li>
                     <li><button ref={equipment} type="button" onClick={() => changeScreen("equipment")}><ChevronRight aria-hidden="true" />장비</button></li>
-                    <li><a href={official + "/shop/sale?clearance=true"} onClick={close}><ChevronRight aria-hidden="true" />특별혜택</a></li>
+                    <li><Link to="/products?type=sale" onClick={close}><ChevronRight aria-hidden="true" />특별혜택</Link></li>
                 </ul>
                 <h2 className="site-navigation__kicker" lang="en">MORE</h2>
                 <ul className="site-navigation__cards">

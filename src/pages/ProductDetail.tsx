@@ -35,7 +35,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
     const sizes = color?.sizes ?? page?.sizes ?? [];
     const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : []);
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
-    const canPurchase = product.price !== null;
+    const canPurchase = product.price !== null && !page?.officialPurchaseOnly;
     const needsSize = sizes.length > 0 && size === null;
     const summary = [color?.name, sizes.length ? size ?? "사이즈 미선택" : null, page?.pickupOnly ? "매장 수령" : null]
         .filter((value) => value != null).join(" / ");
@@ -53,7 +53,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
     };
 
     const addProduct = async (buyNow: boolean) => {
-        if (product.price === null || needsSize || purchasePending.current) return;
+        if (!canPurchase || product.price === null || needsSize || purchasePending.current) return;
         purchasePending.current = true;
         setAdding(true);
         setPurchaseStatus("");
@@ -148,14 +148,15 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
                     <div>
                         <h2>{summary ? "선택 요약" : "구매 안내"}</h2>
                         {summary && <p>{summary}</p>}
+                        {page?.officialPurchaseOnly && <p>11월 30일 공식몰 표시가 기준입니다. 최신 가격과 재고는 공식몰에서 확인해 주세요.</p>}
                         {page?.priceFrom && <p>가상 주문에는 표시된 시작가가 적용됩니다.</p>}
                         {purchaseUrl && <a className="product-purchase__official" href={purchaseUrl} target="_blank" rel="noreferrer">공식몰에서 구매</a>}
                     </div>
-                    <div className="product-purchase__actions">
+                    {!page?.officialPurchaseOnly && <div className="product-purchase__actions">
                         <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
                         <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding}
                             onClick={() => { void addProduct(true); }}>바로 구매</button>
-                    </div>
+                    </div>}
                     {purchaseStatus && (
                         <p className="product-purchase__status" role="status">
                             {purchaseStatus === "added" ? <>장바구니에 담았어요. <Link to="/cart">장바구니 보기</Link></> : "상품을 담지 못했어요. 다시 시도해 주세요."}
