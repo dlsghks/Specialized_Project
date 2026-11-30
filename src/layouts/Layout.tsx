@@ -1,11 +1,23 @@
 import { useLayoutEffect, useRef } from "react";
-import { Outlet, useMatch } from "react-router-dom";
+import { Outlet, useLocation, useMatch } from "react-router-dom";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 
 export const Layout = () => {
+    const { pathname, search, hash } = useLocation();
     const isHome = useMatch("/") !== null;
     const layoutRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const previous = window.history.scrollRestoration;
+        window.history.scrollRestoration = "manual";
+        return () => { window.history.scrollRestoration = previous; };
+    }, []);
+
+    useLayoutEffect(() => {
+        // Section links let the destination page scroll to its requested anchor.
+        if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, [pathname, search, hash]);
 
     useLayoutEffect(() => {
         if (!isHome) return;
