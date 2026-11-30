@@ -24,7 +24,7 @@ export type CustomizeBike = {
 };
 
 const specializedImages = "https://resources.specialized.com/media-libraries/mleF1gIlpsGs/images/containers/";
-const gallerySize = "crop=focalpoint&fit=fill&h=1125&q=75&w=2000";
+const gallerySize = "fit=max&w=2000&q=90&fm=webp";
 
 function sidePhoto(path: string) {
     return `${specializedImages}${path}?${gallerySize}`;
@@ -93,12 +93,12 @@ export const customizeBikes: readonly CustomizeBike[] = [
         colors: [
             {
                 name: "Redwood Metallic",
-                image: sidePhoto("3DvFfVEIaRm6bpaLKdhncivbv5T/91427-10_CRUX-5-S-LEVEL-AXS-REDPRL-REDWD-BRCH_HERO-PDP.webp") + "&bg=f1f1f1",
+                image: sidePhoto("3DvFfVEIaRm6bpaLKdhncivbv5T/91427-10_CRUX-5-S-LEVEL-AXS-REDPRL-REDWD-BRCH_HERO-PDP.webp"),
                 finish: `url("${import.meta.env.BASE_URL}images/customize/swatches/redwood-metallic.png") center / cover no-repeat`,
             },
             {
                 name: "Deep Marine Metallic",
-                image: sidePhoto("3DvF0Cpp8EeoOoYPfSidkJqH4Dc/91427-11_CRUX-5-S-LEVEL-AXS-METDPMRNBLU-SHDWSIL-DLMMET_HERO-PDP.webp") + "&bg=f1f1f1",
+                image: sidePhoto("3DvF0Cpp8EeoOoYPfSidkJqH4Dc/91427-11_CRUX-5-S-LEVEL-AXS-METDPMRNBLU-SHDWSIL-DLMMET_HERO-PDP.webp"),
                 finish: `url("${import.meta.env.BASE_URL}images/customize/swatches/crux-gray-silver.png") center / cover no-repeat`,
                 framing: { scale: 1.087, y: -.28 },
             },

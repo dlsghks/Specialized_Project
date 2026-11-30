@@ -1,7 +1,7 @@
-import { useRef, useState, type PointerEvent, type SyntheticEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { photoFramingStyle } from "../../data/photoFraming";
-import { removePhotoBackground } from "./removePhotoBackground";
+import { studioPhotoProps } from "./removePhotoBackground";
 import type { ProductPhoto } from "../../data/productTypes";
 
 type ProductGalleryProps = {
@@ -11,32 +11,6 @@ type ProductGalleryProps = {
     colorName?: string;
     gallery: readonly ProductPhoto[];
 };
-
-function photoProps(photo: ProductPhoto) {
-    return {
-        "data-preparing-photo": photo.removeBackground || undefined,
-        onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
-            const image = event.currentTarget;
-            if (!image.src.startsWith("data:") && image.dataset.preparingPhoto === "true") {
-                const transparent = removePhotoBackground(image);
-                if (transparent) {
-                    image.src = transparent;
-                    return;
-                }
-            }
-            delete image.dataset.preparingPhoto;
-        },
-        onError: (event: SyntheticEvent<HTMLImageElement>) => {
-            const image = event.currentTarget;
-            if (!photo.fallbackImage || image.getAttribute("src") === photo.fallbackImage) {
-                delete image.dataset.preparingPhoto;
-                return;
-            }
-            image.dataset.preparingPhoto = "true";
-            image.src = photo.fallbackImage;
-        },
-    };
-}
 
 export function ProductGallery({ name, subtitle, badge, colorName, gallery }: ProductGalleryProps) {
     const [{ view, direction, previousView }, setGallery] = useState({
@@ -122,7 +96,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
                         }}>
                         {outgoing && (
                             <div className="product-gallery__outgoing" key={outgoing.image + "-outgoing"} aria-hidden="true">
-                                <img src={outgoing.image} {...photoProps(outgoing)} alt="" width={1440} height={810} draggable={false}
+                                <img src={outgoing.image} {...studioPhotoProps(outgoing)} alt="" width={1440} height={810} draggable={false}
                                     style={photoFramingStyle(outgoing.framing)} />
                             </div>
                         )}
@@ -130,7 +104,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
                             onAnimationEnd={() => setGallery((current) =>
                                 current.view === view ? { ...current, previousView: null } : current)}
                             key={selected.image}>
-                            <img src={selected.image} {...photoProps(selected)} alt={selectedPhotoName} width={1440} height={810} fetchPriority="high" draggable={false}
+                            <img src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} fetchPriority="high" draggable={false}
                                 style={photoFramingStyle(selected.framing)} />
                         </div>
                     </div>
@@ -145,7 +119,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
                             <div className="product-gallery__controls" role="group" aria-label="갤러리 사진 선택">
                                 {gallery.map((photo, index) => (
                                     <button key={photo.label} type="button" aria-label={photo.label} aria-pressed={view === index} onClick={() => moveGallery(index - view)}>
-                                        <img src={photo.thumbnail ?? photo.image} {...photoProps(photo)} alt="" width={104} height={59} style={photoFramingStyle(photo.framing)} />
+                                        <img src={photo.thumbnail ?? photo.image} {...studioPhotoProps(photo)} alt="" width={104} height={59} style={photoFramingStyle(photo.framing)} />
                                     </button>
                                 ))}
                             </div>
@@ -157,7 +131,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
             {selected && <dialog className="product-detail__dialog" ref={zoom} aria-label="확대 이미지">
                 <form method="dialog"><button aria-label="확대 이미지 닫기"><X size={22} aria-hidden="true" /></button></form>
                 <div className="product-detail__dialog-photo">
-                    <img key={selected.image} src={selected.image} {...photoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
+                    <img key={selected.image} src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
                 </div>
             </dialog>}
         </div>

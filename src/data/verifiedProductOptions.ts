@@ -85,7 +85,7 @@ export function productDetailPage(product: Product): ProductDetailData | undefin
                 swatch,
                 sizes: sizes.map((value) => ({ value })),
                 purchaseUrl: url.href,
-                gallery: image ? [{ label: "대표 이미지", image: image + "?fit=max&w=1800&q=88&fm=webp" }] : undefined,
+                gallery: image ? [{ label: "대표 이미지", image: image + "?fit=max&w=1800&q=88&fm=webp", removeBackground: product.id === "1000094913" }] : undefined,
             };
         }),
     };
