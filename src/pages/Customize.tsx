@@ -202,14 +202,21 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const [webGLUnavailable, setWebGLUnavailable] = useState(false);
     const [cameraReset, setCameraReset] = useState(0);
     const [overviewStep, setOverviewStep] = useState<number | null>(null);
-    const partFocus = overviewStep === step ? undefined : activePart?.key;
+    const overview = overviewStep === step;
+    const partZoom = useRef(1);
     const canTogglePartView = show3D && Boolean(activePart);
     const cameraButtonLabel = canTogglePartView
         ? overviewStep === step ? "부품 확대 보기" : "자전거 전체 보기"
         : "미리보기 초기화";
     const toggleCameraView = () => {
-        setZoom(1);
-        if (canTogglePartView) setOverviewStep((current) => current === step ? null : step);
+        if (canTogglePartView && overview) {
+            setZoom(partZoom.current);
+            setOverviewStep(null);
+        } else {
+            partZoom.current = zoom;
+            setZoom(1);
+            if (canTogglePartView) setOverviewStep(step);
+        }
         setCameraReset((current) => current + 1);
     };
     const on3DUnavailable = useCallback(() => {
@@ -314,7 +321,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                         {show3D ? (
                             <Suspense fallback={<p role="status">3D 미리보기를 준비하고 있어요.</p>}>
                                 <BikePreview3D kind={bike.categoryId} color={build.color ?? 0} parts={build.parts}
-                                    focus={partFocus} zoom={zoom} cameraReset={cameraReset} onUnavailable={on3DUnavailable} />
+                                    part={activePart?.key} overview={overview} zoom={zoom} cameraReset={cameraReset} onUnavailable={on3DUnavailable} />
                             </Suspense>
                         ) : (
                             <div className="bike-build__stage-photo" style={{ scale: zoom }}>
