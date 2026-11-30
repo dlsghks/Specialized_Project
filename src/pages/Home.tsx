@@ -66,6 +66,7 @@ export const Home = () => {
     const [{ index: highlightIndex, direction }, setHighlight] = useState({ index: 0, direction: 0 });
     const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
     const showcase = useRef<SwiperClass | null>(null);
+    const pendingBikePhotos = useRef(new Map<string, HTMLImageElement>());
     const [bikeIndex, setBikeIndex] = useState(0);
     const [bikeColors, setBikeColors] = useState<Record<string, number>>({ "tarmac-sl9": 1 });
     const [storyIndex, setStoryIndex] = useState(0);
@@ -76,6 +77,29 @@ export const Home = () => {
     const currentColorIndex = bikeColors[currentBike.id] ?? 0;
     const story = stories[storyIndex];
     const storyLabel = `STORY ${String(storyIndex + 1).padStart(2, "0")}`;
+
+    const changeBikeColor = async (index: number) => {
+        const { id, colors } = currentBike;
+        const pending = pendingBikePhotos.current;
+        if (index === currentColorIndex) {
+            pending.delete(id);
+            return;
+        }
+
+        const photo = new Image();
+        photo.src = colors[index].image;
+        pending.set(id, photo);
+        try {
+            await photo.decode();
+            if (pending.get(id) === photo) {
+                setBikeColors((selected) => ({ ...selected, [id]: index }));
+            }
+        } catch {
+            // Keep showing the current bike if the new photo cannot be loaded.
+        } finally {
+            if (pending.get(id) === photo) pending.delete(id);
+        }
+    };
 
     const changeHighlight = (offset: number) => {
         if (!offset) return;
@@ -160,10 +184,10 @@ export const Home = () => {
                         {showcaseSlides.map((bike, index) => {
                             const color = bike.colors[bikeColors[bike.id] ?? 0];
                             return (
-                                <SwiperSlide className="home-showcase__slide" key={`${bike.id}-${index}`}>
+                                <SwiperSlide className="home-showcase__slide" data-model={bike.id} key={`${bike.id}-${index}`}>
                                     {({ isActive }) => (
                                         <div className="home-showcase__photo">
-                                            <img className="home-showcase__bike" src={color.image} alt={isActive ? `${bike.name} · ${color.name}` : ""}
+                                            <img className="home-showcase__bike" key={color.image} src={color.image} alt={isActive ? `${bike.name} · ${color.name}` : ""}
                                                 loading="lazy" draggable={false} style={photoFramingStyle(color.framing)} />
                                         </div>
                                     )}
@@ -182,7 +206,7 @@ export const Home = () => {
                     <div className="home-showcase__colors" role="group" aria-label={`${currentBike.name} 색상`}>
                         {currentBike.colors.map(({ name, swatch }, index) => (
                             <button type="button" key={name} aria-label={name} aria-pressed={currentColorIndex === index}
-                                style={{ background: swatch }} onClick={() => setBikeColors((selected) => ({ ...selected, [currentBike.id]: index }))} />
+                                style={{ background: swatch }} onClick={() => void changeBikeColor(index)} />
                         ))}
                     </div>
                     {currentBike.link.external
