@@ -144,7 +144,27 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const [categoryId, setCategoryId] = useState(draft?.categoryId ?? bike.categoryId);
     const [build, setBuild] = useState(() => restoreBuild(draft?.build ?? readBuild(storageKey), sizes, colors, catalog, draft?.confirmedParts));
     const previewColor = colors[build.color ?? 0];
-    const displayedColor = previewColor.image ? previewColor : colors[0];
+    const requestedColor = previewColor.image ? previewColor : colors[0];
+    const [stageColor, setStageColor] = useState(requestedColor);
+    const [failedColor, setFailedColor] = useState<FrameColor | null>(null);
+    const basePhoto = bikePhoto(bike.image);
+
+    useEffect(() => {
+        if (requestedColor === stageColor) return;
+
+        const photo = new Image();
+        photo.src = requestedColor.image ?? basePhoto;
+        let current = true;
+        void photo.decode().then(() => {
+            if (current) {
+                setStageColor(requestedColor);
+                setFailedColor(null);
+            }
+        }, () => {
+            if (current) setFailedColor(requestedColor);
+        });
+        return () => { current = false; };
+    }, [requestedColor, stageColor, basePhoto]);
     const [step, setStep] = useState(draft?.step ?? initialStep);
     const [furthestStep, setFurthestStep] = useState(draft?.furthestStep ?? initialStep);
     const activePart = partSteps[step - firstPartStep];
@@ -214,7 +234,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                 name: model,
                 price,
                 quantity: 1,
-                image: displayedColor.image ?? bikePhoto(bike.image),
+                image: requestedColor.image ?? basePhoto,
                 pickupOnly: true,
                 options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성"))],
             }, true);
@@ -259,11 +279,13 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                     </section>
                     <div className="bike-build__stage">
                         <div className="bike-build__stage-photo" style={{ scale: zoom }}>
-                            <img src={displayedColor.image ?? bikePhoto(bike.image)} width={900} height={506}
-                                alt={displayedColor.image ? `${model} · ${displayedColor.name}` : model} style={photoFramingStyle(displayedColor.framing)} />
+                            <img key={stageColor.image ?? basePhoto} src={stageColor.image ?? basePhoto} width={900} height={506}
+                                alt={stageColor.image ? `${model} · ${stageColor.name}` : model} style={photoFramingStyle(stageColor.framing)} />
                         </div>
                     </div>
-                    {!previewColor.image && <p role="status">선택한 컬러의 사진은 준비 중이에요. 기본 사진을 표시하고 있어요.</p>}
+                    {!previewColor.image && <p className="bike-build__preview-status" role="status">선택한 컬러의 사진은 준비 중이에요. 기본 사진을 표시하고 있어요.</p>}
+                    {failedColor === requestedColor && stageColor !== requestedColor &&
+                        <p className="bike-build__preview-status" role="status">컬러 사진을 불러오지 못했어요. 이전 사진을 표시하고 있어요.</p>}
                     <div className="bike-build__controls" aria-label="미리보기 조작">
                         <button type="button" disabled aria-label="3D 회전 준비 중" title="3D 회전 준비 중"><RotateCcw /></button>
                         <button type="button" aria-label="확대" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn /></button>

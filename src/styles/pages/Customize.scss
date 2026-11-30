@@ -99,7 +99,15 @@
     transform-origin: center 65%;
     transition: scale .2s ease;
 
-    img { width: 100%; height: 100%; object-fit: contain; }
+    position: relative;
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+}
+
+.bike-build__preview-status {
+    position: absolute;
+    inset: auto 1rem 4rem;
+    text-align: center;
+    pointer-events: none;
 }
 
 .bike-build__controls {
