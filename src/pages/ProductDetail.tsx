@@ -29,6 +29,7 @@ function ProductDetailView({ product }: { product: Product }) {
     const color = colors[colorIndex];
     const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image }] : []);
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
+    const canAddToCart = product.price !== null && !page?.officialPurchaseOnly;
     const needsSize = sizes.length > 0 && size === null;
     const summary = [color?.name, sizes.length ? size ?? "사이즈 미선택" : null, page?.pickupOnly ? "매장 수령" : null]
         .filter((value) => value != null).join(" / ");
@@ -46,7 +47,7 @@ function ProductDetailView({ product }: { product: Product }) {
     };
 
     const addProduct = async () => {
-        if (product.price === null || needsSize || adding) return;
+        if (page?.officialPurchaseOnly || product.price === null || needsSize || adding) return;
         setAdding(true);
         try {
             await addCartItem({
@@ -70,7 +71,7 @@ function ProductDetailView({ product }: { product: Product }) {
     return (
         <article className="product-detail">
             <ProductGallery key={galleryVersion} name={product.name} subtitle={page?.subtitle ?? product.detail ?? product.category}
-                badge={page?.badge} colorName={color?.name} gallery={gallery} />
+                badge={page?.badge} colorName={color?.name} gallery={gallery} equipment={page?.equipmentGallery} />
 
             <section className="product-order product-detail__content" aria-labelledby="product-name">
                 <div className="product-options">
@@ -105,7 +106,7 @@ function ProductDetailView({ product }: { product: Product }) {
                         </div>
                     )}
                     <div className="product-order__price">
-                        <strong>{formatProductPrice(product.price)}</strong>
+                        <strong>{formatProductPrice(product.price, page?.priceFrom)}</strong>
                         {page?.reviews && <a href="#product-reviews">라이더 구매 후기</a>}
                     </div>
                 </div>
@@ -128,7 +129,7 @@ function ProductDetailView({ product }: { product: Product }) {
                     <div className="product-purchase">
                         {summary ? <div><h2>선택 요약</h2><p>{summary}</p></div> : <div><h2>구매 안내</h2></div>}
                         <div className="product-purchase__actions">
-                            {product.price !== null && (
+                            {canAddToCart && (
                                 <button type="button" disabled={needsSize || adding} onClick={() => { void addProduct(); }}>장바구니 담기</button>
                             )}
                             {purchaseUrl && (needsSize

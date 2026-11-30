@@ -1,6 +1,6 @@
 import type { PhotoFraming } from "./photoFraming";
 
-export type ProductPhoto = { label: string; image: string; thumbnail?: string; framing?: PhotoFraming };
+export type ProductPhoto = { label: string; image: string; thumbnail?: string; fallbackImage?: string; blendBackground?: boolean; framing?: PhotoFraming };
 export type ProductSize = number | string;
 type Spec = readonly [label: string, value: string];
 type ProductFeature = { title: string; text: string; image: string };
@@ -14,6 +14,9 @@ export type ProductDetailData = {
     colors?: readonly { name: string; swatch: string; gallery?: readonly ProductPhoto[]; purchaseUrl?: string }[];
     sizes?: readonly { value: ProductSize; available?: boolean }[];
     pickupOnly?: boolean;
+    officialPurchaseOnly?: boolean;
+    priceFrom?: boolean;
+    equipmentGallery?: boolean;
     purchaseUrl?: string;
     story?: { title: string; description: string; image: string };
     features?: { title: string; items: readonly ProductFeature[] };

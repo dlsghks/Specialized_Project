@@ -13,12 +13,12 @@ import { DetailNavigation, DetailShare } from "./CommunityDetailActions";
 const raceKit = [
     ...colors.slice(0, 2).map((color) => ({
         key: color.key, id: tarmacProduct.id, name: tarmacProduct.name,
-        detail: color.name, image: color.gallery[0].image, price: tarmacProduct.price,
+        detail: color.name, image: color.gallery[0].image, price: tarmacProduct.price, priceFrom: false,
     })),
     ...["rapide-clx-iii", "evade-4", "rapide-cockpit"].flatMap((id) => products.filter((product) => product.id === id).map((product) => ({
         key: id, id, name: product.name, detail: product.category,
         image: id === "evade-4" ? detailPhoto("demi-evade-4") : product.image,
-        price: product.price,
+        price: product.price, priceFrom: product.page?.priceFrom,
     }))),
 ];
 
@@ -60,14 +60,14 @@ function DemiRaceKit() {
                 <Swiper className="athlete-detail__kit" slidesPerView={1.65} breakpoints={kitBreakpoints} spaceBetween={16} grabCursor watchSlidesProgress
                     speed={window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350}
                     onSwiper={(swiper) => { slider.current = swiper; update(swiper); }} onSlideChange={update} onProgress={update} onResize={update}>
-                    {raceKit.map(({ key, id, name, detail, image, price }) => (
+                    {raceKit.map(({ key, id, name, detail, image, price, priceFrom }) => (
                         <SwiperSlide key={key}>
                             {({ isVisible }) => (
                                 <Link to={`/products/${id}`} className="athlete-detail__kit-card" tabIndex={isVisible ? undefined : -1}>
                                     <div><img src={image} alt="" loading="lazy" /></div>
                                     <h3>{name}</h3>
                                     <p>{detail}</p>
-                                    <strong>{formatProductPrice(price)}</strong>
+                                    <strong>{formatProductPrice(price, priceFrom)}</strong>
                                 </Link>
                             )}
                         </SwiperSlide>
