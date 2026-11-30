@@ -1,3 +1,4 @@
+import { officialSaleListings } from "./saleListings";
 import { studioBikePhoto } from "./studioBikePhotos";
 import { hotwalk, jett20 } from "./kidsProducts";
 import { additionalBikes } from "./additionalBikes";
@@ -83,7 +84,9 @@ export const equipment: readonly Product[] = [
     { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000, image: gearAssets + "S-Works_Ares2.webp" },
 ];
 
-export const products = [...bikes, ...equipment];
+export const products = [...bikes, ...equipment, ...officialSaleListings];
+export const saleProducts = products.filter(({ price, listPrice }) =>
+    price !== null && listPrice !== undefined && listPrice > price);
 export const won = new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" });
 export const formatProductPrice = (price: Product["price"], from = false) =>
     price === null ? "공식몰에서 가격 확인" : `${from ? "시작가 " : ""}${won.format(price)}`;

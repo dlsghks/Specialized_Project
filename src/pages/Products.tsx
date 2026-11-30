@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "../components/products/ProductCard";
-import { bikes, equipment, formatProductPrice, products as allProducts } from "../data/products";
+import { bikes, equipment, formatProductPrice, products as allProducts, saleProducts } from "../data/products";
 import type { Product } from "../data/productTypes";
 import { customizeParts, partSteps } from "./customizeParts";
 import "../styles/pages/catalog/Products.scss";
@@ -56,7 +56,9 @@ type EquipmentDiscipline = keyof typeof equipmentDisciplines;
 
 export const Products = () => {
     const [params] = useSearchParams();
-    const isEquipment = params.get("type") === "equipment";
+    const type = params.get("type");
+    const isEquipment = type === "equipment";
+    const isSale = type === "sale";
     const query = params.get("q")?.trim() ?? "";
     const category = params.get("category");
     const group = params.get("group");
@@ -64,12 +66,13 @@ export const Products = () => {
     const disciplineParam = params.get("discipline");
     const discipline = disciplineParam && Object.hasOwn(equipmentDisciplines, disciplineParam)
         ? disciplineParam as EquipmentDiscipline : null;
-    return <Catalog key={JSON.stringify([isEquipment, query, category, group, model, discipline])}
-        isEquipment={isEquipment} query={query} category={category} group={group} model={model} discipline={discipline} />;
+    return <Catalog key={JSON.stringify([type, query, category, group, model, discipline])}
+        isEquipment={isEquipment} isSale={isSale} query={query} category={category} group={group} model={model} discipline={discipline} />;
 };
 
-function Catalog({ isEquipment, query, category, group, model, discipline }: {
+function Catalog({ isEquipment, isSale, query, category, group, model, discipline }: {
     isEquipment: boolean;
+    isSale: boolean;
     query: string;
     category: string | null;
     group: string | null;
@@ -81,8 +84,8 @@ function Catalog({ isEquipment, query, category, group, model, discipline }: {
     const partIds = disciplineParts && new Set(partSteps.flatMap(({ key }) => disciplineParts[key].map(({ id }) => id)));
     const availableEquipment = equipmentDiscipline ? equipment.filter((product) =>
         partIds ? partIds.has(product.id) : product.category === "헬멧" || product.id === "romin-evo-mimic") : equipment;
-    const products = isEquipment ? availableEquipment : query ? allProducts : bikes;
-    const title = query ? "상품 검색 결과" : isEquipment ? equipmentDiscipline?.label ?? "장비" : category === "액티브" ? "시티 자전거" : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
+    const products = isSale ? saleProducts : isEquipment ? availableEquipment : query ? allProducts : bikes;
+    const title = isSale ? "특별혜택" : query ? "상품 검색 결과" : isEquipment ? equipmentDiscipline?.label ?? "장비" : category === "액티브" ? "시티 자전거" : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
     const searchTerms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const [filterOpen, setFilterOpen] = useState(false);
     const [sort, setSort] = useState<Sort>("추천순");
@@ -165,7 +168,8 @@ function Catalog({ isEquipment, query, category, group, model, discipline }: {
             <header className="catalog__heading">
                 <p><Link to="/">홈</Link> / {title}</p>
                 <h1 id="catalog-title">{title} <small>({filtered.length})</small></h1>
-                <p>{query ? `“${query}” 검색 결과입니다.` : isEquipment ? "라이딩에 필요한 장비를 둘러보세요." : "라이딩 스타일에 맞는 자전거를 찾아보세요."}</p>
+                {isSale && <p>공식몰 11월 30일 기준. 최신 가격과 재고는 공식몰에서 확인할 수 있습니다.</p>}
+                <p>{query ? `“${query}” 검색 결과입니다.` : isSale ? "할인 중인 자전거, 부품과 라이딩 장비를 둘러보세요." : isEquipment ? "라이딩에 필요한 장비를 둘러보세요." : "라이딩 스타일에 맞는 자전거를 찾아보세요."}</p>
             </header>
             <div className="catalog__toolbar">
                 <button type="button" className="catalog__filter-toggle" aria-expanded={filterOpen} aria-controls="catalog-filters" onClick={() => setFilterOpen(!filterOpen)}>
@@ -201,7 +205,7 @@ function Catalog({ isEquipment, query, category, group, model, discipline }: {
                             <summary>카테고리</summary>
                             {renderOptions("카테고리", categoryOptions)}
                         </details>
-                        {!isEquipment && filterGroups.map(({ label, key = label, options, limit, style }) => {
+                        {!isEquipment && !isSale && filterGroups.map(({ label, key = label, options, limit, style }) => {
                             const expanded = expandedGroups.includes(label);
                             const choices = [...new Set([...options, ...products.flatMap((product) => filterValues(product, key))])];
                             return (
@@ -216,7 +220,7 @@ function Catalog({ isEquipment, query, category, group, model, discipline }: {
                                 </details>
                             );
                         })}
-                        {!isEquipment && <details><summary>구분</summary><p>세부 옵션 준비 중</p></details>}
+                        {!isEquipment && !isSale && <details><summary>구분</summary><p>세부 옵션 준비 중</p></details>}
                         <button className="catalog__filter-apply" type="button" onClick={() => setFilterOpen(false)}>상품 {filtered.length}개 보기</button>
                     </div>
                 </aside>
