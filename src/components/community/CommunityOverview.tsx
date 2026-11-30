@@ -1,3 +1,4 @@
+import { riderReviewPath, riderReviews } from "../../data/riderReviews";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { athleteGroups, athleteImage, communityGuides, communityImages, officialCommunity } from "../../data/community";
@@ -21,11 +22,10 @@ const featuredAthletes = ["remco-evenepoel", "lorena-wiebes", "loic-bruni", "hal
 const reviewGroups = [
     {
         id: "community-purchase-reviews",
-        title: "구매자 사용 후기",
-        cards: [
-            { title: "S-Works Tarmac SL9 구매 후기", summary: "제품 상세에서 라이더 구매 후기를 확인해 보세요.", image: "products/tarmac-sl9/race-hero.webp", to: "/products/4293533#product-reviews" },
-            { title: "그래블 자전거 고르기", summary: "라이딩 스타일에 맞는 그래블 자전거를 찾아보세요.", image: "community/stories/best-gravel-bikes.webp", to: "/community/stories/best-gravel-bikes" },
-        ],
+        title: "자전거 사용후기",
+        cards: riderReviews.slice(0, 2).map((review) => ({
+            title: review.title, summary: review.model, image: review.image, to: riderReviewPath(review.id),
+        })),
     },
     {
         id: "community-store-reviews",
@@ -91,7 +91,7 @@ export function CommunityOverview() {
                         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`}>
                             <div className="community-overview__review-heading">
                                 <h3 id={`${group.id}-title`}>{group.title}</h3>
-                                {group.id === "community-store-reviews" ? <Link to="?tab=store-reviews">전체 보기</Link> : <span>후기 준비 중</span>}
+                                <Link to={group.id === "community-store-reviews" ? "?tab=store-reviews" : "?tab=rider-reviews"}>전체 보기</Link>
                             </div>
                             <div className="community-overview__review-cards">
                                 {group.cards.map((card) => <OverviewCard key={card.title} {...card} image={imageRoot + card.image} />)}
