@@ -1,3 +1,4 @@
+import { stumpjumper } from "./mountainProducts";
 import { roadProducts } from "./roadProducts";
 import { showcaseProducts } from "./showcaseProducts";
 import { equipmentDetails } from "./equipmentDetails";
@@ -41,9 +42,7 @@ export const bikes: readonly Product[] = [
         id: "chisel", name: "Chisel", category: "산악", price: 2800000,
         filters: { 사이즈: ["S", "M", "L", "XL"], 컬러: ["녹색"], 소재: ["알루미늄"], 브랜드: ["시마노"], 구성: ["1x", "11 · 12 · 13-Speed"] },
     },
-    { id: "stumpjumper", name: "Stumpjumper", category: "산악", price: 4900000 },
-    { id: "diverge-comp", name: "Diverge Comp", category: "그래블", price: 4100000 },
-    { id: "crux-sport", name: "Crux Sport", category: "그래블", price: 4700000 },
+    stumpjumper,
     { id: "jett-20", name: "Jett 20", category: "아동용", price: 540000 },
     {
         id: "sirrus-x", name: "Sirrus X", category: "액티브", price: 1250000,
@@ -84,9 +83,6 @@ export const equipment: readonly Product[] = [
     ...equipmentParts.values(),
     { id: "evade-4", name: "S-Works Evade 4 LTD", category: "헬멧", price: 450000 },
     { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000 },
-    { id: "rapide", name: "S-Works Rapide", category: "부품", price: 420000 },
-    { id: "terra-cl", name: "Roval Terra CL", category: "부품", price: 1900000 },
-    { id: "terra-handlebar", name: "Roval Terra 핸들바", category: "부품", price: 380000 },
 ];
 
 export const products = [...bikes, ...equipment];
