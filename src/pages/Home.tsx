@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
 import { showcaseProductIds } from "../data/showcaseProducts";
@@ -59,10 +59,24 @@ const wrap = (index: number, count: number) => (index + count) % count;
 const countText = (index: number, count: number) => String(index + 1).padStart(2, "0") + " / " + String(count).padStart(2, "0");
 
 export const Home = () => {
-    const { hash } = useLocation();
+    const { hash, key, search } = useLocation();
+    const navigationType = useNavigationType();
+    const navigate = useNavigate();
+
     useLayoutEffect(() => {
-        if (hash === "#ride-finder") document.getElementById("ride-finder")?.scrollIntoView({ behavior: "instant" });
-    }, [hash]);
+        if (navigationType === "POP" && (key !== "default" || !hash)) {
+            if (hash === "#ride-finder") {
+                void navigate({ pathname: "/", search }, { replace: true });
+            }
+            if (!hash || hash === "#ride-finder") {
+                // History traversal can restore focus and scroll after layout effects run.
+                const frame = requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+                return () => cancelAnimationFrame(frame);
+            }
+        } else if (hash === "#ride-finder") {
+            document.getElementById("ride-finder")?.scrollIntoView({ behavior: "instant" });
+        }
+    }, [hash, key, navigate, navigationType, search]);
 
 
     const [highlightIndex, setHighlightIndex] = useState(0);
