@@ -172,15 +172,18 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const [step, setStep] = useState(draft?.step ?? initialStep);
     const [furthestStep, setFurthestStep] = useState(draft?.furthestStep ?? initialStep);
     const activePart = partSteps[step - firstPartStep];
+    const changeStep = (nextStep: number) => {
+        if (nextStep === step) return;
+        setOverviewStep(null);
+        setStep(nextStep);
+    };
     const advance = () => {
         const nextStep = step + 1;
         setFurthestStep((furthest) => Math.max(furthest, nextStep));
-        setStep(nextStep);
+        changeStep(nextStep);
     };
     const selectPart = (kind: PartKind, id: string | null) => {
         setBuild((current) => ({ ...current, parts: { ...current.parts, [kind]: id } }));
-        setOverviewStep(null);
-        setCameraReset((current) => current + 1);
     };
     const [summaryOpen, setSummaryOpen] = useState(draft?.summaryOpen ?? true);
 
@@ -344,13 +347,13 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                         <div key={label} className="bike-build__summary-row" data-current={step === index} data-pending={index > furthestStep}>
                                             <dt>{label}</dt>
                                             <dd>{values[index] ?? (step === index ? "선택 중" : "—")}{values[index] && <Check size={13} aria-hidden="true" />}</dd>
-                                            {values[index] && index <= furthestStep && <button type="button" aria-label={`${label} 변경`} onClick={() => setStep(index)}>변경</button>}
+                                            {values[index] && index <= furthestStep && <button type="button" aria-label={`${label} 변경`} onClick={() => changeStep(index)}>변경</button>}
                                         </div>
                                     ))}
                                     <div className="bike-build__summary-row" data-current={step === gearStep} data-pending={gearStep > furthestStep}>
                                         <dt>{steps[gearStep]}</dt>
                                         <dd>{gear.length ? `추천 제품 ${gear.length}개` : "준비 중"}</dd>
-                                        {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => setStep(gearStep)}>변경</button>}
+                                        {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => changeStep(gearStep)}>변경</button>}
                                     </div>
                                 </dl>
                                 <div className="bike-build__total"><span>합산 가격</span><strong>₩ {build.size && build.color !== null ? price.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
@@ -367,7 +370,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                     </div>
                 </div>
             </div>
-            <BuildSteps step={step} furthestStep={furthestStep} onSelect={setStep} />
+            <BuildSteps step={step} furthestStep={furthestStep} onSelect={changeStep} />
             {step < steps.length && <section key={step} className="bike-build__options" aria-label={`${steps[step]} 옵션`}>
                 {step === 3 && colors.map(({ name, finish }, index) => (
                     <button className="bike-build__color" key={name} type="button" aria-pressed={build.color === index} onClick={() => { setBuild({ ...build, color: index }); advance(); }}>
@@ -411,7 +414,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                             <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
                                 onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
                             <button className="bike-build__finish" type="button" disabled={build.parts[activePart.key] === undefined}
-                                onClick={() => { setOverviewStep(null); setZoom(1); advance(); }}>다음 단계 <ChevronRight size={16} aria-hidden="true" /></button>
+                                onClick={() => { setZoom(1); advance(); }}>다음 단계 <ChevronRight size={16} aria-hidden="true" /></button>
                         </div>
                     </div>
                 )}
