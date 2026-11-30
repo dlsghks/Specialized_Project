@@ -106,7 +106,7 @@ export function Community() {
                 </div>
             </header>
 
-            <div className="community-nav" data-overview={tab === "all" || undefined} id="community-menu">
+            <div className="community-nav" id="community-menu">
                 <div className="community-nav__inner community-width">
                     <nav aria-label="커뮤니티 메뉴" ref={menu}>
                         <Link to="?tab=all" aria-current={tab === "all" ? "page" : undefined}>전체</Link>
@@ -116,21 +116,21 @@ export function Community() {
                         <Link to="?tab=athletes" aria-current={tab === "athletes" ? "page" : undefined}>선수</Link>
                         <a href={tab === "all" ? "#community-news" : officialCommunity + "stories"}>뉴스 · 이벤트</a>
                     </nav>
-                    {tab === "athletes" && <p>선수 {discipline?.athletes.length ?? athleteCount}명</p>}
-                    {tab === "stories" && (
-                        <div className="community-story-tools">
-                            <p aria-live="polite">스토리 · 가이드 {stories.length}개</p>
-                            <select aria-label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"}
-                                onChange={(event) => setParams(storySearch({ tag: storyTag, oldestFirst: event.target.value === "oldest" }))}>
-                                <option value="newest">최신순</option>
-                                <option value="oldest">오래된순</option>
-                            </select>
-                        </div>
-                    )}
                 </div>
             </div>
 
             <div className="community-content community-width">
+                {tab === "athletes" && <p className="community-content__tools">선수 {discipline?.athletes.length ?? athleteCount}명</p>}
+                {tab === "stories" && (
+                    <div className="community-story-tools community-content__tools">
+                        <p aria-live="polite">스토리 · 가이드 {stories.length}개</p>
+                        <select aria-label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"}
+                            onChange={(event) => setParams(storySearch({ tag: storyTag, oldestFirst: event.target.value === "oldest" }))}>
+                            <option value="newest">최신순</option>
+                            <option value="oldest">오래된순</option>
+                        </select>
+                    </div>
+                )}
                 {tab === "athletes" && (
                     <nav className="community-disciplines" aria-label="선수 종목">
                         <Link to="?tab=athletes" aria-current={!discipline ? "page" : undefined}>전체</Link>
