@@ -37,3 +37,36 @@ export const jett20: Product = {
         ],
     },
 };
+
+const hotwalkUrl = "https://www.specialized.com/kr/ko/핫워크-hotwalk/p/4222028";
+const hotwalkColors = [
+    { key: "sunshine", name: "Gloss California Sunshine", swatch: "#f7b400", code: 5383255 },
+    { key: "oasis", name: "Gloss Oasis", swatch: "#aee2bf", code: 5383256 },
+    { key: "sky-blue", name: "Gloss Sky Blue", swatch: "#338de5", code: 5383257 },
+    { key: "purple", name: "Gloss Purple Haze", swatch: "#493189", code: 5383277 },
+];
+
+export const hotwalk: Product = {
+    id: "hotwalk", name: "Hotwalk", category: "아동용", model: "Hotwalk", price: 250_000,
+    image: assets + "hotwalk-purple.webp",
+    filters: { 사이즈: ["12"], 컬러: ["노란색", "녹색", "파란색", "보라"], 소재: ["알루미늄"] },
+    page: {
+        subtitle: "12인치 어린이 밸런스 바이크",
+        lightGallery: true,
+        purchaseUrl: hotwalkUrl,
+        defaultColor: "Gloss Purple Haze",
+        sizes: [{ value: 12 }],
+        colors: hotwalkColors.map(({ key, name, swatch, code }) => ({
+            name,
+            swatch,
+            purchaseUrl: `${hotwalkUrl}?color=${code}-4222028`,
+            gallery: [{ label: "측면", image: `${assets}hotwalk-${key}.webp`, blendBackground: true }],
+        })),
+        highlights: [["용도", "밸런스 바이크"], ["권장 연령", "18개월~4세"], ["휠", "12인치"], ["프레임", "A1 프리미엄 알루미늄"]],
+        specifications: [
+            ["타이어", "Rhythm Lite Airless · 12 × 2.3인치"],
+            ["핸들바", "스틸 · 폭 400mm"],
+            ["조립", "조립 필요 · 공구 포함"],
+        ],
+    },
+};
