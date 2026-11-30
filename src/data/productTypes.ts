@@ -12,6 +12,7 @@ export type ProductDetailData = {
     badge?: string;
     subtitle?: string;
     gallery?: readonly ProductPhoto[];
+    defaultColor?: string;
     colors?: readonly { name: string; swatch: string; gallery?: readonly ProductPhoto[]; purchaseUrl?: string; sizes?: readonly SizeOption[] }[];
     sizes?: readonly SizeOption[];
     pickupOnly?: boolean;

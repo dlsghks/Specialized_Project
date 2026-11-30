@@ -14,7 +14,8 @@ export function ProductDetail() {
     const product = products.find((entry) => entry.id === id);
 
     if (!product) return <NotFound />;
-    const colorIndex = Math.max(0, product.page?.colors?.findIndex(({ name }) => name === params.get("color")) ?? 0);
+    const colorName = params.get("color") ?? product.page?.defaultColor;
+    const colorIndex = Math.max(0, product.page?.colors?.findIndex(({ name }) => name === colorName) ?? 0);
     return <ProductDetailView key={`${product.id}:${colorIndex}`} product={product} initialColor={colorIndex} />;
 }
 
