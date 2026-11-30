@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
+import type { User } from "firebase/auth";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { ReviewStars, RiderReviewCards } from "../components/community/RiderReviews";
@@ -35,16 +36,34 @@ function ReviewDetail({ review }: { review: RiderReview }) {
     const [photoIndex, setPhotoIndex] = useState(0);
     const [draft, setDraft] = useState("");
     const [expanded, setExpanded] = useState(false);
-    const [newestFirst, setNewestFirst] = useState(true);
+    const [newestFirst, setNewestFirst] = useState(false);
+    const [user, setUser] = useState<User | null | undefined>();
     const key = `rider-review:${review.id}`;
     const [activity, setActivity] = useState(() => readActivity(key));
     const [storageError, setStorageError] = useState(false);
 
-    useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
+    useLayoutEffect(() => {
+        if (window.location.hash === "#review-comments") document.getElementById("review-comments")?.scrollIntoView();
+        else window.scrollTo(0, 0);
+    }, []);
+
+    useEffect(() => {
+        let active = true;
+        let unsubscribe: (() => void) | undefined;
+        void import("../firebase/firebase").then(({ auth }) => {
+            if (active) unsubscribe = auth.onAuthStateChanged(setUser, () => setUser(null));
+        }).catch(() => {
+            if (active) setUser(null);
+        });
+        return () => {
+            active = false;
+            unsubscribe?.();
+        };
+    }, []);
 
     const photos = "second" in review ? [review.image, review.second] : [review.image];
     const product = products.find(({ id }) => id === review.productId);
-    const comments = [...activity.comments, ...(review.id === "tarmac-climb" ? exampleComments : [])].sort((a, b) =>
+    const comments = [...(review.id === "tarmac-climb" ? exampleComments : []), ...activity.comments.slice().reverse()].sort((a, b) =>
         newestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
     const index = riderReviews.findIndex(({ id }) => id === review.id);
     const related = riderReviews.filter(({ id }) => id !== review.id);
@@ -63,11 +82,11 @@ function ReviewDetail({ review }: { review: RiderReview }) {
     const submitComment = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const body = draft.trim();
-        if (!body) return;
+        if (!user || !body) return;
         const date = new Date().toISOString();
-        save({ ...activity, comments: [{ id: crypto.randomUUID(), author: "나", body, date }, ...activity.comments] });
+        save({ ...activity, comments: [{ id: crypto.randomUUID(), author: user.displayName?.trim() || "라이더", body, date }, ...activity.comments] });
         setDraft("");
-        setNewestFirst(true);
+        setExpanded(true);
     };
 
     return <article className="rider-review-detail">
@@ -138,14 +157,20 @@ function ReviewDetail({ review }: { review: RiderReview }) {
             {review.id === "tarmac-climb" && <aside className="rider-review-detail__reply">
                 <strong>매장 답변 예시</strong><p>후기 감사합니다. 다음 방문 때는 안장 높이와 클릿 위치도 같이 점검해 보세요.</p>
             </aside>}
-            <section className="rider-review-comments" aria-labelledby="review-comments-title">
+            <section id="review-comments" className="rider-review-comments" aria-labelledby="review-comments-title">
                 <header><h2 id="review-comments-title">댓글 <span>{comments.length}</span></h2>
-                    <select aria-label="댓글 정렬" value={newestFirst ? "newest" : "oldest"} onChange={(e) => setNewestFirst(e.target.value === "newest")}><option value="newest">최신순</option><option value="oldest">오래된순</option></select>
+                    <select aria-label="댓글 정렬" value={newestFirst ? "newest" : "oldest"} onChange={(e) => setNewestFirst(e.target.value === "newest")}><option value="oldest">오래된순</option><option value="newest">최신순</option></select>
                 </header>
-                <form onSubmit={submitComment}>
+                {user ? <form onSubmit={submitComment}>
                     <label><textarea aria-label="댓글 내용" placeholder="궁금한 점이나 라이딩 경험을 남겨 보세요." maxLength={300} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} /><span>{draft.length} / 300</span></label>
                     <button className="rider-review-button rider-review-button--dark" type="submit" disabled={!draft.trim()}>등록</button>
-                </form>
+                </form> : user === undefined ? <p role="status">로그인 상태를 확인하고 있어요.</p> : (
+                    <div className="rider-review-comments__login">
+                        <p>댓글을 작성하려면 로그인해 주세요.</p>
+                        <Link className="rider-review-button rider-review-button--dark" to="/login"
+                            state={{ reviewId: review.id }}>로그인하러 가기</Link>
+                    </div>
+                )}
                 <p className="rider-review-comments__hint" role="status">{storageError ? "브라우저에 저장하지 못했어요. 새로고침하면 변경 사항이 사라질 수 있습니다." : "댓글과 도움돼요 표시는 이 브라우저에 저장됩니다."}</p>
                 <ul>{comments.slice(0, expanded ? undefined : 3).map((comment) => <li key={comment.id}>
                     <span className="rider-review-comments__avatar" aria-hidden="true">{comment.author[0]}</span>
