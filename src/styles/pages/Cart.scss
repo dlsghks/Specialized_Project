@@ -260,6 +260,7 @@
 
 .order-flow__receipt {
     max-width: 47.5rem;
+    margin-inline: auto;
 
     > .order-block + .order-block { margin-top: 1.5rem; }
     .order-item:last-child { border-bottom: 0; }

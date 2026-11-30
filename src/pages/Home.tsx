@@ -65,7 +65,7 @@ export const Home = () => {
     }, [hash]);
 
 
-    const [{ index: highlightIndex, direction }, setHighlight] = useState({ index: 0, direction: 0 });
+    const [highlightIndex, setHighlightIndex] = useState(0);
     const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
     const showcase = useRef<SwiperClass | null>(null);
     const pendingBikePhotos = useRef(new Map<string, HTMLImageElement>());
@@ -122,10 +122,7 @@ export const Home = () => {
     const changeHighlight = (offset: number) => {
         if (!offset) return;
         setShowGuide(false);
-        setHighlight(({ index }) => ({
-            index: wrap(index + offset, highlights.length),
-            direction: Math.sign(offset),
-        }));
+        setHighlightIndex((index) => wrap(index + offset, highlights.length));
     };
 
     const startSwipe = (event: PointerEvent<HTMLDivElement>) => {
@@ -155,12 +152,14 @@ export const Home = () => {
                                 fetchPriority={index === 0 ? "high" : "low"} />
                         ))}
                     </div>
-                    <div className="home-hero__content" key={highlight.key} data-direction={direction}>
+                    <div className="home-hero__content" key={highlight.key}>
                         <p className="home-eyebrow">
                             <img src={homeImages + "hero-specialized-mark.png"} alt="" width={30} height={30} />
                             {highlight.label}
                         </p>
-                        <h1>{highlight.title[0]}<br />{highlight.title[1]}</h1>
+                        <h1>
+                            {highlight.title.map((line) => <span key={line}>{line}</span>)}
+                        </h1>
                         <div className="home-hero__actions">
                             <Link className="home-link" to={highlight.to}>{highlight.action}<ChevronRight size={17} aria-hidden="true" /></Link>
                             {highlight.description ? (
