@@ -1,3 +1,4 @@
+import { roadProducts } from "./roadProducts";
 import { showcaseProducts } from "./showcaseProducts";
 import { equipmentDetails } from "./equipmentDetails";
 import { customizeParts, partImage, partSteps } from "../pages/customizeParts";
@@ -35,11 +36,7 @@ export const bikes: readonly Product[] = [
             highlights: comp.specs.map((value, index) => [gradeLabels[index], value]),
         },
     },
-    { id: "roubaix-sl8-comp", name: "Roubaix SL8 Comp", category: "로드", price: 5850000 },
-    {
-        id: "allez-sport", name: "Allez Sport", category: "로드", price: 2200000,
-        filters: { 사이즈: ["49", "52", "54", "56"], 컬러: ["검은색"], 소재: ["알루미늄"], 브랜드: ["시마노"], 구성: ["2x"] },
-    },
+    ...roadProducts,
     {
         id: "chisel", name: "Chisel", category: "산악", price: 2800000,
         filters: { 사이즈: ["S", "M", "L", "XL"], 컬러: ["녹색"], 소재: ["알루미늄"], 브랜드: ["시마노"], 구성: ["1x", "11 · 12 · 13-Speed"] },
@@ -74,7 +71,7 @@ for (const catalog of Object.values(customizeParts)) {
                     gallery,
                     purchaseUrl: productUrl,
                     priceFrom: detail?.priceFrom,
-                    equipmentGallery: true,
+                    lightGallery: true,
                     highlights: detail?.specifications.slice(0, 2),
                     specifications: detail?.specifications,
                 },

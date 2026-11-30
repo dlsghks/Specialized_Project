@@ -9,7 +9,7 @@ type ProductGalleryProps = {
     badge?: string;
     colorName?: string;
     gallery: readonly ProductPhoto[];
-    equipment?: boolean;
+    light?: boolean;
 };
 
 function photoProps(photo: ProductPhoto) {
@@ -24,7 +24,7 @@ function photoProps(photo: ProductPhoto) {
     };
 }
 
-export function ProductGallery({ name, subtitle, badge, colorName, gallery, equipment }: ProductGalleryProps) {
+export function ProductGallery({ name, subtitle, badge, colorName, gallery, light }: ProductGalleryProps) {
     const [{ view, direction, previousView }, setGallery] = useState({
         view: 0, direction: 0, previousView: null as number | null,
     });
@@ -61,7 +61,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery, equi
     };
 
     return (
-        <div className="product-detail__hero" data-equipment={equipment || undefined}>
+        <div className="product-detail__hero" data-light={light || undefined}>
             <section className="product-gallery" aria-label="상품 이미지">
                 <header className="product-gallery__heading">
                     {badge && <span>{badge}</span>}
