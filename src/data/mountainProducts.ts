@@ -1,3 +1,4 @@
+import { studioBikePhoto } from "./studioBikePhotos";
 import type { Product } from "./productTypes";
 
 const assets = `${import.meta.env.BASE_URL}images/products/mountain/`;
@@ -21,11 +22,8 @@ export const stumpjumper: Product = {
         colors: colors.map(({ key, name, swatch, code, rearPhoto }) => ({
             name, swatch,
             purchaseUrl: `${purchaseUrl}?color=${code}-4291350`,
-            gallery: angles.slice(0, rearPhoto ? 3 : 2).map(([angle, label]) => ({
-                label,
-                image: `${assets}stumpjumper-${key}-${angle}.webp`,
-                removeBackground: true,
-            })),
+            gallery: angles.slice(0, rearPhoto ? 3 : 2).map(([angle, label]) =>
+                studioBikePhoto(`stumpjumper-${key}-${angle}`, `${assets}stumpjumper-${key}-${angle}.webp`, label)),
         })),
         highlights: [
             ["용도", "트레일 · 올마운틴"],

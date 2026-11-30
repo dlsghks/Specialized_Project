@@ -1,3 +1,4 @@
+import { studioBikePhoto } from "./studioBikePhotos";
 import type { Product } from "./productTypes";
 
 const assets = `${import.meta.env.BASE_URL}images/products/kids/`;
@@ -21,11 +22,8 @@ export const jett20: Product = {
         sizes: [{ value: 20 }],
         colors: colors.map(({ key, name, swatch, code }) => ({
             name, swatch, purchaseUrl: `${purchaseUrl}?color=${code}-186957`,
-            gallery: angles.map(([angle, label]) => ({
-                label,
-                image: `${assets}jett-20-${key}-${angle}.webp`,
-                removeBackground: true,
-            })),
+            gallery: angles.map(([angle, label]) =>
+                studioBikePhoto(`jett-20-${key}-${angle}`, `${assets}jett-20-${key}-${angle}.webp`, label)),
         })),
         highlights: [["용도", "어린이 라이딩"], ["휠", "20인치"], ["프레임", "A1 프리미엄 알루미늄"], ["구동계", "7단"]],
         specifications: [
@@ -58,7 +56,7 @@ export const hotwalk: Product = {
             name,
             swatch,
             purchaseUrl: `${hotwalkUrl}?color=${code}-4222028`,
-            gallery: [{ label: "측면", image: `${assets}hotwalk-${key}.webp`, removeBackground: true }],
+            gallery: [studioBikePhoto(`hotwalk-${key}`, `${assets}hotwalk-${key}.webp`, "측면")],
         })),
         highlights: [["용도", "밸런스 바이크"], ["권장 연령", "18개월~4세"], ["휠", "12인치"], ["프레임", "A1 프리미엄 알루미늄"]],
         specifications: [

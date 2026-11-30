@@ -1,3 +1,4 @@
+import { studioBikePhoto } from "./studioBikePhotos";
 import type { Product } from "./productTypes";
 
 const assets = `${import.meta.env.BASE_URL}images/products/road/`;
@@ -11,11 +12,8 @@ const angles = [
     ["cockpit", "콕핏"],
     ["head-tube", "헤드튜브"],
 ] as const;
-const gallery = (key: string, count: number) => angles.slice(0, count).map(([angle, label]) => ({
-    label,
-    image: `${assets}${key}-${angle}.webp`,
-    removeBackground: true,
-}));
+const gallery = (key: string, count: number) => angles.slice(0, count).map(([angle, label]) =>
+    studioBikePhoto(`${key}-${angle}`, `${assets}${key}-${angle}.webp`, label));
 
 export const roadProducts: Product[] = [
     {
