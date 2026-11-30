@@ -52,6 +52,8 @@
 .home-link--outline { background: transparent; color: #fff; }
 
 .home-hero {
+    --hero-image-fade: 640ms;
+    --hero-line-stagger: 140ms;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -97,7 +99,7 @@
     opacity: 0;
     // Blend the two faded images at full combined brightness.
     mix-blend-mode: plus-lighter;
-    transition: opacity 640ms cubic-bezier(.22, .61, .36, 1);
+    transition: opacity var(--hero-image-fade) cubic-bezier(.22, .61, .36, 1);
 
     &[data-slide="customize"] { --hero-image-position: 64%; filter: brightness(1.12); }
     &[data-slide="advisor"] { filter: brightness(1.17); }
@@ -111,9 +113,16 @@
     margin: clamp(10rem, 18vw, 16rem) var(--home-gutter) 0 clamp(1rem, 8.5vw, 10rem);
     max-width: 44rem;
 
-    &[data-direction="1"] { --hero-slide: .8rem; }
-    &[data-direction="-1"] { --hero-slide: -.8rem; }
-    &[data-direction]:not([data-direction="0"]) { animation: home-hero-enter 520ms cubic-bezier(.22, .61, .36, 1) both; }
+    :is(.home-eyebrow, h1 > span, .home-hero__actions) {
+        animation: home-hero-line-enter 440ms cubic-bezier(.22, .61, .36, 1) both;
+        animation-delay: calc(var(--hero-image-fade) + var(--hero-line-index, 0) * var(--hero-line-stagger));
+    }
+
+    h1 > span { display: block; --hero-line-index: 1; }
+    h1 > span + span { --hero-line-index: 2; }
+    .home-hero__actions { --hero-line-index: 3; }
+    .home-hero__actions:focus-within { animation: none; }
+
     .home-eyebrow {
         color: #fff;
         text-shadow: 0 1px 8px #0008;
@@ -191,9 +200,9 @@
     button { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border: 0; background: none; color: #fff; }
 }
 
-@keyframes home-hero-enter {
-    from { transform: translateX(var(--hero-slide)); opacity: .55; }
-    to { transform: translateX(0); opacity: 1; }
+@keyframes home-hero-line-enter {
+    from { transform: translateY(1rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes home-hero-progress {
@@ -203,7 +212,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .home-hero__image { transition: none; }
-    .home-hero__content[data-direction]:not([data-direction="0"]) { animation: none; }
+    .home-hero__content :is(.home-eyebrow, h1 > span, .home-hero__actions) { animation: none; }
     .home-hero__progress { animation: none; }
     .home-hero__playback button { display: none; }
 }
