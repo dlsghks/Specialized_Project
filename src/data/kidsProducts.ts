@@ -24,7 +24,7 @@ export const jett20: Product = {
             gallery: angles.map(([angle, label]) => ({
                 label,
                 image: `${assets}jett-20-${key}-${angle}.webp`,
-                blendBackground: true,
+                removeBackground: true,
             })),
         })),
         highlights: [["용도", "어린이 라이딩"], ["휠", "20인치"], ["프레임", "A1 프리미엄 알루미늄"], ["구동계", "7단"]],
@@ -58,7 +58,7 @@ export const hotwalk: Product = {
             name,
             swatch,
             purchaseUrl: `${hotwalkUrl}?color=${code}-4222028`,
-            gallery: [{ label: "측면", image: `${assets}hotwalk-${key}.webp`, blendBackground: true }],
+            gallery: [{ label: "측면", image: `${assets}hotwalk-${key}.webp`, removeBackground: true }],
         })),
         highlights: [["용도", "밸런스 바이크"], ["권장 연령", "18개월~4세"], ["휠", "12인치"], ["프레임", "A1 프리미엄 알루미늄"]],
         specifications: [

@@ -24,7 +24,7 @@ export const stumpjumper: Product = {
             gallery: angles.slice(0, rearPhoto ? 3 : 2).map(([angle, label]) => ({
                 label,
                 image: `${assets}stumpjumper-${key}-${angle}.webp`,
-                blendBackground: true,
+                removeBackground: true,
             })),
         })),
         highlights: [
