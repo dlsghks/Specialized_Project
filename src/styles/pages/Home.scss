@@ -364,6 +364,8 @@
 
 .home-community__carousel {
     position: relative;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 6fr) minmax(0, 1fr);
     align-items: center;
