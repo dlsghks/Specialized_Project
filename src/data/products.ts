@@ -1,3 +1,4 @@
+import { jett20 } from "./kidsProducts";
 import { additionalBikes } from "./additionalBikes";
 import { stumpjumper } from "./mountainProducts";
 import { roadProducts } from "./roadProducts";
@@ -40,7 +41,7 @@ export const bikes: readonly Product[] = [
     },
     ...roadProducts,
     stumpjumper,
-    { id: "jett-20", name: "Jett 20", category: "아동용", price: 540000 },
+    jett20,
     { id: "hotwalk", name: "Hotwalk", category: "아동용", price: 320000 },
     ...additionalBikes,
 ];
