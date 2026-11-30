@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from
 import { Link, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
+import { showcaseProductIds } from "../data/showcaseProducts";
 import { photoFramingStyle } from "../data/photoFraming";
 import { DealerFinder } from "./Dealers";
 import { bikePhoto, customizeBikes } from "./customizeBikes";
@@ -13,15 +14,10 @@ const base = import.meta.env.BASE_URL + "images/";
 const homeImages = base + "home/";
 const productDetail = "/products/4293533";
 const equipment = "/products?type=equipment";
-const showcaseLinks: Record<string, { href: string; external?: boolean }> = {
-    "tarmac-sl9": { href: productDetail },
-    "demo-11": { href: "https://www.specialized.com/kr/ko/s-works-demo-11/p/4293955", external: true },
-    "crux-5": { href: "https://www.specialized.com/kr/ko/crux-5-s-level-sram-red-xplr/p/4294829", external: true },
-};
-const showcaseBikes = customizeBikes.filter(({ id }) => Object.hasOwn(showcaseLinks, id)).map((bike) => ({
+const showcaseBikes = customizeBikes.map((bike) => ({
     id: bike.id,
     name: bike.name,
-    link: showcaseLinks[bike.id],
+    productId: showcaseProductIds[bike.categoryId],
     colors: bike.id === "tarmac-sl9"
         ? colors.map(({ name, swatch, gallery }) => ({ name, swatch, ...gallery[0] }))
         : bike.colors.map(({ name, finish, image, framing }) => ({ name, swatch: finish, image: image ?? bikePhoto(bike.image), framing })),
@@ -215,9 +211,9 @@ export const Home = () => {
                                 style={{ background: swatch }} onClick={() => void changeBikeColor(index)} />
                         ))}
                     </div>
-                    {currentBike.link.external
-                        ? <a href={currentBike.link.href}>자세히 보기 <ArrowRight size={15} aria-hidden="true" /></a>
-                        : <Link to={currentBike.link.href}>자세히 보기 <ArrowRight size={15} aria-hidden="true" /></Link>}
+                    <Link to={`/products/${currentBike.productId}?${new URLSearchParams({ color: currentBike.colors[currentColorIndex].name })}`}>
+                        자세히 보기 <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
                 </div>
             </section>
 

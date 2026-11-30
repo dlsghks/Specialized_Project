@@ -1,3 +1,4 @@
+import { showcaseProducts } from "./showcaseProducts";
 import { equipmentDetails } from "./equipmentDetails";
 import { customizeParts, partImage, partSteps } from "../pages/customizeParts";
 import { frames, gradeLabels, grades, tarmacProduct } from "../pages/productTarmac";
@@ -9,6 +10,7 @@ const sl9Filters = { 사이즈: ["49", "52", "54", "56", "58"], 소재: ["카본
 
 export const bikes: readonly Product[] = [
     tarmacProduct,
+    ...showcaseProducts,
     {
         id: "4293537", name: sWorksFrame.name, category: "로드", price: sWorksFrame.price, detail: sWorksFrame.detail,
         image: sWorksFrame.image, filters: { 사이즈: ["49", "52", "54", "56"], 컬러: ["검은색"], 소재: ["카본"] },
