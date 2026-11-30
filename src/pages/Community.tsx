@@ -1,11 +1,29 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { AthleteRow } from "../components/community/AthleteRow";
-import { CommunityOverview, CommunityOverviewHero } from "../components/community/CommunityOverview";
+import { CommunityOverview } from "../components/community/CommunityOverview";
 import { StoryListing } from "../components/community/StoryListing";
 import { athleteGroups, communityGuides, communityImages, officialCommunity } from "../data/community";
 import { communityStories, storySearch, storyTags } from "../data/communityStories";
 import "../styles/pages/Community.scss";
+
+const communityHeroes = {
+    all: {
+        image: "overview/rider-community-hero.webp",
+        title: "라이더 커뮤니티",
+        description: "스페셜라이즈드와 함께하는 라이더들의 이야기",
+    },
+    stories: {
+        image: "stories-hero.webp",
+        title: "스토리 · 가이드",
+        description: "선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요.",
+    },
+    athletes: {
+        image: "athletes-hero.webp",
+        title: "선수",
+        description: "스페셜라이즈드와 함께 달리는 선수들을 만나보세요.",
+    },
+};
 
 const athleteCount = athleteGroups.reduce((count, group) => count + group.athletes.length, 0);
 
@@ -39,6 +57,7 @@ export function Community() {
     const { hash } = useLocation();
     const requestedTab = params.get("tab");
     const tab = requestedTab === "athletes" || requestedTab === "stories" ? requestedTab : "all";
+    const hero = communityHeroes[tab];
     const discipline = tab === "athletes" ? athleteGroups.find((group) => group.id === params.get("discipline")) : undefined;
     const visibleGroups = discipline ? [discipline] : athleteGroups;
     const storyTag = storyTags.find(({ id }) => id === params.get("tag"))?.id;
@@ -69,17 +88,14 @@ export function Community() {
 
     return (
         <div className="community-page">
-            {tab === "all" ? <CommunityOverviewHero /> : (
-                <header className="community-masthead community-width">
-                    <div>
-                        <h1>라이더 커뮤니티</h1>
-                        <p>{tab === "stories" ? "선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요." : "커뮤니티 홈 / 선수"}</p>
-                    </div>
-                    <img className="community-masthead__photo" src={communityImages + (tab === "stories" ? "stories-hero.webp" : "athletes-hero.webp")}
-                        alt={tab === "stories" ? "설산을 배경으로 산악자전거를 타는 라이더" : "들판 옆 자갈길을 달리는 두 선수와 지원 차량"}
-                        width={tab === "stories" ? 1840 : 780} height={tab === "stories" ? 759 : 329} fetchPriority="high" />
-                </header>
-            )}
+            <header className="community-hero" data-tab={tab}>
+                <img src={communityImages + hero.image} alt="" fetchPriority="high" />
+                <div className="community-hero__copy community-width">
+                    <span>RIDER COMMUNITY</span>
+                    <h1>{hero.title}</h1>
+                    <p>{hero.description}</p>
+                </div>
+            </header>
 
             <div className="community-nav" data-overview={tab === "all" || undefined} id="community-menu">
                 <div className="community-nav__inner community-width">

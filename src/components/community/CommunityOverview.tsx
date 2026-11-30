@@ -67,19 +67,6 @@ function OverviewHeading({ id, title, to }: { id: string; title: string; to?: st
     );
 }
 
-export function CommunityOverviewHero() {
-    return (
-        <header className="community-overview-hero">
-            <img src={`${communityImages}overview/rider-community-hero.webp`} alt="" width={620} height={141} fetchPriority="high" />
-            <div className="community-overview-hero__copy community-width">
-                <span>RIDER COMMUNITY</span>
-                <h1>라이더 커뮤니티</h1>
-                <p>스페셜라이즈드와 함께하는 라이더들의 이야기</p>
-            </div>
-        </header>
-    );
-}
-
 export function CommunityOverview() {
     return (
         <div className="community-overview">
