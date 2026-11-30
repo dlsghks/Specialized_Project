@@ -1,3 +1,5 @@
+@use "../components/productPresentation" as product;
+
 .bike-build {
     --build-gutter: clamp(16px, 2.08vw, 40px);
     --build-red: #A80000;
@@ -35,20 +37,29 @@
     padding: clamp(20px, 2.08vw, 40px);
     padding-bottom: 24px;
     border-radius: 13px;
-    background: #f7f7f7;
+    @include product.preview-background;
 
-    header { padding-right: 34px; z-index: 1; }
-    header p { color: var(--build-red); font-size: 14px; font-weight: 700; letter-spacing: .11em; }
-    h1 { margin-top: 8px; font-size: clamp(28px, 2.3vw, 46px); line-height: 1.12; }
+    header { padding-right: 3rem; color: #fff; z-index: 1; }
+    header span { @include product.product-badge; }
+    h1 { @include product.product-title; }
 }
 
-.bike-build__help {
+.bike-build__preview .bike-build__help {
     position: absolute;
     top: 22px;
     right: 16px;
     z-index: 3;
+    display: grid;
+    place-items: center;
+    width: clamp(2rem, 4vw, 3rem);
+    aspect-ratio: 1;
+    border: 1px solid #ffffff45;
+    border-radius: 50%;
+    background: #1118;
+    color: #fff;
 
-    svg { display: block; fill: #050505; stroke: #fff; }
+    &:hover { background: #111; }
+    svg { width: 60%; }
 }
 
 .bike-build__help-panel {
@@ -216,17 +227,14 @@
     strong { font-size: clamp(20px, 1.55vw, 30px); }
 }
 
-.bike-build__summary .bike-build__cart {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 56px;
-    border-radius: 2px;
-    background: #050505;
-    color: #fff;
-    font-weight: 700;
+.bike-build__purchase {
+    @include product.action-grid;
+
+    button { @include product.action-button; }
+    .bike-build__buy { @include product.buy-button; }
 }
+
+.bike-build__cart-link { display: inline-block; margin-top: 8px; font-size: .8125rem; text-decoration: underline; }
 
 .bike-build__notice { margin-top: 8px; font-size: 13px; }
 

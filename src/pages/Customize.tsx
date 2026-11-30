@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
 import { addCartItem, gearCartId, gearCartItem, useShop } from "../data/commerce";
 import { photoFramingStyle } from "../data/photoFraming";
@@ -138,6 +138,7 @@ export function Customize() {
 
 function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; initialStep: number; draftKey: string }) {
     const { name: model, sizes, colors, price, parts: catalog, gear = [] } = bike;
+    const navigate = useNavigate();
     const category = customizeCategories[bike.categoryId].label;
     const storageKey = `specialized-${bike.id}-build`;
     const [draft] = useState(() => readDraft(draftKey));
@@ -193,6 +194,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const [notice, setNotice] = useState("");
     const { cart: cartItems } = useShop();
     const [addingBike, setAddingBike] = useState(false);
+    const purchasePending = useRef(false);
     const [gearDetail, setGearDetail] = useState<GearItem | null>(null);
     const [gearNotice, setGearNotice] = useState("");
     const gearDialog = useRef<HTMLDialogElement>(null);
@@ -225,9 +227,13 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const canAddBike = build.size !== null && build.color !== null && partSteps.every(({ key }) => build.parts[key] !== undefined);
     const configuredId = JSON.stringify(["custom", bike.id, build.size, previewColor.name, ...partSteps.map(({ key }) => build.parts[key])]);
 
-    const addBike = async () => {
-        if (!canAddBike || addingBike) return;
+    const bikeInCart = cartItems.some(({ id }) => id === configuredId);
+
+    const addBike = async (buyNow: boolean) => {
+        if (!canAddBike || purchasePending.current) return;
+        purchasePending.current = true;
         setAddingBike(true);
+        setNotice("");
         try {
             await addCartItem({
                 id: configuredId,
@@ -238,10 +244,12 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                 pickupOnly: true,
                 options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성"))],
             }, true);
-            setNotice("구성한 자전거를 장바구니에 담았어요.");
+            if (buyNow) navigate("/checkout", { state: { buyNowId: configuredId } });
+            else setNotice("구성한 자전거를 장바구니에 담았어요.");
         } catch {
             setNotice("자전거를 장바구니에 담지 못했어요.");
         } finally {
+            purchasePending.current = false;
             setAddingBike(false);
         }
     };
@@ -259,7 +267,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
         <article className="bike-build">
             <div className="bike-build__workspace" data-summary={summaryOpen}>
                 <section className="bike-build__preview" aria-label="자전거 미리보기">
-                    <header><p>CONFIGURE</p><h1>{model}</h1></header>
+                    <header><span>CONFIGURE</span><h1>{model}</h1></header>
                     <button ref={helpToggle} type="button" className="bike-build__help" aria-controls="bike-build-help" aria-label="커스터마이징 도움말" aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}>
                         <CircleHelp size={30} aria-hidden="true" />
                     </button>
@@ -323,10 +331,13 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                     </div>
                                 </dl>
                                 <div className="bike-build__total"><span>합산 가격</span><strong>₩ {build.size && build.color !== null ? price.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
-                                {canAddBike && cartItems.some(({ id }) => id === configuredId)
-                                    ? <Link className="bike-build__cart" to="/cart">장바구니 보기</Link>
-                                    : <button className="bike-build__cart" type="button" disabled={!canAddBike || addingBike}
-                                        onClick={() => { void addBike(); }}>장바구니 담기</button>}
+                                <div className="bike-build__purchase">
+                                    <button type="button" disabled={!canAddBike || addingBike || bikeInCart}
+                                        onClick={() => { void addBike(false); }}>{bikeInCart ? "장바구니에 담김" : "장바구니 담기"}</button>
+                                    <button className="bike-build__buy" type="button" disabled={!canAddBike || addingBike}
+                                        onClick={() => { void addBike(true); }}>바로 구매</button>
+                                </div>
+                                {bikeInCart && <Link className="bike-build__cart-link" to="/cart">장바구니 보기</Link>}
                                 {notice && <p role="status" className="bike-build__notice">{notice}</p>}
                             </div>
                         </aside>
