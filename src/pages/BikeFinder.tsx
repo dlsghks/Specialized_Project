@@ -83,7 +83,7 @@ function getRecommendation(answers: Answers) {
     if (answers.rider === 1) {
         if (answers.age === 0) return { id: "hotwalk", name: "Hotwalk", reason: "가볍게 균형 잡기를 연습하는 아이에게 어울려요.", photo: 7 };
         if (answers.age === 2) return { name: "Jett 24", reason: "더 큰 휠이 필요한 어린이 라이더에게 어울려요." };
-        return { id: "jett-20", name: "Jett 20", reason: "페달링을 익히고 동네에서 타기 시작하는 아이에게 어울려요.", image: `${images}bike-finder/jett-20.webp` };
+        return { id: "jett-20", name: "Jett 20", reason: "페달링을 익히고 동네에서 타기 시작하는 아이에게 어울려요." };
     }
     if (answers.assist === 0) return { id: "turbo-vado", name: "Turbo Vado SL 2 4.0", reason: "전기 어시스트가 필요한 일상 주행에 어울려요." };
     if (answers.terrain === 1) return answers.gravel === 0
@@ -126,7 +126,7 @@ export const BikeFinder = () => {
     const bike = getRecommendation(answers);
     const product = bike.id ? bikes.find(({ id }) => id === bike.id) : undefined;
     const productUrl = product ? `/products/${product.id}` : "/products";
-    const productImage = bike.image ?? product?.image;
+    const productImage = product?.image;
     const hasPhoto = Boolean(bike.photo !== undefined || productImage);
     const photo = <FinderPhoto photo={bike.photo} image={productImage} label={bike.name} />;
     const background = screen !== "questions"
