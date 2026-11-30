@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { HeaderSearch } from "./HeaderSearch";
 
 const iconDirectory = `${import.meta.env.BASE_URL}images/icons/`;
 
@@ -41,7 +42,11 @@ export const Header = () => {
                 <img src={`${iconDirectory}menu.png`} alt="" width={24} height={24} />
             </button>
 
-            <Link to="/" className="logo" onClick={closeMenu}>
+            <Link to="/" className="logo" onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                closeMenu();
+                window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            }}>
                 <img src={`${import.meta.env.BASE_URL}images/specialized-logo.svg`} alt="Specialized 홈" width={193} height={20} />
             </Link>
 
@@ -74,9 +79,7 @@ export const Header = () => {
             </dialog>
 
             <div className="header-menu">
-                <Link className="header-icon" to="/products" aria-label="상품 찾아보기" onClick={closeMenu}>
-                    <img src={`${iconDirectory}search.png`} alt="" width={24} height={24} />
-                </Link>
+                <HeaderSearch icon={`${iconDirectory}search.png`} />
                 <Link className="header-icon" to="/cart" aria-label="장바구니" onClick={closeMenu}>
                     <img src={`${iconDirectory}cart.png`} alt="" width={24} height={24} />
                 </Link>

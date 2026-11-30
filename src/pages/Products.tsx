@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "../components/products/ProductCard";
-import { bikes, equipment, formatProductPrice } from "../data/products";
+import { bikes, equipment, formatProductPrice, products as allProducts } from "../data/products";
 import type { Product } from "../data/productTypes";
 import "../styles/pages/catalog/Products.scss";
 
@@ -48,16 +48,29 @@ function matchesFilter(product: Product, key: string, option: string) {
 export const Products = () => {
     const [params] = useSearchParams();
     const isEquipment = params.get("type") === "equipment";
-    return <Catalog key={String(isEquipment)} isEquipment={isEquipment} />;
+    const query = params.get("q")?.trim() ?? "";
+    const category = params.get("category");
+    const group = params.get("group");
+    return <Catalog key={JSON.stringify([isEquipment, query, category, group])}
+        isEquipment={isEquipment} query={query} category={category} group={group} />;
 };
 
-function Catalog({ isEquipment }: { isEquipment: boolean }) {
-    const products = isEquipment ? equipment : bikes;
-    const title = isEquipment ? "장비" : "자전거";
+function Catalog({ isEquipment, query, category, group }: {
+    isEquipment: boolean;
+    query: string;
+    category: string | null;
+    group: string | null;
+}) {
+    const products = isEquipment ? equipment : query ? allProducts : bikes;
+    const title = query ? "상품 검색 결과" : isEquipment ? "장비" : category === "액티브" ? "시티 자전거" : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
+    const searchTerms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const [filterOpen, setFilterOpen] = useState(false);
     const [sort, setSort] = useState<Sort>("추천순");
     const [sortOpen, setSortOpen] = useState(false);
-    const [filters, setFilters] = useState<Record<string, string[]>>({});
+    const [filters, setFilters] = useState<Record<string, string[]>>({
+        ...(category ? { 카테고리: [category] } : {}),
+        ...(group ? { 그룹: [group] } : {}),
+    });
     const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
     const [page, setPage] = useState(1);
     const [comparison, setComparison] = useState<string[]>([]);
@@ -76,9 +89,12 @@ function Catalog({ isEquipment }: { isEquipment: boolean }) {
         setComparisonCollapsed(false);
     };
     const categoryOptions = [...new Set(products.map(({ category }) => category))];
-    const filtered = products.filter((product) => Object.entries(filters).every(
-        ([key, options]) => options.length === 0 || options.some((option) => matchesFilter(product, key, option)),
-    ));
+    const filtered = products.filter((product) => {
+        const description = [product.name, product.category, product.model, product.detail, product.group].join(" ").toLocaleLowerCase();
+        return searchTerms.every((term) => description.includes(term)) && Object.entries(filters).every(
+            ([key, options]) => options.length === 0 || options.some((option) => matchesFilter(product, key, option)),
+        );
+    });
     const toggleFilter = (key: string, option: string) => {
         setFilters((current) => {
             const options = current[key] ?? [];
@@ -128,7 +144,7 @@ function Catalog({ isEquipment }: { isEquipment: boolean }) {
             <header className="catalog__heading">
                 <p><Link to="/">홈</Link> / {title}</p>
                 <h1 id="catalog-title">{title} <small>({filtered.length})</small></h1>
-                <p>{isEquipment ? "라이딩에 필요한 장비를 둘러보세요." : "라이딩 스타일에 맞는 자전거를 찾아보세요."}</p>
+                <p>{query ? `“${query}” 검색 결과입니다.` : isEquipment ? "라이딩에 필요한 장비를 둘러보세요." : "라이딩 스타일에 맞는 자전거를 찾아보세요."}</p>
             </header>
             <div className="catalog__toolbar">
                 <button type="button" className="catalog__filter-toggle" aria-expanded={filterOpen} aria-controls="catalog-filters" onClick={() => setFilterOpen(!filterOpen)}>
