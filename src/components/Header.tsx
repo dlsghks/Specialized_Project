@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -54,7 +55,7 @@ export const Header = () => {
                     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) closeMenu();
                 }}>
                 <button type="button" className="site-navigation__close" aria-label="메뉴 닫기" onClick={closeMenu}>
-                    <span aria-hidden="true">×</span> CLOSE
+                    <span className="header-icon" aria-hidden="true"><X size={24} /></span> CLOSE
                 </button>
                 <nav className="site-navigation__primary" aria-label="주 메뉴">
                     <Link to="/products" onClick={closeMenu}><span aria-hidden="true">›</span>자전거</Link>

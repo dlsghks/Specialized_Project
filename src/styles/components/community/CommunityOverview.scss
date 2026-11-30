@@ -1,29 +1,3 @@
-.community-overview-hero {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    align-items: center;
-    min-height: clamp(12rem, 15vw, 18rem);
-    overflow: hidden;
-    background: #f8f8f7;
-
-    img {
-        position: absolute;
-        inset: 0 0 0 auto;
-        z-index: -1;
-        width: 74%;
-        height: 100%;
-        object-fit: cover;
-        object-position: right center;
-        mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
-    }
-
-    &__copy { padding-block: 2rem; }
-    span { color: var(--community-accent); font-size: clamp(.73rem, 1vw, 1rem); font-weight: 800; letter-spacing: .09em; }
-    h1 { margin-block: .3rem .5rem; font-size: clamp(2.15rem, 4.25vw, 5rem); line-height: 1.1; letter-spacing: -.065em; }
-    p { color: #4b4b4b; font-size: clamp(.82rem, 1.35vw, 1.35rem); }
-}
-
 .community-nav[data-overview] {
     background: white;
 
@@ -182,14 +156,6 @@
 }
 
 @media (max-width: 760px) {
-    .community-overview-hero {
-        min-height: 12rem;
-
-        img { width: 100%; mask-image: linear-gradient(90deg, transparent 16%, #000 90%); opacity: .55; }
-        &__copy { padding-block: 1.65rem; }
-        p { max-width: 16rem; }
-    }
-
     .community-overview {
         &__features { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
         &__feature { min-height: 10.75rem; flex-wrap: wrap; align-content: end; }
