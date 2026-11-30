@@ -203,6 +203,15 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const [cameraReset, setCameraReset] = useState(0);
     const [overviewStep, setOverviewStep] = useState<number | null>(null);
     const partFocus = overviewStep === step ? undefined : activePart?.key;
+    const canTogglePartView = show3D && Boolean(activePart);
+    const cameraButtonLabel = canTogglePartView
+        ? overviewStep === step ? "부품 확대 보기" : "자전거 전체 보기"
+        : "미리보기 초기화";
+    const toggleCameraView = () => {
+        setZoom(1);
+        if (canTogglePartView) setOverviewStep((current) => current === step ? null : step);
+        setCameraReset((current) => current + 1);
+    };
     const on3DUnavailable = useCallback(() => {
         setShow3D(false);
         setWebGLUnavailable(true);
@@ -324,7 +333,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                             onClick={() => { setShow3D(!show3D); setZoom(1); }}>{show3D ? "제품 사진" : "3D 보기"}</button>}
                         <button type="button" aria-label="확대" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn /></button>
                         <button type="button" aria-label="축소" disabled={zoom <= .7} onClick={() => setZoom(Math.max(.7, zoom - .15))}><ZoomOut /></button>
-                        <button type="button" aria-label="전체 보기 및 시점 초기화" onClick={() => { setZoom(1); setOverviewStep(step); setCameraReset((current) => current + 1); }}><RotateCcw /></button>
+                        <button type="button" aria-label={cameraButtonLabel} title={cameraButtonLabel} onClick={toggleCameraView}><RotateCcw /></button>
                     </div>
                 </section>
                 <div className="bike-build__summary-slot">
