@@ -1,3 +1,4 @@
+import { studioBikePhoto } from "./studioBikePhotos";
 import { hotwalk, jett20 } from "./kidsProducts";
 import { additionalBikes } from "./additionalBikes";
 import { stumpjumper } from "./mountainProducts";
@@ -20,14 +21,16 @@ export const bikes: readonly Product[] = [
         filters: { ...sl9Filters, 컬러: ["회색"] },
         page: {
             badge: "S-Level", subtitle: "SRAM RED AXS", purchaseUrl: sLevel.url,
+            gallery: [studioBikePhoto("tarmac-s-level", sLevel.image, "측면")],
             highlights: sLevel.specs.map((value, index) => [gradeLabels[index], value]),
         },
     },
     {
         id: "4293529", name: comp.name, category: "로드", price: comp.price, image: comp.image,
-        filters: { ...sl9Filters, 컬러: ["파란색"] },
+        filters: { ...sl9Filters, 컬러: ["빨간색"] },
         page: {
             badge: "Comp", subtitle: "SRAM Rival AXS", purchaseUrl: comp.url,
+            gallery: [studioBikePhoto("tarmac-comp", comp.image, "측면")],
             highlights: comp.specs.map((value, index) => [gradeLabels[index], value]),
         },
     },
@@ -71,6 +74,7 @@ export const equipment: readonly Product[] = [
         image: sWorksFrame.image, filters: { 사이즈: ["49", "52", "54", "56"], 컬러: ["검은색"], 소재: ["카본"] },
         page: {
             badge: "S-Works", purchaseUrl: sWorksFrame.url,
+            gallery: [studioBikePhoto("tarmac-frameset", sWorksFrame.image, "측면")],
             highlights: [["프레임", sWorksFrame.detail]],
         },
     },
