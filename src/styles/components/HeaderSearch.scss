@@ -1,0 +1,79 @@
+html:has(.site-search[open]) { overflow: hidden; }
+
+.site-search {
+    position: fixed;
+    inset: calc(var(--site-header-height) + .5rem) 0 auto;
+    width: min(calc(100% - 1rem), 79rem);
+    max-width: none;
+    max-height: calc(100dvh - var(--site-header-height) - 1rem);
+    margin-inline: auto;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    border: 0;
+    border-radius: .75rem;
+    background: #fff;
+    color: #151515;
+    overflow: auto;
+    box-shadow: 0 .75rem 2.5rem #0002;
+
+    &::backdrop { background: #0007; }
+
+    &__form {
+        display: flex;
+        gap: clamp(.75rem, 2.5vw, 2rem);
+        align-items: center;
+    }
+
+    &__field {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #ccc;
+        border-radius: .4rem;
+        background: #f5f5f5;
+
+        &:focus-within { border-color: #151515; }
+        button {
+            display: grid;
+            place-items: center;
+            width: 2.75rem;
+            flex: none;
+            border: 0;
+            background: transparent;
+            color: inherit;
+        }
+        input {
+            width: 100%;
+            min-width: 0;
+            min-height: 3rem;
+            padding: 0 .75rem 0 0;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: inherit;
+        }
+    }
+
+    &__cancel {
+        padding: .65rem .25rem;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+        white-space: nowrap;
+    }
+
+    &__categories {
+        margin-top: clamp(1.4rem, 3.2vw, 2.5rem);
+
+        h2 { margin-bottom: .75rem; color: #616161; font-size: .9rem; }
+        ul { display: flex; flex-wrap: wrap; gap: .55rem; }
+        a {
+            display: inline-flex;
+            padding: .65rem .85rem;
+            border: 1px solid #dedede;
+            border-radius: .35rem;
+        }
+        a:hover { border-color: #a80000; color: #a80000; }
+    }
+}
