@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -9,14 +9,14 @@ import { NotFound } from "./NotFound";
 
 const riderFields = ["키", "인심", "구매 사이즈", "라이딩 경력", "라이딩 빈도", "주 코스"];
 const scoreFields = ["승차감", "무게감", "핸들링"];
-const exampleComments = [
+const exampleComments: ReviewComment[] = [
     { id: "sample-1", author: "라이더 민", body: "사이즈를 고를 때 어떤 부분을 가장 중요하게 보셨나요?", date: "2026-11-26" },
-    { id: "sample-2", author: "후기 작성자", body: "매장에서 손이 핸들에 닿는 거리와 자세를 같이 비교해 봤어요.", date: "2026-11-26" },
+    { id: "sample-2", author: "라이더 준", parentId: "sample-1", reviewAuthor: true, body: "매장에서 손이 핸들에 닿는 거리와 자세를 같이 비교해 봤어요.", date: "2026-11-26" },
     { id: "sample-3", author: "라이더 윤", body: "상세한 사용후기 감사합니다. 다음 시승 때 참고할게요.", date: "2026-11-25" },
     { id: "sample-4", author: "라이더 한", body: "평소 타는 코스가 비슷해서 도움이 됐어요.", date: "2026-11-24" },
 ];
-type ReviewComment = (typeof exampleComments)[number];
-type ReviewActivity = { helpful: boolean; comments: ReviewComment[] };
+type ReviewComment = { id: string; author: string; body: string; date: string; parentId?: string; reviewAuthor?: boolean };
+type ReviewActivity = { helpful: boolean; comments: ReviewComment[]; helpfulReplies?: string[] };
 
 function readActivity(key: string): ReviewActivity {
     try {
@@ -35,6 +35,9 @@ export function RiderReviewDetail() {
 function ReviewDetail({ review }: { review: RiderReview }) {
     const [photoIndex, setPhotoIndex] = useState(0);
     const [draft, setDraft] = useState("");
+    const [replyTo, setReplyTo] = useState<string | null>(null);
+    const [replyDraft, setReplyDraft] = useState("");
+    const loginPrompt = useRef<HTMLDialogElement>(null);
     const [expanded, setExpanded] = useState(false);
     const [newestFirst, setNewestFirst] = useState(false);
     const [user, setUser] = useState<User | null | undefined>();
@@ -63,8 +66,10 @@ function ReviewDetail({ review }: { review: RiderReview }) {
 
     const photos = "second" in review ? [review.image, review.second] : [review.image];
     const product = products.find(({ id }) => id === review.productId);
-    const comments = [...(review.id === "tarmac-climb" ? exampleComments : []), ...activity.comments.slice().reverse()].sort((a, b) =>
+    const entries = [...(review.id === "tarmac-climb" ? exampleComments : []), ...activity.comments.slice().reverse()].sort((a, b) =>
         newestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+    const comments = entries.filter(({ parentId }) => !parentId);
+    const helpfulReplies = activity.helpfulReplies ?? [];
     const index = riderReviews.findIndex(({ id }) => id === review.id);
     const related = riderReviews.filter(({ id }) => id !== review.id);
     const neighboring = [riderReviews[index - 1], riderReviews[index + 1]];
@@ -79,15 +84,37 @@ function ReviewDetail({ review }: { review: RiderReview }) {
         }
     };
 
-    const submitComment = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const body = draft.trim();
-        if (!user || !body) return;
-        const date = new Date().toISOString();
-        save({ ...activity, comments: [{ id: crypto.randomUUID(), author: user.displayName?.trim() || "라이더", body, date }, ...activity.comments] });
-        setDraft("");
-        setExpanded(true);
+    const requestLogin = () => {
+        if (!loginPrompt.current?.open) loginPrompt.current?.showModal();
     };
+
+    const submitComment = (event: FormEvent<HTMLFormElement>, parentId?: string) => {
+        event.preventDefault();
+        if (!user) return requestLogin();
+        const body = (parentId ? replyDraft : draft).trim();
+        if (!body) return;
+        save({ ...activity, comments: [
+            { id: crypto.randomUUID(), author: user.displayName?.trim() || "라이더", body, date: new Date().toISOString(), parentId },
+            ...activity.comments,
+        ] });
+        if (parentId) {
+            setReplyDraft("");
+            setReplyTo(null);
+        } else {
+            setDraft("");
+            setExpanded(true);
+        }
+    };
+
+    const commentContent = (comment: ReviewComment) => <>
+        <span className="rider-review-comments__avatar" aria-hidden="true">{comment.author[0]}</span>
+        <div>
+            <strong>{comment.author}</strong>
+            {comment.reviewAuthor && <span className="rider-review-comments__author">작성자</span>}{" "}
+            <time dateTime={comment.date}>{comment.date.slice(0, 10).replaceAll("-", ".")}</time>
+            <p>{comment.body}</p>
+        </div>
+    </>;
 
     return <article className="rider-review-detail">
         <div className="community-width rider-review-detail__breadcrumbs">
@@ -144,7 +171,8 @@ function ReviewDetail({ review }: { review: RiderReview }) {
                     <p className="rider-review-detail__body">{review.body}</p>
                     <ul className="rider-review-detail__tags">{review.tags.map((tag) => <li key={tag}>#{tag}</li>)}</ul>
                     <button className="rider-review-button" type="button" aria-pressed={activity.helpful}
-                        onClick={() => save({ ...activity, helpful: !activity.helpful })}>도움돼요 {review.helpful + Number(activity.helpful)}</button>
+                        disabled={user === undefined}
+                        onClick={() => user ? save({ ...activity, helpful: !activity.helpful }) : requestLogin()}>도움돼요 {review.helpful + Number(activity.helpful)}</button>
                     {product && <aside className="rider-review-detail__product">
                         {product.image && <img src={product.image} alt="" loading="lazy" />}
                         <div><small>이 후기의 모델</small><h2>{product.name}</h2><p>{formatProductPrice(product.price)}</p>
@@ -158,26 +186,60 @@ function ReviewDetail({ review }: { review: RiderReview }) {
                 <strong>매장 답변 예시</strong><p>후기 감사합니다. 다음 방문 때는 안장 높이와 클릿 위치도 같이 점검해 보세요.</p>
             </aside>}
             <section id="review-comments" className="rider-review-comments" aria-labelledby="review-comments-title">
-                <header><h2 id="review-comments-title">댓글 <span>{comments.length}</span></h2>
+                <header><h2 id="review-comments-title">댓글 <span>{entries.length}</span></h2>
                     <select aria-label="댓글 정렬" value={newestFirst ? "newest" : "oldest"} onChange={(e) => setNewestFirst(e.target.value === "newest")}><option value="oldest">오래된순</option><option value="newest">최신순</option></select>
                 </header>
                 {user ? <form onSubmit={submitComment}>
                     <label><textarea aria-label="댓글 내용" placeholder="궁금한 점이나 라이딩 경험을 남겨 보세요." maxLength={300} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} /><span>{draft.length} / 300</span></label>
                     <button className="rider-review-button rider-review-button--dark" type="submit" disabled={!draft.trim()}>등록</button>
-                </form> : user === undefined ? <p role="status">로그인 상태를 확인하고 있어요.</p> : (
-                    <div className="rider-review-comments__login">
-                        <p>댓글을 작성하려면 로그인해 주세요.</p>
-                        <Link className="rider-review-button rider-review-button--dark" to="/login"
-                            state={{ reviewId: review.id }}>로그인하러 가기</Link>
-                    </div>
-                )}
+                </form> : <button className="rider-review-button rider-review-button--dark" type="button"
+                    disabled={user === undefined} onClick={requestLogin}>댓글 작성</button>}
                 <p className="rider-review-comments__hint" role="status">{storageError ? "브라우저에 저장하지 못했어요. 새로고침하면 변경 사항이 사라질 수 있습니다." : "댓글과 도움돼요 표시는 이 브라우저에 저장됩니다."}</p>
-                <ul>{comments.slice(0, expanded ? undefined : 3).map((comment) => <li key={comment.id}>
-                    <span className="rider-review-comments__avatar" aria-hidden="true">{comment.author[0]}</span>
-                    <div><strong>{comment.author}</strong> <time dateTime={comment.date}>{comment.date.slice(0, 10).replaceAll("-", ".")}</time><p>{comment.body}</p></div>
-                </li>)}</ul>
+                <ul>{comments.slice(0, expanded ? undefined : 3).map((comment) => {
+                    const replies = entries.filter(({ parentId }) => parentId === comment.id);
+                    return <li key={comment.id}>
+                        {commentContent(comment)}
+                        <div className="rider-review-comments__thread">
+                            <button className="rider-review-button" type="button" disabled={user === undefined}
+                                aria-expanded={replyTo === comment.id} onClick={() => {
+                                    if (!user) return requestLogin();
+                                    setReplyTo(replyTo === comment.id ? null : comment.id);
+                                    setReplyDraft("");
+                                }}>답글 작성</button>
+                            {replyTo === comment.id && user && <form onSubmit={(event) => submitComment(event, comment.id)}>
+                                <label><textarea aria-label="답글 내용" placeholder="답글을 남겨 보세요." maxLength={300}
+                                    rows={2} value={replyDraft} onChange={(event) => setReplyDraft(event.target.value)} /></label>
+                                <button className="rider-review-button rider-review-button--dark" type="submit" disabled={!replyDraft.trim()}>답글 등록</button>
+                            </form>}
+                            {replies.length > 0 && <ul aria-label="답글">{replies.map((reply) => {
+                                const selected = helpfulReplies.includes(reply.id);
+                                return <li key={reply.id}>
+                                    {commentContent(reply)}
+                                    <div className="rider-review-comments__thread">
+                                        <button className="rider-review-button" type="button" disabled={user === undefined}
+                                            aria-pressed={selected} onClick={() => {
+                                                if (!user) return requestLogin();
+                                                save({ ...activity, helpfulReplies: selected
+                                                    ? helpfulReplies.filter((id) => id !== reply.id)
+                                                    : [...helpfulReplies, reply.id] });
+                                            }}>도움돼요 {Number(selected)}</button>
+                                    </div>
+                                </li>;
+                            })}</ul>}
+                        </div>
+                    </li>;
+                })}</ul>
                 {comments.length > 3 && <button className="rider-review-button rider-review-button--dark rider-review-comments__more" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "댓글 접기" : "댓글 더 보기"}</button>}
             </section>
+            <dialog className="rider-review-comments__login-dialog" ref={loginPrompt} aria-labelledby="review-login-title">
+                <h2 id="review-login-title">로그인이 필요해요</h2>
+                <p>댓글이나 답글을 남기고 도움돼요를 누르려면 로그인해 주세요.</p>
+                <div>
+                    <form method="dialog"><button className="rider-review-button" type="submit">닫기</button></form>
+                    <Link className="rider-review-button rider-review-button--dark" to="/login"
+                        state={{ reviewId: review.id }}>로그인 페이지로 이동</Link>
+                </div>
+            </dialog>
             <nav className="rider-review-detail__neighbors" aria-label="이전 및 다음 후기">
                 {neighboring.map((item, i) => item && <Link key={item.id} to={riderReviewPath(item.id)}><strong>{i === 0 ? "이전 후기" : "다음 후기"}</strong><span>{item.title} · {item.model}</span><time dateTime={item.date}>{item.date.replaceAll("-", ".")}</time></Link>)}
             </nav>
