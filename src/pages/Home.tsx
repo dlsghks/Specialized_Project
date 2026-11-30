@@ -1,6 +1,6 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
 import { photoFramingStyle } from "../data/photoFraming";
@@ -63,6 +63,12 @@ const wrap = (index: number, count: number) => (index + count) % count;
 const countText = (index: number, count: number) => String(index + 1).padStart(2, "0") + " / " + String(count).padStart(2, "0");
 
 export const Home = () => {
+    const { hash } = useLocation();
+    useLayoutEffect(() => {
+        if (hash === "#ride-finder") document.getElementById("ride-finder")?.scrollIntoView({ behavior: "instant" });
+    }, [hash]);
+
+
     const [{ index: highlightIndex, direction }, setHighlight] = useState({ index: 0, direction: 0 });
     const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
     const showcase = useRef<SwiperClass | null>(null);
@@ -215,7 +221,7 @@ export const Home = () => {
                 </div>
             </section>
 
-            <section className="home-ride-finder" aria-labelledby="ride-title">
+            <section className="home-ride-finder" id="ride-finder" aria-labelledby="ride-title">
                 <img src={homeImages + "find-your-ride.webp"} alt="" loading="lazy" />
                 <div>
                     <h2 id="ride-title">FIND YOUR RIDE</h2>
