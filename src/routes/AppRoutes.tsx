@@ -23,6 +23,7 @@ import { FooterPage } from "../pages/FooterPage";
 import { NotFound } from "../pages/NotFound";
 
 const Community = lazy(async () => ({ default: (await import("../pages/Community")).Community }));
+const RiderReviewDetail = lazy(async () => ({ default: (await import("../pages/RiderReviewDetail")).RiderReviewDetail }));
 const CommunityDetail = lazy(async () => ({ default: (await import("../pages/CommunityDetail")).CommunityDetail }));
 
 export const AppRoutes = () => {
@@ -38,6 +39,7 @@ export const AppRoutes = () => {
                 <Route path="customize/:id" element={<Customize />} />
                 <Route path="community" element={<Suspense fallback={null}><Outlet /></Suspense>}>
                     <Route index element={<Community />} />
+                    <Route path="reviews/:id" element={<RiderReviewDetail />} />
                     <Route path="stories/:id" element={<CommunityDetail kind="story" />} />
                     <Route path=":id" element={<CommunityDetail />} />
                 </Route>

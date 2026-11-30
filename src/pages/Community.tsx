@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { AthleteRow } from "../components/community/AthleteRow";
 import { CommunityOverview } from "../components/community/CommunityOverview";
+import { RiderReviews } from "../components/community/RiderReviews";
 import { StoreReviews } from "../components/community/StoreReviews";
 import { StoryListing } from "../components/community/StoryListing";
 import { athleteGroups, communityGuides, communityImages, officialCommunity } from "../data/community";
@@ -13,6 +14,11 @@ const communityHeroes = {
         image: "overview/rider-community-hero.webp",
         title: "라이더 커뮤니티",
         description: "스페셜라이즈드와 함께하는 라이더들의 이야기",
+    },
+    "rider-reviews": {
+        image: "stories/tarmac-sl9-bike-level-guide.webp",
+        title: "자전거 사용후기",
+        description: "라이더의 주행 경험과 사이즈 정보를 살펴보세요.",
     },
     "store-reviews": {
         image: "overview/dealer-interior.webp",
@@ -62,7 +68,7 @@ export function Community() {
     const [params, setParams] = useSearchParams();
     const { hash } = useLocation();
     const requestedTab = params.get("tab");
-    const tab = requestedTab === "athletes" || requestedTab === "stories" || requestedTab === "store-reviews" ? requestedTab : "all";
+    const tab = requestedTab === "athletes" || requestedTab === "stories" || requestedTab === "store-reviews" || requestedTab === "rider-reviews" ? requestedTab : "all";
     const hero = communityHeroes[tab];
     const discipline = tab === "athletes" ? athleteGroups.find((group) => group.id === params.get("discipline")) : undefined;
     const visibleGroups = discipline ? [discipline] : athleteGroups;
@@ -104,8 +110,7 @@ export function Community() {
                 <div className="community-nav__inner community-width">
                     <nav aria-label="커뮤니티 메뉴" ref={menu}>
                         <Link to="?tab=all" aria-current={tab === "all" ? "page" : undefined}>전체</Link>
-                        {tab === "all" ? <a href="#community-purchase-reviews">구매자 사용 후기</a>
-                            : <span aria-disabled="true" title="준비 중">구매자 사용 후기</span>}
+                        <Link to="?tab=rider-reviews" aria-current={tab === "rider-reviews" ? "page" : undefined}>자전거 사용후기</Link>
                         <Link to="?tab=store-reviews" aria-current={tab === "store-reviews" ? "page" : undefined}>매장 체험 후기</Link>
                         <Link to="?tab=stories" aria-current={tab === "stories" ? "page" : undefined}>스토리 · 가이드</Link>
                         <Link to="?tab=athletes" aria-current={tab === "athletes" ? "page" : undefined}>선수</Link>
@@ -137,6 +142,7 @@ export function Community() {
                 )}
                 {tab === "all" && <CommunityOverview />}
                 {tab === "store-reviews" && <StoreReviews />}
+                {tab === "rider-reviews" && <RiderReviews />}
                 {tab === "athletes" && (
                     <div className="community-roster">
                         {visibleGroups.map((group) => <AthleteRow key={group.id} group={group} filtered={Boolean(discipline)} />)}
