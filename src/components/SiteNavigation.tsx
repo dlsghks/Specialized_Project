@@ -30,8 +30,8 @@ const equipmentCategories = [
 const roadModels = [
     ["NEW Tarmac", "레이스를 위해 설계한 빠른 로드 자전거", roadCatalog + "&model=Tarmac"],
     ["Roubaix", "프런트 서스펜션을 장착한 엔듀런스 로드 자전거", "/products/roubaix-sl8-comp"],
-    ["Aethos", "가볍고 경쾌한 주행감을 주는 로드 자전거", official + "/shop/bikes/road-bikes/performance-road-bikes/aethos"],
-    ["Allez", "클래식 알루미늄 로드 자전거", "/products/allez-sport"],
+    ["Aethos", "가볍고 경쾌한 주행감을 주는 로드 자전거", roadCatalog + "&model=Aethos"],
+    ["Allez", "클래식 알루미늄 로드 자전거", roadCatalog + "&model=Allez"],
     ["Shiv", "타임 트라이얼에 최적화된 공기역학적 로드 자전거", official + "/shop/bikes/road-bikes/performance-road-bikes/shiv-tt"],
 ];
 
@@ -128,7 +128,10 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
                 <nav className="site-navigation__categories" aria-label={screen === "bikes" ? "자전거 종류" : "장비 종류"}>
                     <h2>{screen === "bikes" ? "자전거" : "장비"}</h2>
                     <ul>
-                        {screen === "bikes" && <li><button ref={road} type="button" onClick={() => changeScreen("road")}>로드 자전거 <ChevronRight aria-hidden="true" /></button></li>}
+                        {screen === "bikes" && <>
+                            <li><Link to="/products" onClick={close}>모든 자전거 보기 <ChevronRight aria-hidden="true" /></Link></li>
+                            <li><button ref={road} type="button" onClick={() => changeScreen("road")}>로드 자전거 <ChevronRight aria-hidden="true" /></button></li>
+                        </>}
                         {(screen === "bikes" ? bikeCategories : equipmentCategories).map(([title, url]) => (
                             <li key={title}><Link to={url} onClick={close}>{title}{screen === "bikes" && <ChevronRight aria-hidden="true" />}</Link></li>
                         ))}

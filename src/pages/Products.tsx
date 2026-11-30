@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Check, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "../components/products/ProductCard";
 import { bikes, equipment, formatProductPrice, products as allProducts, saleProducts } from "../data/products";
+import { saleEquipmentDisciplines } from "../data/saleListings";
 import type { Product } from "../data/productTypes";
 import { customizeParts, partSteps } from "./customizeParts";
 import "../styles/pages/catalog/Products.scss";
@@ -82,8 +83,11 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
     const equipmentDiscipline = isEquipment && discipline ? equipmentDisciplines[discipline] : null;
     const disciplineParts = equipmentDiscipline?.parts;
     const partIds = disciplineParts && new Set(partSteps.flatMap(({ key }) => disciplineParts[key].map(({ id }) => id)));
-    const availableEquipment = equipmentDiscipline ? equipment.filter((product) =>
-        partIds ? partIds.has(product.id) : product.category === "헬멧" || product.id === "romin-evo-mimic") : equipment;
+    const availableEquipment = equipmentDiscipline && discipline ? equipment.filter((product) => {
+        const saleDisciplines = saleEquipmentDisciplines[product.id];
+        if (saleDisciplines) return saleDisciplines.includes(discipline);
+        return partIds ? partIds.has(product.id) : product.category === "헬멧" || product.id === "romin-evo-mimic";
+    }) : equipment;
     const products = isSale ? saleProducts : isEquipment ? availableEquipment : query ? allProducts : bikes;
     const title = isSale ? "특별혜택" : query ? "상품 검색 결과" : isEquipment ? equipmentDiscipline?.label ?? "장비" : category === "액티브" ? "시티 자전거" : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
     const searchTerms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
