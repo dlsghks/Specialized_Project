@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent, type SyntheticEvent } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { photoFramingStyle } from "../../data/photoFraming";
+import { removePhotoBackground } from "./removePhotoBackground";
 import type { ProductPhoto } from "../../data/productTypes";
 
 type ProductGalleryProps = {
@@ -13,11 +14,25 @@ type ProductGalleryProps = {
 
 function photoProps(photo: ProductPhoto) {
     return {
-        "data-blend-background": photo.blendBackground || undefined,
+        "data-preparing-photo": photo.removeBackground || undefined,
+        onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+            const image = event.currentTarget;
+            if (!image.src.startsWith("data:") && image.dataset.preparingPhoto === "true") {
+                const transparent = removePhotoBackground(image);
+                if (transparent) {
+                    image.src = transparent;
+                    return;
+                }
+            }
+            delete image.dataset.preparingPhoto;
+        },
         onError: (event: SyntheticEvent<HTMLImageElement>) => {
             const image = event.currentTarget;
-            if (!photo.fallbackImage || image.getAttribute("src") === photo.fallbackImage) return;
-            image.dataset.blendBackground = "true";
+            if (!photo.fallbackImage || image.getAttribute("src") === photo.fallbackImage) {
+                delete image.dataset.preparingPhoto;
+                return;
+            }
+            image.dataset.preparingPhoto = "true";
             image.src = photo.fallbackImage;
         },
     };
@@ -34,7 +49,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
     const resolvePhoto = (index: number) => {
         const photo = gallery[index];
         return photo?.fallbackImage && fallbackViews.includes(index)
-            ? { ...photo, image: photo.fallbackImage, blendBackground: true }
+            ? { ...photo, image: photo.fallbackImage, removeBackground: true }
             : photo;
     };
     const selected = resolvePhoto(view);
@@ -142,7 +157,7 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
             {selected && <dialog className="product-detail__dialog" ref={zoom} aria-label="확대 이미지">
                 <form method="dialog"><button aria-label="확대 이미지 닫기"><X size={22} aria-hidden="true" /></button></form>
                 <div className="product-detail__dialog-photo">
-                    <img src={selected.image} {...photoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
+                    <img key={selected.image} src={selected.image} {...photoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
                 </div>
             </dialog>}
         </div>

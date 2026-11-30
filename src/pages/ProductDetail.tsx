@@ -33,7 +33,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
     const geometryPanel = useRef<HTMLDetailsElement>(null);
     const color = colors[colorIndex];
     const sizes = color?.sizes ?? page?.sizes ?? [];
-    const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, blendBackground: true }] : []);
+    const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : []);
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
     const canPurchase = product.price !== null;
     const needsSize = sizes.length > 0 && size === null;

@@ -16,14 +16,6 @@ export const bikes: readonly Product[] = [
     tarmacProduct,
     ...showcaseProducts,
     {
-        id: "4293537", name: sWorksFrame.name, category: "로드", price: sWorksFrame.price, detail: sWorksFrame.detail,
-        image: sWorksFrame.image, filters: { 사이즈: ["49", "52", "54", "56"], 컬러: ["검은색"], 소재: ["카본"] },
-        page: {
-            badge: "S-Works", purchaseUrl: sWorksFrame.url,
-            highlights: [["프레임", sWorksFrame.detail]],
-        },
-    },
-    {
         id: "4293534", name: sLevel.name, category: "로드", price: sLevel.price, image: sLevel.image,
         filters: { ...sl9Filters, 컬러: ["회색"] },
         page: {
@@ -57,7 +49,7 @@ for (const catalog of Object.values(customizeParts)) {
                 image: photo,
                 thumbnail: photo.replace("w=2200&h=2200", "w=240&h=240").replace("q=90", "q=78"),
                 fallbackImage: image,
-            })) ?? [{ label: "제품 사진", image, blendBackground: true }];
+            })) ?? [{ label: "제품 사진", image, removeBackground: true }];
             equipmentParts.set(id, {
                 id, name, category, price: detail?.price ?? null, image,
                 page: {
@@ -74,6 +66,14 @@ for (const catalog of Object.values(customizeParts)) {
 
 export const equipment: readonly Product[] = [
     ...equipmentParts.values(),
+    {
+        id: "4293537", name: sWorksFrame.name, category: "프레임셋", price: sWorksFrame.price, detail: sWorksFrame.detail,
+        image: sWorksFrame.image, filters: { 사이즈: ["49", "52", "54", "56"], 컬러: ["검은색"], 소재: ["카본"] },
+        page: {
+            badge: "S-Works", purchaseUrl: sWorksFrame.url,
+            highlights: [["프레임", sWorksFrame.detail]],
+        },
+    },
     { id: "evade-4", name: "S-Works Evade 4 LTD", category: "헬멧", price: 450000 },
     { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000 },
 ];

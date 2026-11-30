@@ -1,6 +1,6 @@
 import type { PhotoFraming } from "./photoFraming";
 
-export type ProductPhoto = { label: string; image: string; thumbnail?: string; fallbackImage?: string; blendBackground?: boolean; framing?: PhotoFraming };
+export type ProductPhoto = { label: string; image: string; thumbnail?: string; fallbackImage?: string; removeBackground?: boolean; framing?: PhotoFraming };
 export type ProductSize = number | string;
 type SizeOption = { value: ProductSize; available?: boolean };
 type Spec = readonly [label: string, value: string];

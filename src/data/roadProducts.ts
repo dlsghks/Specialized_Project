@@ -14,7 +14,7 @@ const angles = [
 const gallery = (key: string, count: number) => angles.slice(0, count).map(([angle, label]) => ({
     label,
     image: `${assets}${key}-${angle}.webp`,
-    blendBackground: true,
+    removeBackground: true,
 }));
 
 export const roadProducts: Product[] = [
