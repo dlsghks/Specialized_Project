@@ -55,7 +55,7 @@ for (const catalog of Object.values(customizeParts)) {
             const gallery = detail?.photos?.map((photo, index) => ({
                 label: index === 0 ? "대표 이미지" : "추가 이미지",
                 image: photo,
-                thumbnail: photo.replace("w=1600", "w=240"),
+                thumbnail: photo.replace("w=2200&h=2200", "w=240&h=240").replace("q=90", "q=78"),
                 fallbackImage: image,
             })) ?? [{ label: "제품 사진", image, blendBackground: true }];
             equipmentParts.set(id, {
@@ -64,7 +64,6 @@ for (const catalog of Object.values(customizeParts)) {
                     gallery,
                     purchaseUrl: productUrl,
                     priceFrom: detail?.priceFrom,
-                    lightGallery: true,
                     highlights: detail?.specifications.slice(0, 2),
                     specifications: detail?.specifications,
                 },

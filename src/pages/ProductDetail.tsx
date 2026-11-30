@@ -33,7 +33,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
     const geometryPanel = useRef<HTMLDetailsElement>(null);
     const color = colors[colorIndex];
     const sizes = color?.sizes ?? page?.sizes ?? [];
-    const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image }] : []);
+    const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, blendBackground: true }] : []);
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
     const canPurchase = product.price !== null;
     const needsSize = sizes.length > 0 && size === null;
@@ -82,7 +82,7 @@ function ProductDetailView({ product, initialColor }: { product: Product; initia
     return (
         <article className="product-detail">
             <ProductGallery key={galleryVersion} name={product.name} subtitle={page?.subtitle ?? product.detail ?? product.category}
-                badge={page?.badge} colorName={color?.name} gallery={gallery} light={page?.lightGallery} />
+                badge={page?.badge} colorName={color?.name} gallery={gallery} />
 
             <section className="product-order product-detail__content" aria-labelledby="product-name">
                 <div className="product-options">
