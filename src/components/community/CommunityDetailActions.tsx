@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Link2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { officialCommunity } from "../../data/community";
 
 export function DetailNavigation({ athlete, crumb, returnTo }: { athlete: boolean; crumb?: string; returnTo: string }) {
     const menu = useRef<HTMLElement>(null);
@@ -29,7 +28,6 @@ export function DetailNavigation({ athlete, crumb, returnTo }: { athlete: boolea
                         <Link to="/community?tab=all#community-store-reviews">매장 방문 후기</Link>
                         <Link to="/community?tab=stories" aria-current={athlete ? undefined : "page"}>스토리 · 가이드</Link>
                         <Link to="/community?tab=athletes" aria-current={athlete ? "page" : undefined}>선수</Link>
-                        <a href={officialCommunity + "stories"}>뉴스 · 이벤트</a>
                     </nav>
                     <Link className="community-detail__back" to={returnTo}><ArrowLeft size={15} aria-hidden="true" />{athlete ? "선수 목록" : "목록으로"}</Link>
                 </div>

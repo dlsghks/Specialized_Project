@@ -135,16 +135,17 @@ function ReviewDetail({ review }: { review: RiderReview }) {
         <div className="community-width rider-review-detail__breadcrumbs">
             <Link to="/">홈</Link> / <Link to="/community">라이더 커뮤니티</Link> / 자전거 사용후기
         </div>
-        <div className="rider-review-detail__nav">
-            <nav className="community-width" aria-label="커뮤니티 메뉴">
-                <Link to="/community">전체</Link>
-                <Link to={riderReviewList} aria-current="page">자전거 사용후기</Link>
-                <Link to="/community?tab=store-reviews">매장 체험 후기</Link>
-                <Link to="/community?tab=stories">스토리 · 가이드</Link>
-                <Link to="/community?tab=athletes">선수</Link>
-                <Link to="/community#community-news">뉴스 · 이벤트</Link>
+        <div className="community-nav">
+            <div className="community-nav__inner community-width rider-review-detail__nav">
+                <nav aria-label="커뮤니티 메뉴">
+                    <Link to="/community">전체</Link>
+                    <Link to={riderReviewList} aria-current="page">자전거 사용후기</Link>
+                    <Link to="/community?tab=store-reviews">매장 체험 후기</Link>
+                    <Link to="/community?tab=stories">스토리 · 가이드</Link>
+                    <Link to="/community?tab=athletes">선수</Link>
+                </nav>
                 <Link className="rider-review-detail__back" to={riderReviewList}>← 목록으로</Link>
-            </nav>
+            </div>
         </div>
         <div className="community-width rider-review-detail__content">
             <div className="rider-review-detail__lead">
