@@ -9,12 +9,6 @@ export const Layout = () => {
     const layoutRef = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {
-        const previous = window.history.scrollRestoration;
-        window.history.scrollRestoration = "manual";
-        return () => { window.history.scrollRestoration = previous; };
-    }, []);
-
-    useLayoutEffect(() => {
         // Section links let the destination page scroll to its requested anchor.
         if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }, [pathname, search, hash]);
