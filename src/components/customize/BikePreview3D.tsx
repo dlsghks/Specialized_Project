@@ -13,7 +13,8 @@ type Props = {
     kind: BikeKind;
     color: number;
     parts: Partial<PartVariants>;
-    focus?: PartKind;
+    part?: PartKind;
+    overview: boolean;
     zoom: number;
     cameraReset: number;
     onUnavailable: () => void;
@@ -30,6 +31,8 @@ function disposeBike(group: Group) {
     geometries.forEach((item) => item.dispose());
     materials.forEach((item) => item.dispose());
 }
+
+type CameraPose = { target: Vector3; position: Vector3 };
 
 function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
     const renderer = new WebGLRenderer({ alpha: true, antialias: true });
@@ -77,15 +80,15 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
         draw();
     };
 
-    const setView = (kind: BikeKind, focus: PartKind | undefined, zoom: number, immediate = false) => {
+    const setView = (kind: BikeKind, focus: PartKind | undefined, zoom: number, immediate = false, pose?: CameraPose) => {
         lastView = { kind, focus, zoom };
         const layout = bikeLayout(kind);
-        const target = focus ? new Vector3(...layout.focus[focus]) : new Vector3(0, 0.8, 0);
+        const target = pose?.target ?? (focus ? new Vector3(...layout.focus[focus]) : new Vector3(0, 0.8, 0));
         const closeup = focus === "wheel" ? 1.85 : focus === "tire" ? 1.44 : 1.38;
         const distance = (focus ? closeup * Math.max(1, 1 / camera.aspect) : Math.max(2.95, 4.25 / camera.aspect)) / zoom;
         const direction = focus === "saddle" || focus === "handlebar"
             ? new Vector3(0.8, 1.0, 2.9) : new Vector3(-0.38, 0.42, 3);
-        const position = target.clone().add(direction.normalize().multiplyScalar(distance));
+        const position = pose?.position ?? target.clone().add(direction.normalize().multiplyScalar(distance));
         cancelAnimationFrame(frame);
         if (immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             shot = undefined;
@@ -128,6 +131,7 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
     return {
         setBike,
         setView,
+        getPose: () => ({ target: controls.target.clone(), position: camera.position.clone() }),
         dispose() {
             cancelAnimationFrame(frame);
             observer.disconnect();
@@ -140,10 +144,12 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
     };
 }
 
-export default function BikePreview3D({ kind, color, parts, focus, zoom, cameraReset, onUnavailable }: Props) {
+export default function BikePreview3D({ kind, color, parts, part, overview, zoom, cameraReset, onUnavailable }: Props) {
     const host = useRef<HTMLDivElement>(null);
     const viewer = useRef<ReturnType<typeof createViewer> | null>(null);
     const firstView = useRef(true);
+    const previousView = useRef<{ part?: PartKind; overview: boolean } | undefined>(undefined);
+    const partPose = useRef<CameraPose | undefined>(undefined);
     const { tire, wheel, handlebar, saddle } = parts;
 
     useEffect(() => {
@@ -157,6 +163,8 @@ export default function BikePreview3D({ kind, color, parts, focus, zoom, cameraR
             viewer.current?.dispose();
             viewer.current = null;
             firstView.current = true;
+            previousView.current = undefined;
+            partPose.current = undefined;
         };
     }, [onUnavailable]);
 
@@ -165,9 +173,18 @@ export default function BikePreview3D({ kind, color, parts, focus, zoom, cameraR
     }, [kind, color, tire, wheel, handlebar, saddle]);
 
     useEffect(() => {
-        viewer.current?.setView(kind, focus, zoom, firstView.current);
+        const current = viewer.current;
+        if (!current) return;
+        const previous = previousView.current;
+        if (previous?.part !== part) partPose.current = undefined;
+        else if (overview && !previous?.overview) partPose.current = current.getPose();
+
+        const restore = !overview && previous?.overview && previous.part === part ? partPose.current : undefined;
+        current.setView(kind, overview ? undefined : part, zoom, firstView.current, restore);
+        if (!overview) partPose.current = undefined;
+        previousView.current = { part, overview };
         firstView.current = false;
-    }, [kind, focus, zoom, cameraReset]);
+    }, [kind, part, overview, zoom, cameraReset]);
 
     return <div className="bike-build__stage-3d" ref={host} role="img" aria-label="드래그해 돌려볼 수 있는 자전거 3D 미리보기" />;
 }
