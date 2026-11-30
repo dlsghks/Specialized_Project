@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ProductGallery } from "../components/products/ProductGallery";
 import { ProductDetailSections } from "../components/products/ProductDetailSections";
 import { addCartItem } from "../data/commerce";
@@ -10,25 +10,28 @@ import "../styles/pages/ProductDetail.scss";
 
 export function ProductDetail() {
     const { id } = useParams();
+    const [params] = useSearchParams();
     const product = products.find((entry) => entry.id === id);
 
-    return product ? <ProductDetailView key={product.id} product={product} /> : <NotFound />;
+    if (!product) return <NotFound />;
+    const colorIndex = Math.max(0, product.page?.colors?.findIndex(({ name }) => name === params.get("color")) ?? 0);
+    return <ProductDetailView key={`${product.id}:${colorIndex}`} product={product} initialColor={colorIndex} />;
 }
 
-function ProductDetailView({ product }: { product: Product }) {
+function ProductDetailView({ product, initialColor }: { product: Product; initialColor: number }) {
     const { hash } = useLocation();
     const navigate = useNavigate();
     const purchasePending = useRef(false);
     const page = product.page;
     const colors = page?.colors ?? [];
-    const sizes = page?.sizes ?? [];
-    const [colorIndex, setColorIndex] = useState(0);
+    const [colorIndex, setColorIndex] = useState(initialColor);
     const [galleryVersion, setGalleryVersion] = useState(0);
     const [size, setSize] = useState<ProductSize | null>(null);
     const [purchaseStatus, setPurchaseStatus] = useState<"" | "added" | "error">("");
     const [adding, setAdding] = useState(false);
     const geometryPanel = useRef<HTMLDetailsElement>(null);
     const color = colors[colorIndex];
+    const sizes = color?.sizes ?? page?.sizes ?? [];
     const gallery = color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image }] : []);
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
     const canPurchase = product.price !== null;
@@ -91,6 +94,8 @@ function ProductDetailView({ product }: { product: Product }) {
                                         aria-label={name} aria-pressed={colorIndex === index} style={{ background: swatch }}
                                         onClick={() => {
                                             setColorIndex(index);
+                                            const nextSizes = colors[index].sizes ?? page?.sizes ?? [];
+                                            if (!nextSizes.some(({ value, available }) => value === size && available !== false)) setSize(null);
                                             setGalleryVersion((current) => current + 1);
                                             setPurchaseStatus("");
                                         }} />
