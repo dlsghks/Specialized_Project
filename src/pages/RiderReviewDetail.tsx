@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 import { ReviewStars, RiderReviewCards } from "../components/community/RiderReviews";
 import { formatProductPrice, products } from "../data/products";
 import { riderReviewImage, riderReviewList, riderReviewPath, riderReviews, type RiderReview } from "../data/riderReviews";
@@ -39,6 +39,9 @@ function ReviewDetail({ review }: { review: RiderReview }) {
     const [replyTo, setReplyTo] = useState<string | null>(null);
     const [replyDraft, setReplyDraft] = useState("");
     const loginPrompt = useRef<HTMLDialogElement>(null);
+    const { pathname, search, hash } = useLocation();
+    const navigate = useNavigate();
+    const navigationType = useNavigationType();
     const [expanded, setExpanded] = useState(false);
     const [newestFirst, setNewestFirst] = useState(false);
     const [user, setUser] = useState<User | null | undefined>();
@@ -47,9 +50,20 @@ function ReviewDetail({ review }: { review: RiderReview }) {
     const [storageError, setStorageError] = useState(false);
 
     useLayoutEffect(() => {
-        if (window.location.hash === "#review-comments") document.getElementById("review-comments")?.scrollIntoView();
-        else window.scrollTo(0, 0);
-    }, []);
+        const documentNavigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        const reloaded = navigationType === "POP" && documentNavigation?.type === "reload"
+            && documentNavigation.name.split("#")[0] === window.location.href.split("#")[0];
+
+        if (hash === "#review-comments") {
+            if (!reloaded) {
+                document.getElementById("review-comments")?.scrollIntoView();
+                return;
+            }
+            // Drop the restored fragment so the browser cannot scroll back to it.
+            void navigate({ pathname, search }, { replace: true });
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, [hash, navigate, navigationType, pathname, search]);
 
     useEffect(() => {
         let active = true;
