@@ -16,7 +16,7 @@ const communityHeroes = {
         description: "스페셜라이즈드와 함께하는 라이더들의 이야기",
     },
     "rider-reviews": {
-        image: "overview/rider-community-hero-hd.webp",
+        image: "stories/how-to-ride-climbs.webp",
         title: "자전거 사용후기",
         description: "라이더의 주행 경험과 사이즈 정보를 살펴보세요.",
     },
