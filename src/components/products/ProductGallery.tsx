@@ -1,3 +1,4 @@
+import { useHorizontalSwipe } from "../../hooks/useHorizontalSwipe";
 import { useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { photoFramingStyle } from "../../data/photoFraming";
@@ -78,6 +79,8 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
         if (Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) moveGallery(x < 0 ? 1 : -1);
     };
 
+    const zoomSwipe = useHorizontalSwipe(offset => { void moveGallery(offset); }, hasMultipleViews);
+
     return (
         <div className="product-detail__hero">
             <section className="product-gallery" aria-label="상품 이미지">
@@ -130,8 +133,8 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
 
             {selected && <dialog className="product-detail__dialog" ref={zoom} aria-label="확대 이미지">
                 <form method="dialog"><button aria-label="확대 이미지 닫기"><X size={22} aria-hidden="true" /></button></form>
-                <div className="product-detail__dialog-photo">
-                    <img key={selected.image} src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
+                <div className="product-detail__dialog-photo" {...zoomSwipe}>
+                    <img draggable={false} key={selected.image} src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
                 </div>
             </dialog>}
         </div>
