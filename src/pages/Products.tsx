@@ -89,7 +89,7 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
         return partIds ? partIds.has(product.id) : product.category === "헬멧" || product.id === "romin-evo-mimic";
     }) : equipment;
     const products = isSale ? saleProducts : isEquipment ? availableEquipment : query ? allProducts : bikes;
-    const title = isSale ? "특별혜택" : query ? "상품 검색 결과" : isEquipment ? equipmentDiscipline?.label ?? "장비" : category === "액티브" ? "시티 자전거" : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
+    const title = isSale ? "특별혜택" : query ? "상품 검색 결과" : isEquipment ? equipmentDiscipline?.label ?? "장비" : category === "액티브" ? "시티 자전거" : model ? `${model} 시리즈` : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
     const searchTerms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const [filterOpen, setFilterOpen] = useState(false);
     const [sort, setSort] = useState<Sort>("추천순");
