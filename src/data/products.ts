@@ -4,6 +4,7 @@ import { hotwalk, jett20, jett24 } from "./kidsProducts";
 import { additionalBikes } from "./additionalBikes";
 import { stumpjumper } from "./mountainProducts";
 import { roadProducts } from "./roadProducts";
+import { shivProducts } from "./shivProducts";
 import { showcaseProducts } from "./showcaseProducts";
 import { equipmentDetails } from "./equipmentDetails";
 import { customizeParts, partImage, partSteps } from "../pages/customizeParts";
@@ -39,6 +40,7 @@ export const bikes: readonly Product[] = [
         },
     },
     ...roadProducts,
+    ...shivProducts,
     stumpjumper,
     jett20,
     jett24,

@@ -33,6 +33,7 @@ const roadModels = [
     ["Roubaix", "프런트 서스펜션을 장착한 엔듀런스 로드 자전거", roadCatalog + "&model=Roubaix"],
     ["Aethos", "가볍고 경쾌한 주행감을 주는 로드 자전거", roadCatalog + "&model=Aethos"],
     ["Allez", "클래식 알루미늄 로드 자전거", roadCatalog + "&model=Allez"],
+    ["Shiv", "타임 트라이얼용 에어로 프레임셋", roadCatalog + "&model=Shiv"],
 ];
 
 export function SiteNavigation({ screen, open, changeScreen, close }: {
@@ -146,14 +147,6 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
                 </nav>
             )}
             {footer}
-            {screen === "road" && <aside className="site-navigation__expanded" aria-label="로드 자전거 추천">
-                <span className="site-navigation__expanded-kicker">ROAD BIKES</span><h2>로드 자전거</h2>
-                <Link to={roadCatalog + "&model=Tarmac"} onClick={close}><img src={import.meta.env.BASE_URL + "images/products/tarmac-sl9/race-hero.webp"} alt="Tarmac SL9 레이스" /><h3>완전히 새로워진 Tarmac SL9</h3><p>현존 가장 빠른 로드 자전거.</p></Link>
-                <h4>Resources</h4>
-                <a href={official + "/specialized-app"} onClick={close}>스페셜라이즈드 앱 <ArrowRight size={16}/></a>
-                <Link to="/info/bike-archive" onClick={close}>지난 자전거 보기 <ArrowRight size={16}/></Link>
-                <Link to="/community?tab=stories" onClick={close}>로드 자전거 구매 가이드 <ArrowRight size={16}/></Link>
-            </aside>}
         </>
     );
 }
