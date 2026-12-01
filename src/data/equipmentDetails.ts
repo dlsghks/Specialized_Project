@@ -154,6 +154,7 @@ export const equipmentDetails: Partial<Record<string, EquipmentDetail>> = {
             ["너비", "130 / 143 / 155mm"],
         ],
         photos: [
+            image("27116-170_SDDL_SW-POWER-CARBON_BLK"),
             media("3DJwcAU2BOvxyOFmg5nvKo4pZOS/27116-170_SDDL_SW-POWER_BLK_BOTTOM_1.webp"),
         ],
     },
