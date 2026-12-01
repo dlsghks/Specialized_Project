@@ -51,7 +51,7 @@ export const Header = () => {
                 <img src={`${import.meta.env.BASE_URL}images/specialized-logo.svg`} alt="Specialized 홈" width={193} height={20} />
             </Link>
 
-            <dialog ref={menu} id="site-navigation" className="site-navigation" aria-label="주 메뉴"
+            <dialog ref={menu} id="site-navigation" className="site-navigation" data-screen={screen} aria-label="주 메뉴"
                 onClose={() => { setMenuOpen(false); setScreen("main"); }} onCancel={(event) => {
                     event.preventDefault();
                     closeMenu();

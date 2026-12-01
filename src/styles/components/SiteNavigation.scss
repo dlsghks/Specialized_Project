@@ -246,3 +246,59 @@ html:has(.site-navigation[open]) { overflow: hidden; }
     .site-navigation[open] { animation: none; }
     .site-navigation::backdrop { transition: none; }
 }
+
+/* Reference menu: white 497px drawer and a 60%-width road feature panel. */
+.site-navigation { background: #fafafa; padding: 28px 40px 35px; --menu-panel-width: 497px; box-sizing: border-box; }
+.site-navigation::backdrop { background: #0008; backdrop-filter: blur(5px); }
+.site-navigation__main { margin-top: 32px; }
+.site-navigation__kicker { font-size: 14px; font-style: normal; letter-spacing: .08em; color: #777; font-weight: 800; }
+.site-navigation__shop { margin: 14px 0 50px; }
+.site-navigation__shop li { border-bottom: 1px solid var(--menu-line); }
+.site-navigation__shop :is(a,button) { flex-direction: row-reverse; justify-content: space-between; padding: 0; min-height: 67px; font-size: 23px; }
+.site-navigation__shop svg,.site-navigation__categories svg { color: #777; }
+.site-navigation__shop li:last-child :is(a,svg) { color: var(--menu-red); }
+.site-navigation__cards { gap: 12px; margin-top: 16px; }
+.site-navigation__cards a { aspect-ratio: 4.35; min-height: 78px; }
+.site-navigation__cards a > span:first-of-type { inset: 0 auto 0 24px; display: flex; align-items: center; font-size: 21px; }
+.site-navigation__card-arrow { top: 50%; bottom: auto; right: 19px; transform: translateY(-50%); background: transparent; width: 26px; height: 26px; }
+.site-navigation__cards a:hover .site-navigation__card-arrow { background: transparent; transform: translate(3px,-50%); }
+.site-navigation__benefits { margin-block: 48px 30px; }
+.site-navigation__benefits h2 { font-size: 15px; margin-bottom: 13px; }
+.site-navigation__benefits p { border-top: 1px solid var(--menu-line); padding-block: 14px; }
+.site-navigation__benefits a,.site-navigation__footer a { text-decoration: none; }
+.site-navigation__footer { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:12px; min-height: 44px; color:#777; padding-top:24px; }
+.site-navigation__account { display:flex; align-items:center; gap:16px; margin-right:auto; color:#222; }
+.site-navigation__footer p { width:100%; color:var(--menu-red); }
+.site-navigation .site-navigation__close--sub { position:absolute; top:28px; right:30px; margin:0; z-index:3; }
+.site-navigation .site-navigation__back { color:#222; font-size:14px; gap:7px; }
+.site-navigation .site-navigation__back svg { color:inherit; }
+.site-navigation__categories { margin-top:56px; }
+.site-navigation__categories h2,.site-navigation__road h2 { font-size:32px; }
+.site-navigation__categories :is(a,button) { min-height:64px; font-weight:500; }
+.site-navigation__all-bikes a { font-size:16px; color:#666; }
+.site-navigation__road { margin-top:52px; }
+.site-navigation__road section { padding-block:16px; }
+.site-navigation__road li { margin-top:16px; }
+.site-navigation__road li:first-child { margin-top:8px; }
+.site-navigation__model strong { font-size:22px; }
+.site-navigation__model span { color:#777; }
+.site-navigation__road h3,.site-navigation__road .site-navigation__section-link { font-size:15px; }
+.site-navigation__section-link { justify-content:space-between; }
+.site-navigation__road .site-navigation__section-link svg { opacity:1; color:#777; }
+.site-navigation__all { min-height:44px; margin-top:14px; font-size:14px; }
+.site-navigation__expanded { display:none; }
+@media(min-width:1000px) {
+ .site-navigation[data-screen="road"] { width:60dvw; padding-right:calc(60dvw - var(--menu-panel-width) + 40px); }
+ .site-navigation[data-screen="road"] .site-navigation__close--sub { right:16px; top:28px; width:44px; height:44px; background:#222; color:white; border-radius:50%; }
+ .site-navigation__expanded { display:block; position:absolute; left:var(--menu-panel-width); top:0; bottom:0; right:0; min-height:100%; overflow-y:auto; padding:clamp(44px,5vw,110px) clamp(28px,3.3vw,64px) 40px; background:#f1f1f1; }
+ .site-navigation__expanded-kicker { font-size:13px; color:var(--menu-red); font-weight:800; letter-spacing:.07em; }
+ .site-navigation__expanded h2 { font-size:clamp(28px,2.5vw,48px); margin:8px 0 40px; }
+ .site-navigation__expanded img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:4px; }
+ .site-navigation__expanded h3 { font-size:clamp(20px,1.7vw,32px); margin:18px 0 8px; }
+ .site-navigation__expanded p { color:#777; font-size:18px; }
+ .site-navigation__expanded h4 { margin:44px 0 16px; font-size:18px; }
+ .site-navigation__expanded > a:not(:first-of-type) { display:flex; align-items:center; justify-content:space-between; border-top:1px solid #ddd; padding:18px 0; }
+ .site-navigation__expanded > a:last-child { border-bottom:1px solid #ddd; }
+}
+@media(max-width:520px) { .site-navigation { padding-inline:clamp(20px,8vw,40px); } .site-navigation .site-navigation__close--sub { right:20px; } }
+@media(max-height:850px) { .site-navigation__main { margin-top:12px; } .site-navigation__shop { margin-bottom:26px; } .site-navigation__shop :is(a,button) { min-height:50px; } .site-navigation__benefits { margin-block:24px 18px; } .site-navigation__categories,.site-navigation__road { margin-top:30px; } }
