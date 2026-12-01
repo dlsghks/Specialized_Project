@@ -5,3 +5,16 @@
 .review-write-action { display:flex; justify-content:flex-end; align-items:center; margin-top:1rem; }
 .review-write-action .review-primary { min-width: 10.5rem; min-height: 2.75rem; box-sizing:border-box; }
 .rider-reviews > .review-write-action + .rider-reviews__grid, .store-reviews > .review-write-action + .store-reviews__grid { margin-top:1rem; }
+
+/* Shared review list layout for both community tabs. */
+.community-page .review-list { padding-block: clamp(1.5rem, 4vw, 4rem) 4rem; }
+.review-list__heading h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); letter-spacing: -.04em; }
+.review-list__heading p { margin-top:.5rem; color:#595959; }
+.review-list__filters { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; padding-block:1.5rem 1rem; border-bottom:1px solid #ddd; }
+.review-list__filters > div { display:flex; flex-wrap:wrap; gap:.4rem; margin-right:auto; }
+.review-list__filters > span { font-size:.875rem; color:#595959; }
+.review-list__filters :is(button,select) { min-height:2.5rem; padding:.35rem .75rem; border:1px solid #ddd; background:#fff; color:#171717; font-size:.875rem; font-weight:400; }
+.review-list__filters button[aria-pressed="true"] { border-color:#a80000; background:#a80000; color:#fff; }
+.review-list__filters select { min-width:8rem; }
+.review-list__filters button:hover:not([aria-pressed="true"]) { border-color:#a80000; color:#a80000; }
+@media(max-width:600px) { .review-list__filters > div { flex-basis:100%; } .review-list__filters > span { margin-left:auto; } }
