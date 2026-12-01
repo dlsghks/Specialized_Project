@@ -146,7 +146,7 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
                     <h2>{screen === "bikes" ? "자전거" : "장비"}</h2>
                     <ul>
                         {screen === "bikes" && <>
-                            <li><button ref={road} type="button" onPointerEnter={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1000px)").matches) changeScreen("road"); }} onClick={() => changeScreen("road")}>로드 자전거 <ChevronRight aria-hidden="true" /></button></li>
+                            <li><button ref={road} type="button" onClick={() => changeScreen("road")}>로드 자전거 <ChevronRight aria-hidden="true" /></button></li>
                         </>}
                         {(screen === "bikes" ? bikeCategories : equipmentCategories).map(([title, url]) => (
                             <li key={title}><Link to={url} onClick={close}>{title}<ChevronRight aria-hidden="true" /></Link></li>
