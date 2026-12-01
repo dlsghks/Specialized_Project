@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, LocateFixed, Minus, Plus, Search, Store } from "lucide-react";
 import "../styles/pages/Dealers.scss";
 
@@ -147,7 +148,7 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
 
     return (
         <section className={home ? "dealer-finder" : "dealer-finder dealer-finder--page"} aria-labelledby={headingId}>
-            <header><Heading id={headingId}>FIND A STORE &amp; TEST RIDE</Heading><p>가까운 매장에서 직접 타 보고 결정하세요.</p></header>
+            <header><Heading id={headingId}>{home ? "FIND A STORE & TEST RIDE" : "FIND A STORE"}</Heading><p>가까운 매장에서 직접 타 보고 결정하세요.</p></header>
             <div className="dealer-finder__layout">
                 <div className="dealer-finder__panel">
                     <PanelHeading>대리점 찾기</PanelHeading>
@@ -158,12 +159,13 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
                     </form>
                     <button className="dealer-finder__location" type="button" disabled={!ready} onClick={findNearby}><LocateFixed size={17} /> 내 주변 매장 보기</button>
                     {message && <p className="dealer-finder__message" role="status">{message}</p>}
-                    {!selected && places.length > 0 && <div className="dealer-finder__results"><h3>검색 결과 {places.length}곳</h3><ul>{places.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{index + 1}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? (Number(place.distance) / 1000).toFixed(1) + " km" : ""}</span></button></li>)}</ul></div>}
+                    {!selected && places.length > 0 && <div className="dealer-finder__results"><h3>검색 결과 {places.length}곳</h3><ul>{places.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{index + 1}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? (Number(place.distance) / 1000).toFixed(1) + " km · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
                     {selected && <div className="dealer-finder__detail">
                         <button type="button" onClick={() => setSelected(null)}><ArrowLeft size={15} /> 매장 목록</button>
                         <h3>{selected.place_name}</h3>
                         <dl><div><dt>주소</dt><dd>{selected.road_address_name || selected.address_name}</dd></div>{selected.phone && <div><dt>전화</dt><dd>{selected.phone}</dd></div>}</dl>
                         <a className="dealer-finder__action dealer-finder__action--red" href={"https://map.kakao.com/link/to/" + encodeURIComponent(selected.place_name) + "," + selected.y + "," + selected.x} target="_blank" rel="noreferrer">길 찾기 <ArrowRight size={16} /></a>
+                        <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: selected.place_name, address: selected.road_address_name || selected.address_name } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>
                         <a href={selected.place_url} target="_blank" rel="noreferrer">카카오맵 상세보기</a>
                     </div>}
                     {!selected && places.length === 0 && <button className="dealer-finder__action" type="button" disabled={!ready} onClick={() => lookup("")}><Store size={16} /> 대리점 찾기 <ArrowRight size={16} /></button>}
