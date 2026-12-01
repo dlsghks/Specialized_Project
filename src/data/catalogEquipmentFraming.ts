@@ -41,7 +41,16 @@ function measure(image: HTMLImageElement): Bounds | null {
     } catch { cache.set(key, null); return null; }
 }
 
-export function fitEquipmentImage(image: HTMLImageElement, category: string) {
+// Measured from the supplied catalog screenshot: card height 328px.
+// Match visible tire and wheel heights to 264px, not the source canvas.
+const screenshotCorrections: Record<string, number> = {
+    "rapidair-tlr": 264 / 176,
+    "mondo": 264 / 272,
+    "rapide-clx-iii": 264 / 138,
+    "roval-321-disc": 264 / 252,
+};
+
+export function fitEquipmentImage(image: HTMLImageElement, category: string, id: string) {
     if (!image.naturalWidth || !image.naturalHeight) return;
     const bounds = measure(image);
     const targetW = horizontal.has(category) ? .82 : upright.has(category) ? .68 : .76;
@@ -50,7 +59,8 @@ export function fitEquipmentImage(image: HTMLImageElement, category: string) {
     const slotRatio = 1.5;
     const iw = Math.min(1, ratio / slotRatio), ih = Math.min(1, slotRatio / ratio);
     const b = bounds ?? { left: 0, right: 1, top: 0, bottom: 1 };
-    const scale = Math.min(2.5, targetW / ((b.right-b.left)*iw), targetH / ((b.bottom-b.top)*ih));
+    const baseScale = Math.min(2.5, targetW / ((b.right-b.left)*iw), targetH / ((b.bottom-b.top)*ih));
+    const scale = baseScale * (screenshotCorrections[id] ?? 1);
     const x = (.5-(b.left+b.right)/2)*iw*scale*100;
     const y = (.5-(b.top+b.bottom)/2)*ih*scale*100;
     image.style.transform = `translate(${x}%, ${y}%) scale(${scale})`;
