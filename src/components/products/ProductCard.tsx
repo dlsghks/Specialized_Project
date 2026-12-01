@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { studioPhotoProps } from "./removePhotoBackground";
+import { fitEquipmentImage, isEquipmentImage } from "../../data/catalogEquipmentFraming";
 import { catalogBikeTransform } from "../../data/catalogBikeFraming";
 import { formatProductPrice } from "../../data/products";
 import type { Product } from "../../data/productTypes";
@@ -33,14 +34,24 @@ export function ProductCard({ product, compared, compareDisabled, onCompare }: P
     const srcSet = cdnImage ? cardWidths.map((width) => `${cardImageUrl(cdnImage, width)} ${width}w`).join(", ") : undefined;
     const fallback = primaryPhoto?.fallbackImage ?? (image !== cardSource ? image : undefined);
     const url = `/products/${id}`;
+    const fitEquipment = isEquipmentImage(category);
 
     return (
         <li>
-            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
-                {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
-                    onLoad={primaryPhoto?.preserveForeground ? studioPhotoProps(primaryPhoto).onLoad : undefined}
+            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src} data-equipment={fitEquipment || undefined}>
+                {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={fitEquipment && cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
+                    onLoad={(event) => {
+                        if (fitEquipment) fitEquipmentImage(event.currentTarget, category);
+                        else if (primaryPhoto?.preserveForeground) studioPhotoProps(primaryPhoto).onLoad(event);
+                    }}
                     data-preparing-photo={primaryPhoto?.preserveForeground ? true : undefined}
                     onError={({ currentTarget }) => {
+                        if (fitEquipment && currentTarget.crossOrigin && !currentTarget.dataset.corsRetry) {
+                            currentTarget.dataset.corsRetry = "true";
+                            currentTarget.removeAttribute("crossorigin");
+                            currentTarget.src = src ?? "";
+                            return;
+                        }
                         if (!fallback || currentTarget.getAttribute("src") === fallback) return;
                         currentTarget.removeAttribute("srcset");
                         currentTarget.style.transform = catalogBikeTransform(id, true) ?? "";
