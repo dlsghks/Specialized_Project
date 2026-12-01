@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { studioPhotoProps } from "./removePhotoBackground";
 import { catalogBikeTransform } from "../../data/catalogBikeFraming";
 import { formatProductPrice } from "../../data/products";
 import type { Product } from "../../data/productTypes";
@@ -37,6 +38,8 @@ export function ProductCard({ product, compared, compareDisabled, onCompare }: P
         <li>
             <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
                 {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
+                    onLoad={primaryPhoto?.preserveForeground ? studioPhotoProps(primaryPhoto).onLoad : undefined}
+                    data-preparing-photo={primaryPhoto?.preserveForeground ? true : undefined}
                     onError={({ currentTarget }) => {
                         if (!fallback || currentTarget.getAttribute("src") === fallback) return;
                         currentTarget.removeAttribute("srcset");
