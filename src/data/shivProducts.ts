@@ -5,6 +5,7 @@ const gallery = (prefix: string, ext: string): ProductPhoto[] =>
     [["side", "측면"], ["front", "앞 사선"], ["rear", "뒤 사선"]].map(([angle, label]) => ({
         label, image: assets + prefix + "-" + angle + "." + ext,
         removeBackground: true,
+        preserveForeground: true,
     }));
 
 const models = [
