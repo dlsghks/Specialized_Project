@@ -18,3 +18,11 @@
 .review-list__filters select { min-width:8rem; }
 .review-list__filters button:hover:not([aria-pressed="true"]) { border-color:#a80000; color:#a80000; }
 @media(max-width:600px) { .review-list__filters > div { flex-basis:100%; } .review-list__filters > span { margin-left:auto; } }
+
+/* Story and athlete navigation follows the same review filter pattern. */
+.review-list__filters > div > a { display:inline-flex; align-items:center; justify-content:center; min-height:2.5rem; padding:.35rem .75rem; border:1px solid #ddd; background:#fff; color:#171717; font-size:.875rem; font-weight:400; box-sizing:border-box; }
+.review-list__filters > div > a[aria-current="page"] { border-color:#a80000; background:#a80000; color:#fff; }
+.review-list__filters > div > a:hover:not([aria-current="page"]) { border-color:#a80000; color:#a80000; }
+.review-list > .community-guides__grid, .review-list > .community-roster { margin-top:1rem; }
+.community-page .community-athlete-list { padding-bottom:0; }
+.community-athlete-list + .community-guides { margin-top:clamp(3rem,5vw,6rem); }

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { communityImages } from "../../data/community";
 import { storyTags, storyTagLabel, storySearch, type Story } from "../../data/communityStories";
 
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export function StoryListing({ stories, tag, oldestFirst, requestedPage }: Props) {
+    const [, setParams] = useSearchParams();
     const listing = useRef<HTMLElement>(null);
     const pageCount = Math.ceil(stories.length / pageSize);
     const page = Number.isInteger(requestedPage) ? Math.min(Math.max(requestedPage, 1), Math.max(pageCount, 1)) : 1;
@@ -25,13 +26,14 @@ export function StoryListing({ stories, tag, oldestFirst, requestedPage }: Props
     const scrollToListing = () => listing.current?.scrollIntoView({ block: "start" });
 
     return (
-        <section className="community-stories" ref={listing} aria-label="스토리 · 가이드 목록">
-            <nav className="community-disciplines community-stories__tags" aria-label="스토리 분류">
+        <section className="community-stories review-list" ref={listing} aria-labelledby="story-list-title">
+            <header className="review-list__heading"><h2 id="story-list-title">스토리 · 가이드</h2><p>선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요.</p></header>
+            <div className="review-list__filters"><div role="group" aria-label="스토리 분류">
                 <Link to={storySearch({ oldestFirst })} aria-current={!tag ? "page" : undefined}>전체</Link>
                 {storyTags.map(({ id, label }) => (
                     <Link key={id} to={storySearch({ tag: id, oldestFirst })} aria-current={tag === id ? "page" : undefined}>{label}</Link>
                 ))}
-            </nav>
+            </div><span aria-live="polite">스토리 · 가이드 {stories.length}개</span><select aria-label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"} onChange={event => setParams(storySearch({ tag, oldestFirst: event.target.value === "oldest" }))}><option value="newest">최신순</option><option value="oldest">오래된순</option></select></div>
             <div className="community-guides__grid community-stories__grid">
                 {current.map((story, index) => (
                     <Link className="community-guide" to={`/community/stories/${story.id}`} state={{ storyList: goToPage(page) }} key={story.id}>
