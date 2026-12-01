@@ -256,7 +256,8 @@ html:has(.site-navigation[open]) { overflow: hidden; }
 .site-navigation__shop li { border-bottom: 1px solid var(--menu-line); }
 .site-navigation__shop :is(a,button) { flex-direction: row-reverse; justify-content: space-between; padding: 0; min-height: 67px; font-size: 23px; }
 .site-navigation__shop svg,.site-navigation__categories svg { color: #777; }
-.site-navigation__shop li:last-child :is(a,svg) { color: var(--menu-red); }
+.site-navigation :is(.site-navigation__shop,.site-navigation__categories) :is(a,button):is(:hover,:focus-visible),
+.site-navigation :is(.site-navigation__shop,.site-navigation__categories) :is(a,button):is(:hover,:focus-visible) svg { color: var(--menu-red); }
 .site-navigation__cards { gap: 12px; margin-top: 16px; }
 .site-navigation__cards a { aspect-ratio: 4.35; min-height: 78px; }
 .site-navigation__cards a > span:first-of-type { inset: 0 auto 0 24px; display: flex; align-items: center; font-size: 21px; }
