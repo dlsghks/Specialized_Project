@@ -2,10 +2,13 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SiteNavigation, type NavigationScreen } from "./SiteNavigation";
 import { HeaderSearch } from "./HeaderSearch";
+import { useShop } from "../data/commerce";
 
 const iconDirectory = `${import.meta.env.BASE_URL}images/icons/`;
 
 export const Header = () => {
+    const { cart } = useShop();
+    const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
     const [menuOpen, setMenuOpen] = useState(false);
     const [screen, setScreen] = useState<NavigationScreen>("main");
     const menu = useRef<HTMLDialogElement>(null);
@@ -68,8 +71,9 @@ export const Header = () => {
 
             <div className="header-menu">
                 <HeaderSearch icon={`${iconDirectory}search.png`} />
-                <Link className="header-icon" to="/cart" aria-label="장바구니" onClick={closeMenu}>
+                <Link className="header-icon header-cart" to="/cart" aria-label={`장바구니 ${cartCount}개`} onClick={closeMenu}>
                     <img src={`${iconDirectory}cart.png`} alt="" width={24} height={24} />
+                    {cartCount > 0 && <span className="header-cart__count" aria-hidden="true">{cartCount > 9 ? "9+" : cartCount}</span>}
                 </Link>
                 <Link className="header-icon" to="/mypage" aria-label="마이페이지" onClick={closeMenu}>
                     <img src={`${iconDirectory}user.png`} alt="" width={24} height={24} />
