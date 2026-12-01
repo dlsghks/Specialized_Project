@@ -16,12 +16,12 @@ const communityHeroes = {
         description: "스페셜라이즈드와 함께하는 라이더들의 이야기",
     },
     "rider-reviews": {
-        image: "stories/tarmac-sl9-bike-level-guide.webp",
+        image: "overview/rider-community-hero-hd.webp",
         title: "자전거 사용후기",
         description: "라이더의 주행 경험과 사이즈 정보를 살펴보세요.",
     },
     "store-reviews": {
-        image: "overview/rider-community-hero-hd.webp",
+        image: "overview/dealer-interior-hero-hd.webp",
         title: "라이더 커뮤니티",
         description: "시승, 사이즈 상담과 정비까지 매장에서의 경험을 살펴보세요.",
     },
@@ -31,7 +31,7 @@ const communityHeroes = {
         description: "선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요.",
     },
     athletes: {
-        image: "athletes-hero.webp",
+        image: "details/demi-race-hero.webp",
         title: "선수",
         description: "스페셜라이즈드와 함께 달리는 선수들을 만나보세요.",
     },
