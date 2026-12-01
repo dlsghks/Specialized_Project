@@ -2,14 +2,14 @@ import type { Product, ProductPhoto } from "./productTypes";
 
 const assets = import.meta.env.BASE_URL + "images/products/shiv/";
 const gallery = (prefix: string, ext: string): ProductPhoto[] =>
-    [["HERO-PDP", "측면"], ["FDSQ", "앞 사선"], ["RDSQ", "뒤 사선"]].map(([angle, label]) => ({
-        label, image: assets + prefix + "_" + angle + "." + ext,
+    [["side", "측면"], ["front", "앞 사선"], ["rear", "뒤 사선"]].map(([angle, label]) => ({
+        label, image: assets + prefix + "-" + angle + "." + ext,
         removeBackground: true,
     }));
 
 const models = [
-    { id: "shiv-ruby", color: "Ruby Metallic / Metallic White Silver", swatch: "#a80021", prefix: "77427-00_SHIV-TT-SW-MODULE-RBYMET-METWHTSIL", ext: "png", filter: "빨간색" },
-    { id: "shiv-black", color: "Tarmac Black / White", swatch: "#151515", prefix: "77427-01_SHIV-TT-SW-MODULE-TARBLK-WHT", ext: "webp", filter: "검은색" },
+    { id: "shiv-ruby", color: "Ruby Metallic / Metallic White Silver", swatch: "#a80021", prefix: "shiv-ruby", ext: "png", filter: "빨간색" },
+    { id: "shiv-black", color: "Tarmac Black / White", swatch: "#151515", prefix: "shiv-black", ext: "webp", filter: "검은색" },
 ];
 
 export const shivProducts: Product[] = models.map((model) => {
