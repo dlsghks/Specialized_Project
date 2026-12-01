@@ -33,6 +33,7 @@ const roadModels = [
     ["Roubaix", "프런트 서스펜션을 장착한 엔듀런스 로드 자전거", roadCatalog + "&model=Roubaix"],
     ["Aethos", "가볍고 경쾌한 주행감을 주는 로드 자전거", roadCatalog + "&model=Aethos"],
     ["Allez", "클래식 알루미늄 로드 자전거", roadCatalog + "&model=Allez"],
+    ["Shiv", "타임 트라이얼용 에어로 프레임셋", roadCatalog + "&model=Shiv"],
 ];
 
 export function SiteNavigation({ screen, open, changeScreen, close }: {
