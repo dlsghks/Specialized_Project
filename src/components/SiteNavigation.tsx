@@ -10,7 +10,7 @@ const official = "https://www.specialized.com/kr/ko";
 const roadCatalog = "/products?category=로드";
 const equipmentCatalog = "/products?type=equipment";
 const cards = [
-    { title: "커스텀", url: "/customize/intro", image: "home/hero-customization.webp" },
+    { title: "커스터마이징", url: "/customize/intro", image: "home/hero-customization.webp" },
     { title: "라이더 커뮤니티", url: "/community", image: "home/hero-community-wide.webp" },
     { title: "대리점 찾기", url: "/dealers", image: "community/overview/dealer-interior-hero-hd.webp" },
 ];
