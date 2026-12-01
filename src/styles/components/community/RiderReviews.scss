@@ -218,3 +218,8 @@
     p { margin-block: .75rem 1.25rem; }
     > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 }
+
+.rider-review-gallery__main[data-horizontal-swipe="true"] { touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; }
+.rider-review-gallery__main[data-horizontal-swipe="true"]:active { cursor: grabbing; }
+.rider-review-gallery__main img { -webkit-user-drag: none; }
+.store-review-detail .rider-review-gallery__main { aspect-ratio: 4 / 3; background: #f2f2f2; }

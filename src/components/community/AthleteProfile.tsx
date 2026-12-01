@@ -1,3 +1,4 @@
+import { useHorizontalSwipe } from "../../hooks/useHorizontalSwipe";
 import { useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -27,14 +28,15 @@ const kitBreakpoints = { 540: { slidesPerView: 2.5 }, 850: { slidesPerView: 3.4 
 function AthleteRaceGallery({ gallery }: { gallery: readonly { image: string; alt: string; wide: boolean }[] }) {
     const [lead, setLead] = useState(0);
     const photos = [...gallery.slice(lead), ...gallery.slice(0, lead)];
+    const swipe = useHorizontalSwipe(offset => setLead(current => Math.max(0, Math.min(gallery.length - 1, current + offset))), gallery.length > 1);
     return (
         <section className="community-detail__section community-width athlete-detail__carousel" aria-labelledby="race-gallery-title">
             <header className="community-detail__heading">
                 <h2 id="race-gallery-title">레이스 갤러리</h2>
             </header>
-            <div className="athlete-detail__carousel-track athlete-detail__carousel-track--gallery">
+            <div className="athlete-detail__carousel-track athlete-detail__carousel-track--gallery" {...swipe}>
                 <div className="athlete-detail__gallery">
-                    {photos.map((photo) => <img src={photo.image} alt={photo.alt} loading="lazy" data-wide={photo.wide} key={photo.image} />)}
+                    {photos.map((photo) => <img draggable={false} src={photo.image} alt={photo.alt} loading="lazy" data-wide={photo.wide} key={photo.image} />)}
                 </div>
                 <div className="athlete-detail__carousel-arrows">
                     <button type="button" disabled={lead === 0} onClick={() => setLead(lead - 1)} aria-label="이전 레이스 사진"><ChevronLeft aria-hidden="true" /></button>

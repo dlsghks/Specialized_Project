@@ -1,3 +1,4 @@
+import { useHorizontalSwipe } from "../hooks/useHorizontalSwipe";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -80,6 +81,7 @@ function ReviewDetail({ review }: { review: RiderReview }) {
     }, []);
 
     const photos = review.photos?.length ? review.photos : review.second ? [review.image, review.second] : [review.image];
+    const swipe = useHorizontalSwipe(offset => setPhotoIndex(current => (current + offset + photos.length) % photos.length), photos.length > 1);
     const product = products.find(({ id }) => id === review.productId);
     const entries = [...(review.id === "tarmac-climb" ? exampleComments : []), ...activity.comments.slice().reverse()].sort((a, b) =>
         newestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
@@ -151,8 +153,8 @@ function ReviewDetail({ review }: { review: RiderReview }) {
         <div className="community-width rider-review-detail__content">
             <div className="rider-review-detail__lead">
                 <section className="rider-review-gallery" aria-label="자전거 사진">
-                    <div className="rider-review-gallery__main">
-                        <img src={riderReviewImage(photos[photoIndex])} alt={`${review.model} 사진 ${photoIndex + 1}`} />
+                    <div className="rider-review-gallery__main" {...swipe}>
+                        <img draggable={false} src={riderReviewImage(photos[photoIndex])} alt={`${review.model} 사진 ${photoIndex + 1}`} />
                         {photos.length > 1 && <>
                             <button type="button" aria-label="이전 사진" onClick={() => setPhotoIndex((photoIndex + photos.length - 1) % photos.length)}><ChevronLeft size={19} /></button>
                             <button type="button" aria-label="다음 사진" onClick={() => setPhotoIndex((photoIndex + 1) % photos.length)}><ChevronRight size={19} /></button>
