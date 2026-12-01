@@ -24,6 +24,8 @@ import { NotFound } from "../pages/NotFound";
 
 const Community = lazy(async () => ({ default: (await import("../pages/Community")).Community }));
 const RiderReviewDetail = lazy(async () => ({ default: (await import("../pages/RiderReviewDetail")).RiderReviewDetail }));
+const ReviewWrite = lazy(async () => ({ default: (await import("../pages/ReviewWrite")).ReviewWrite }));
+const StoreReviewDetail = lazy(async () => ({ default: (await import("../pages/StoreReviewDetail")).StoreReviewDetail }));
 const CommunityDetail = lazy(async () => ({ default: (await import("../pages/CommunityDetail")).CommunityDetail }));
 
 export const AppRoutes = () => {
@@ -39,6 +41,9 @@ export const AppRoutes = () => {
                 <Route path="customize/:id" element={<Customize />} />
                 <Route path="community" element={<Suspense fallback={null}><Outlet /></Suspense>}>
                     <Route index element={<Community />} />
+                    <Route path="reviews/write" element={<ReviewWrite kind="bike" />} />
+                    <Route path="store-reviews/write" element={<ReviewWrite kind="store" />} />
+                    <Route path="store-reviews/:id" element={<StoreReviewDetail />} />
                     <Route path="reviews/:id" element={<RiderReviewDetail />} />
                     <Route path="stories/:id" element={<CommunityDetail kind="story" />} />
                     <Route path=":id" element={<CommunityDetail />} />

@@ -1,8 +1,8 @@
 export const riderReviewList = "/community?tab=rider-reviews";
 export const riderReviewPath = (id: string) => `/community/reviews/${id}`;
-export const riderReviewImage = (path: string) => `${import.meta.env.BASE_URL}images/${path}`;
+export const riderReviewImage = (path: string) => /^(data:|https?:|\/)/.test(path) ? path : `${import.meta.env.BASE_URL}images/${path}`;
 
-export const riderReviews = [
+const sampleRiderReviews = [
     {
         id: "tarmac-climb", productId: "4293533", model: "S-Works Tarmac SL9", category: "로드", rating: 5, date: "2026-11-21",
         title: "업힐에서 확실히 가벼워진 게 느껴져요", image: "products/tarmac-sl9/silver-side.webp", second: "products/tarmac-sl9/silver-front-three-quarter.webp",
@@ -36,4 +36,11 @@ export const riderReviews = [
     },
 ] as const;
 
-export type RiderReview = (typeof riderReviews)[number];
+export type RiderReview = { id: string; productId: string; model: string; category: string; rating: number; date: string; title: string; image: string; second?: string; photos?: string[]; body: string; rider: readonly string[]; scores: readonly number[]; fit: string; tags: readonly string[]; helpful: number; author?: string; };
+export const riderReviews: readonly RiderReview[] = sampleRiderReviews;
+export function getRiderReviews(): RiderReview[] {
+    try { const items = JSON.parse(localStorage.getItem("specialized-rider-reviews") ?? "[]") as RiderReview[]; return [...items, ...riderReviews]; } catch { return [...riderReviews]; }
+}
+export function saveRiderReview(review: RiderReview) {
+    localStorage.setItem("specialized-rider-reviews", JSON.stringify([review, ...getRiderReviews().filter(item => !riderReviews.some(sample => sample.id === item.id))]));
+}
