@@ -64,3 +64,9 @@
 .test-ride__identity > label > span { line-height:1.5; }
 .test-ride__identity > label > small { margin:0; line-height:1.5; }
 @media(max-width:760px){.test-ride__steps{justify-content:center;gap:.65rem}.test-ride__steps li{flex:0 1 auto}.test-ride__steps li:last-child{flex:0 1 auto}}
+
+/* All time slots have the same dimensions, including booked slots. */
+.test-ride__times { grid-auto-rows: 4rem; align-items:stretch; }
+.test-ride__times > button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem; width:100%; height:100%; min-height:0; padding:.35rem; box-sizing:border-box; line-height:1.2; }
+.test-ride__times > button > small { line-height:1.2; margin:0; }
+.test-ride__calendar button[data-unavailable=true] { color:#999; background:#f5f5f5; opacity:1; text-decoration:line-through; cursor:not-allowed; }
