@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ReviewWriteLink } from "./ReviewWriteLink";
 import { Link } from "react-router-dom";
 import { riderReviewImage, riderReviewPath, getRiderReviews, type RiderReview } from "../../data/riderReviews";
 import "../../styles/components/community/RiderReviews.scss";
@@ -28,7 +29,7 @@ export function RiderReviews() {
     const visible = getRiderReviews().filter((review) => category === "전체" || review.category === category)
         .sort((a, b) => (sort === "rating" ? b.rating - a.rating : 0) || b.date.localeCompare(a.date));
     return <section className="rider-reviews" aria-labelledby="rider-reviews-title">
-        <header><h2 id="rider-reviews-title">라이더 사용후기</h2><p>기존 예시 후기와 이 브라우저에 작성한 후기를 표시합니다.</p><Link className="review-primary" to="/community/reviews/write">자전거 후기 작성하기 ›</Link></header>
+        <header><h2 id="rider-reviews-title">라이더 사용후기</h2><p>기존 예시 후기와 이 브라우저에 작성한 후기를 표시합니다.</p></header>
         <div className="rider-reviews__filters">
             <div role="group" aria-label="자전거 종류">
                 {["전체", "로드", "산악", "그래블"].map((name) => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
@@ -38,6 +39,7 @@ export function RiderReviews() {
                 <option value="newest">최신순</option><option value="rating">별점 높은 순</option>
             </select>
         </div>
+        <ReviewWriteLink kind="bike" />
         <RiderReviewCards reviews={visible} />
     </section>;
 }
