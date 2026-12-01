@@ -50,3 +50,17 @@
 .test-ride__form aside .test-ride__actions { display:grid; grid-template-columns:1fr 2.3fr; gap:.5rem; }
 .test-ride__form aside .test-ride__actions>* { min-width:0; }
 @media(max-width:760px){.test-ride__form,.test-ride__identity{grid-template-columns:1fr}}
+
+/* Center the progress track and keep the completion controls aligned to its summary. */
+.test-ride__steps { width:min(100%, 64rem); margin-inline:auto; }
+.test-ride__steps li { flex:1 1 0; }
+.test-ride__steps li:last-child { flex:0 0 auto; }
+.test-ride__steps li:not(:last-child):after { min-width:1rem; }
+.test-ride__complete .test-ride__actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; gap:.75rem; }
+.test-ride__complete .test-ride__actions > * { min-width:0; width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; min-height:3rem; }
+.test-ride__identity { align-items:start; }
+.test-ride__identity > label { align-content:start; grid-template-rows:auto 3rem auto; gap:.5rem; min-width:0; }
+.test-ride__identity > label > input { height:3rem; min-height:3rem; margin:0; box-sizing:border-box; }
+.test-ride__identity > label > span { line-height:1.5; }
+.test-ride__identity > label > small { margin:0; line-height:1.5; }
+@media(max-width:760px){.test-ride__steps{justify-content:center;gap:.65rem}.test-ride__steps li{flex:0 1 auto}.test-ride__steps li:last-child{flex:0 1 auto}}
