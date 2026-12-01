@@ -48,19 +48,23 @@ const screenshotCorrections: Record<string, number> = {
     "mondo": 264 / 272,
     "rapide-clx-iii": 264 / 138,
     "roval-321-disc": 264 / 252,
+    // Match saddle silhouette widths to 470px in the 653px reference card.
+    "power-evo-mirror": 470 / 402,
+    "power-arc-expert": 470 / 470,
+    "s-works-power": 470 / 494,
 };
 
 export function fitEquipmentImage(image: HTMLImageElement, category: string, id: string) {
     if (!image.naturalWidth || !image.naturalHeight) return;
     const bounds = measure(image);
-    const targetW = horizontal.has(category) ? .82 : upright.has(category) ? .68 : .76;
-    const targetH = horizontal.has(category) ? .74 : .83;
+    const targetW = horizontal.has(category) ? .72 : upright.has(category) ? .68 : .76;
+    const targetH = horizontal.has(category) ? .82 : .83;
     const ratio = image.naturalWidth / image.naturalHeight;
     const slotRatio = 1.5;
     const iw = Math.min(1, ratio / slotRatio), ih = Math.min(1, slotRatio / ratio);
     const b = bounds ?? { left: 0, right: 1, top: 0, bottom: 1 };
     const baseScale = Math.min(2.5, targetW / ((b.right-b.left)*iw), targetH / ((b.bottom-b.top)*ih));
-    const scale = baseScale * (screenshotCorrections[id] ?? 1);
+    const scale = bounds ? baseScale : baseScale * (screenshotCorrections[id] ?? 1);
     const x = (.5-(b.left+b.right)/2)*iw*scale*100;
     const y = (.5-(b.top+b.bottom)/2)*ih*scale*100;
     image.style.transform = `translate(${x}%, ${y}%) scale(${scale})`;
