@@ -30,10 +30,9 @@ const equipmentCategories = [
 ];
 const roadModels = [
     ["NEW Tarmac", "레이스를 위해 설계한 빠른 로드 자전거", roadCatalog + "&model=Tarmac"],
-    ["Roubaix", "프런트 서스펜션을 장착한 엔듀런스 로드 자전거", "/products/roubaix-sl8-comp"],
+    ["Roubaix", "프런트 서스펜션을 장착한 엔듀런스 로드 자전거", roadCatalog + "&model=Roubaix"],
     ["Aethos", "가볍고 경쾌한 주행감을 주는 로드 자전거", roadCatalog + "&model=Aethos"],
     ["Allez", "클래식 알루미늄 로드 자전거", roadCatalog + "&model=Allez"],
-    ["Shiv", "타임 트라이얼에 최적화된 공기역학적 로드 자전거", official + "/shop/bikes/road-bikes/performance-road-bikes/shiv-tt"],
 ];
 
 export function SiteNavigation({ screen, open, changeScreen, close }: {
@@ -121,21 +120,12 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
                         <ul>
                             {roadModels.map(([title, description, url]) => (
                                 <li key={title}>
-                                    {url.startsWith("https:") ? (
-                                        <a className="site-navigation__model" href={url} onClick={close}><strong>{title}</strong><span>{description}</span></a>
-                                    ) : (
-                                        <Link className="site-navigation__model" to={url} onClick={close}><strong>{title}</strong><span>{description}</span></Link>
-                                    )}
+                                    <Link className="site-navigation__model" to={url} onClick={close}><strong>{title}</strong><span>{description}</span></Link>
                                 </li>
                             ))}
                         </ul>
                     </section>
-                    <section>
-                        <h3>전기 로드 자전거</h3>
-                        <a className="site-navigation__model" href={official + "/turbo-creo-2-comp-e5-sram-apex-eagle/p/4221861"} onClick={close}>
-                            <strong>터보 Creo</strong><span>전기 로드와 그래블 라이딩을 위한 자전거</span>
-                        </a>
-                    </section>
+        
                     <section>
                         <Link className="site-navigation__section-link" to={equipmentCatalog + "&category=프레임셋"} onClick={close}>로드 자전거 프레임 셋 <ArrowRight size={18} aria-hidden="true" /></Link>
                         <Link className="site-navigation__all" to={roadCatalog} onClick={close}>모든 로드 자전거 보기 <ArrowRight size={18} aria-hidden="true" /></Link>
@@ -158,7 +148,7 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
             {footer}
             {screen === "road" && <aside className="site-navigation__expanded" aria-label="로드 자전거 추천">
                 <span className="site-navigation__expanded-kicker">ROAD BIKES</span><h2>로드 자전거</h2>
-                <Link to="/products/4293533" onClick={close}><img src={import.meta.env.BASE_URL + "images/products/tarmac-sl9/race-hero.webp"} alt="Tarmac SL9 레이스" /><h3>완전히 새로워진 Tarmac SL9</h3><p>현존 가장 빠른 로드 자전거.</p></Link>
+                <Link to={roadCatalog + "&model=Tarmac"} onClick={close}><img src={import.meta.env.BASE_URL + "images/products/tarmac-sl9/race-hero.webp"} alt="Tarmac SL9 레이스" /><h3>완전히 새로워진 Tarmac SL9</h3><p>현존 가장 빠른 로드 자전거.</p></Link>
                 <h4>Resources</h4>
                 <a href={official + "/specialized-app"} onClick={close}>스페셜라이즈드 앱 <ArrowRight size={16}/></a>
                 <Link to="/info/bike-archive" onClick={close}>지난 자전거 보기 <ArrowRight size={16}/></Link>
