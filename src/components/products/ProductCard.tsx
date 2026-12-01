@@ -41,7 +41,7 @@ export function ProductCard({ product, compared, compareDisabled, onCompare }: P
             <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src} data-equipment={fitEquipment || undefined}>
                 {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={fitEquipment && cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
                     onLoad={(event) => {
-                        if (fitEquipment) fitEquipmentImage(event.currentTarget, category);
+                        if (fitEquipment) fitEquipmentImage(event.currentTarget, category, id);
                         else if (primaryPhoto?.preserveForeground) studioPhotoProps(primaryPhoto).onLoad(event);
                     }}
                     data-preparing-photo={primaryPhoto?.preserveForeground ? true : undefined}
