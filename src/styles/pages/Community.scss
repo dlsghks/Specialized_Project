@@ -292,3 +292,6 @@
 @media (prefers-reduced-motion: reduce) {
     .community-page :is(.community-athlete__photo img, .community-guide__photo img, .community-athlete__overlay, .community-athletes__progress i) { transition: none; }
 }
+
+.community-hero[data-tab="store-reviews"] { min-height: clamp(20rem, 33.5vw, 42rem); align-items: end; color: white; background: #222; img { width: 100%; mask-image: none; object-position: center; } &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#0009,transparent),linear-gradient(0deg,#0008,transparent 65%); z-index: -1; } p { color: #fff; } span { display:none; } &__copy { padding-bottom: 3rem; } }
+.community-hero[data-tab="store-reviews"] .community-hero__copy { padding-block: 3rem; }

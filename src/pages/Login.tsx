@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { riderReviewPath, riderReviews } from "../data/riderReviews";
+import { riderReviewPath, getRiderReviews } from "../data/riderReviews";
 import "../styles/pages/Login.scss";
 
 export const Login = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
-    const review = riderReviews.find(({ id }) => id === state?.reviewId);
-    const returnTo = review ? riderReviewPath(review.id) + "#review-comments" : "/mypage";
+    const review = getRiderReviews().find(({ id }) => id === state?.reviewId);
+    const requested = typeof state?.returnTo === "string" && /^\/community\/(?:reviews|store-reviews)\/[a-zA-Z0-9-]+(?:#review-comments)?$/.test(state.returnTo) ? state.returnTo : null;
+    const returnTo = requested ?? (review ? riderReviewPath(review.id) + "#review-comments" : "/mypage");
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
     const configured = Boolean(import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_AUTH_DOMAIN);
@@ -34,13 +35,13 @@ export const Login = () => {
     return (
         <section className="account-login" aria-labelledby="account-login-title">
             <h1 id="account-login-title">로그인</h1>
-            {review && <p>후기에 댓글을 작성하려면 로그인해 주세요.</p>}
+            {(review || requested) && <p>후기를 작성하거나 참여하려면 로그인해 주세요.</p>}
             <button type="button" disabled={pending || !configured} onClick={() => { void signIn(); }}>
                 {pending ? "로그인 중…" : "Google 계정으로 로그인"}
             </button>
             {!configured && <p role="status">현재 로그인 서비스를 이용할 수 없어요.</p>}
             {error && <p role="alert">{error}</p>}
-            {review && <Link to={returnTo}>후기로 돌아가기</Link>}
+            {(review || requested) && <Link to={returnTo}>후기로 돌아가기</Link>}
         </section>
     );
 };

@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 import { ReviewStars, RiderReviewCards } from "../components/community/RiderReviews";
 import { formatProductPrice, products } from "../data/products";
-import { riderReviewImage, riderReviewList, riderReviewPath, riderReviews, type RiderReview } from "../data/riderReviews";
+import { riderReviewImage, riderReviewList, riderReviewPath, getRiderReviews, type RiderReview } from "../data/riderReviews";
 import { NotFound } from "./NotFound";
 import "../styles/pages/Community.scss";
 
@@ -29,7 +29,7 @@ function readActivity(key: string): ReviewActivity {
 
 export function RiderReviewDetail() {
     const { id } = useParams();
-    const review = riderReviews.find((item) => item.id === id);
+    const review = getRiderReviews().find((item) => item.id === id);
     return review ? <ReviewDetail key={review.id} review={review} /> : <NotFound />;
 }
 
@@ -79,15 +79,16 @@ function ReviewDetail({ review }: { review: RiderReview }) {
         };
     }, []);
 
-    const photos = "second" in review ? [review.image, review.second] : [review.image];
+    const photos = review.photos?.length ? review.photos : review.second ? [review.image, review.second] : [review.image];
     const product = products.find(({ id }) => id === review.productId);
     const entries = [...(review.id === "tarmac-climb" ? exampleComments : []), ...activity.comments.slice().reverse()].sort((a, b) =>
         newestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
     const comments = entries.filter(({ parentId }) => !parentId);
     const helpfulReplies = activity.helpfulReplies ?? [];
-    const index = riderReviews.findIndex(({ id }) => id === review.id);
-    const related = riderReviews.filter(({ id }) => id !== review.id);
-    const neighboring = [riderReviews[index - 1], riderReviews[index + 1]];
+    const index = getRiderReviews().findIndex(({ id }) => id === review.id);
+    const related = getRiderReviews().filter(({ id }) => id !== review.id);
+    const all = getRiderReviews();
+    const neighboring = [all[index - 1], all[index + 1]];
 
     const save = (next: ReviewActivity) => {
         setActivity(next);
