@@ -257,7 +257,6 @@ export const Home = () => {
 
             <div className="home-sections">
                 <section aria-labelledby="bike-components">
-                    <p className="home-eyebrow">제품 소개</p>
                     <div className="home-section-heading">
                         <div><h2 id="bike-components">PRODUCT LIST</h2><p>라이딩을 완성하는 장비를 둘러보세요.</p></div>
                         <Link className="home-link" to={equipment}>전체 제품 보기 <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -275,7 +274,6 @@ export const Home = () => {
                 </section>
 
                 <section className="home-community" id="home-community" aria-labelledby="community-title">
-                    <p className="home-eyebrow">라이더 커뮤니티</p>
                     <div className="home-section-heading">
                         <div><h2 id="community-title">RIDER COMMUNITY</h2><p>라이더들의 시승 후기와 라이딩 이야기를 만나보세요.</p></div>
                     </div>
