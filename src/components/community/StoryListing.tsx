@@ -1,3 +1,4 @@
+import { communityPhotoSources } from "../../data/communityPhotos";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -38,7 +39,7 @@ export function StoryListing({ stories, tag, oldestFirst, requestedPage }: Props
                 {current.map((story, index) => (
                     <Link className="community-guide" to={`/community/stories/${story.id}`} state={{ storyList: goToPage(page) }} key={story.id}>
                         <div className="community-guide__photo">
-                            <img src={communityImages + story.image} alt="" loading={index < 4 ? "eager" : "lazy"} />
+                            <img src={communityImages + story.image} {...communityPhotoSources(story.image, "(max-width: 640px) 50vw, 25vw", [640, 960, 1440])} alt="" loading={index < 4 ? "eager" : "lazy"} />
                         </div>
                         <div className="community-card-meta">
                             <span>{story.tags.map(storyTagLabel).join(", ") || "스토리"}</span>

@@ -1,3 +1,4 @@
+import { communityPhotoSources } from "../data/communityPhotos";
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { AthleteRow } from "../components/community/AthleteRow";
@@ -99,7 +100,7 @@ export function Community() {
     return (
         <div className="community-page">
             <header className="community-hero" data-tab={tab}>
-                <img src={communityImages + hero.image} alt="" fetchPriority="high" />
+                <img key={hero.image} src={communityImages + hero.image} {...communityPhotoSources(hero.image, "100vw", [960, 1600, 2560])} alt="" fetchPriority="high" />
                 <div className="community-hero__copy community-width">
                     <span>RIDER COMMUNITY</span>
                     <h1>{hero.title}</h1>
