@@ -58,7 +58,6 @@ export const AiAssistant = () => {
     // 열릴 때 입력창 포커스, ESC로 닫기
     useEffect(() => {
         if (!open) return;
-        setUnread(false);
         inputRef.current?.focus();
         const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
         window.addEventListener("keydown", onKey);
@@ -302,7 +301,7 @@ export const AiAssistant = () => {
             <button
                 type="button"
                 className="ai-assistant__launcher"
-                onClick={() => setOpen((v) => !v)}
+                onClick={() => { if (!open) setUnread(false); setOpen(!open); }}
                 aria-label={open ? "AI 어시스턴트 닫기" : "AI 어시스턴트 열기"}
                 aria-expanded={open}
             >
