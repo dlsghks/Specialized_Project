@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
 import { addCartItem, gearCartId, gearCartItem, useShop } from "../data/commerce";
@@ -65,13 +65,16 @@ function readDraft(key: string): BuildDraft | null {
     }
 }
 
-function BuildSteps({ step, furthestStep, onSelect }: { step: number; furthestStep: number; onSelect: (step: number) => void }) {
+const stepDescriptions = ["카테고리를 선택하세요", "모델을 선택하세요", "사이즈를 선택하세요", "컬러를 선택하세요",
+    "타이어를 선택하세요", "휠을 선택하세요", "핸들바를 선택하세요", "안장을 선택하세요", "추천 장비를 확인하세요"];
+
+function BuildSteps({ step, furthestStep, onSelect, detail = false }: { step: number; furthestStep: number; onSelect: (step: number) => void; detail?: boolean }) {
     return (
         <nav className="bike-build__steps" aria-label="커스터마이징 단계">
             {steps.map((label, index) => (
                 <button key={label} type="button" aria-current={step === index ? "step" : undefined} disabled={index > furthestStep} onClick={() => onSelect(index)}>
-                    <span className="bike-build__step-marker"><span>{index + 1}</span></span>
-                    <span>{label}</span>
+                    <span className="bike-build__step-marker"><span>{detail && index < step ? <Check size={14} aria-hidden="true" /> : index + 1}</span></span>
+                    <span>{label}{detail && step === index && <small>{stepDescriptions[index]}</small>}</span>
                 </button>
             ))}
         </nav>
@@ -86,19 +89,20 @@ function OptionPhoto({ src, scale, removeBackground }: { src: string; scale?: nu
     );
 }
 
-function CategoryOptions({ categoryId, onSelect }: { categoryId?: string; onSelect: (id: string) => void }) {
+function CategoryOptions({ categoryId, onSelect, compact = false }: { categoryId?: string; compact?: boolean; onSelect: (id: string) => void }) {
     return Object.entries(customizeCategories).map(([id, { label, image }]) => (
         <button key={id} type="button" className="bike-build__option bike-build__bike-card bike-build__category-card"
             aria-pressed={categoryId === id} onClick={() => onSelect(id)}>
-            <OptionPhoto src={`${import.meta.env.BASE_URL}images/customize/categories/${image}`} />
+            {!compact && <OptionPhoto src={`${import.meta.env.BASE_URL}images/customize/categories/${image}`} />}
             <strong>{label}</strong>
+            {compact && categoryId === id && <SelectionCheck />}
         </button>
     ));
 }
 
-function ModelOption({ bike, onSelect }: { bike: CustomizeBike; onSelect?: () => void }) {
+function ModelOption({ bike }: { bike: CustomizeBike }) {
     return (
-        <Link className="bike-build__option bike-build__bike-card" to={`/customize/${bike.id}`} state={{ modelSelected: true }} onClick={onSelect}>
+        <Link className="bike-build__option bike-build__bike-card" to={`/customize/${bike.id}`} state={{ modelSelected: true }}>
             <OptionPhoto src={bike.colors[0].image ?? bikePhoto(bike.image)} />
             <strong>{bike.name}</strong>
         </Link>
@@ -137,6 +141,58 @@ export function Customize() {
     const { key, state } = useLocation();
     const bike = customizeBikes.find((item) => item.id === id);
     return bike ? <BikeCustomizer key={bike.id} bike={bike} initialStep={state?.modelSelected ? 2 : 0} draftKey={`specialized-${bike.id}-draft-${key}`} /> : <Link to="/customize">카테고리 선택으로 돌아가기</Link>;
+}
+
+function SelectionCheck() {
+    return <span className="bike-build__color-check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>;
+}
+
+function DetailOptions({ label, description, count, actions, children }: {
+    label: string; description: string; count: number; actions?: React.ReactNode; children: React.ReactNode;
+}) {
+    const rail = useRef<HTMLDivElement>(null);
+    const [edges, setEdges] = useState({ start: true, end: true });
+    const updateEdges = useCallback(() => {
+        const element = rail.current;
+        if (!element) return;
+        const { scrollLeft, scrollWidth, clientWidth } = element;
+        setEdges({ start: scrollLeft <= 1, end: scrollLeft + clientWidth >= scrollWidth - 1 });
+    }, []);
+
+    useLayoutEffect(() => {
+        const element = rail.current;
+        if (!element) return;
+        const observer = new ResizeObserver(updateEdges);
+        observer.observe(element);
+        updateEdges();
+        return () => observer.disconnect();
+    }, [count, updateEdges]);
+
+    const scrollOptions = (direction: number) => {
+        const element = rail.current;
+        if (!element) return;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        element.scrollBy({ left: direction * element.clientWidth * .8, behavior: reducedMotion ? "instant" : "smooth" });
+    };
+
+    return (
+        <section className="bike-build__options" aria-label={`${label} 옵션`}>
+            <div className="bike-build__options-heading">
+                <h2>{label}</h2>
+                <span>{description} · {count}개</span>
+                <div className="bike-build__options-actions">{actions}</div>
+            </div>
+            <div className="bike-build__option-carousel" data-overflow={!edges.start || !edges.end}>
+                <div className="bike-build__option-rail" ref={rail} onScroll={updateEdges}>
+                    {children}
+                </div>
+                <div className="bike-build__option-arrows">
+                    <button type="button" aria-label="이전 옵션" disabled={edges.start} onClick={() => scrollOptions(-1)}><ChevronLeft size={16} /></button>
+                    <button type="button" aria-label="다음 옵션" disabled={edges.end} onClick={() => scrollOptions(1)}><ChevronRight size={16} /></button>
+                </div>
+            </div>
+        </section>
+    );
 }
 
 function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; initialStep: number; draftKey: string }) {
@@ -256,6 +312,12 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
         }),
     ];
 
+    const modelOptions = customizeBikes.filter((item) => item.categoryId === categoryId);
+    const optionCount = activePart ? catalog[activePart.key].length
+        : [Object.keys(customizeCategories).length, modelOptions.length, sizes.length, colors.length][step] ?? gear.length;
+    const optionDescription = ["자전거 카테고리", "자전거 모델", "프레임 사이즈", "프레임 컬러",
+        "타이어", "휠", "핸들바", "안장", "추천 제품"][step];
+
     const canAddBike = build.size !== null && build.color !== null && partSteps.every(({ key }) => build.parts[key] !== undefined);
     const configuredId = JSON.stringify(["custom", bike.id, build.size, previewColor.name, ...partSteps.map(({ key }) => build.parts[key])]);
 
@@ -296,12 +358,12 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     };
 
     return (
-        <article className="bike-build">
+        <article className="bike-build bike-build--detail">
             <div className="bike-build__workspace" data-summary={summaryOpen}>
                 <section className="bike-build__preview" aria-label="자전거 미리보기">
                     <header><span>CONFIGURE</span><h1>{model}</h1></header>
                     <button ref={helpToggle} type="button" className="bike-build__help" aria-controls="bike-build-help" aria-label="커스터마이징 도움말" aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}>
-                        <CircleHelp size={30} aria-hidden="true" />
+                        <CircleHelp size={16} aria-hidden="true" /> 도움말
                     </button>
                     <section id="bike-build-help" className="bike-build__help-panel" aria-labelledby="bike-build-help-title" hidden={!helpOpen}
                         onKeyDown={(event) => { if (event.key === "Escape") closeHelp(); }}>
@@ -336,39 +398,39 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                     {!show3D && failedColor === requestedColor && stageColor !== requestedColor &&
                         <p className="bike-build__preview-status" role="status">컬러 사진을 불러오지 못했어요. 이전 사진을 표시하고 있어요.</p>}
                     <div className="bike-build__controls" aria-label="미리보기 조작">
-                        {!webGLUnavailable && <button className="bike-build__view-mode" type="button" aria-pressed={show3D}
+                        <button type="button" disabled={zoom <= .7} onClick={() => setZoom(Math.max(.7, zoom - .15))}><ZoomOut aria-hidden="true" /> 축소</button>
+                        <button type="button" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn aria-hidden="true" /> 확대</button>
+                        <button type="button" disabled={!show3D} onClick={toggleCameraView}><RotateCcw aria-hidden="true" /> {canTogglePartView ? cameraButtonLabel : "초기화"}</button>
+                        {!webGLUnavailable && <button className="bike-build__view-mode" type="button"
                             onClick={() => { setShow3D(!show3D); setZoom(1); }}>{show3D ? "제품 사진" : "3D 보기"}</button>}
-                        <button type="button" aria-label="확대" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn /></button>
-                        <button type="button" aria-label="축소" disabled={zoom <= .7} onClick={() => setZoom(Math.max(.7, zoom - .15))}><ZoomOut /></button>
-                        <button type="button" aria-label={cameraButtonLabel} title={cameraButtonLabel} disabled={!show3D} onClick={toggleCameraView}><RotateCcw /></button>
                     </div>
                 </section>
                 <div className="bike-build__summary-slot">
                     <div className="bike-build__summary-clip">
                         <aside className="bike-build__summary" aria-label="선택 요약">
                             <div className="bike-build__summary-top">
+                                {summaryOpen && <h2>SUMMARY</h2>}
                                 <button className="bike-build__summary-save" type="button" onClick={save} inert={!summaryOpen}><Bookmark size={17} /> 저장</button>
                                 <button className="bike-build__summary-toggle" type="button" aria-expanded={summaryOpen}
                                     aria-controls="bike-build-summary-content" aria-label={summaryOpen ? "선택 요약 접기" : "선택 요약 펼치기"}
                                     onClick={() => setSummaryOpen((open) => !open)}>
                                     {!summaryOpen && <span>선택 요약</span>}
-                                    <ChevronDown size={22} aria-hidden="true" />
+                                    {summaryOpen ? <X size={16} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
                                 </button>
                             </div>
                             <div id="bike-build-summary-content" className="bike-build__summary-content" inert={!summaryOpen}>
-                                <h2>SUMMARY</h2>
                                 <p className="bike-build__model">{model}</p>
                                 <dl>
                                     {steps.slice(0, gearStep).map((label, index) => (
                                         <div key={label} className="bike-build__summary-row" data-current={step === index} data-pending={index > furthestStep}>
                                             <dt>{label}</dt>
-                                            <dd>{values[index] ?? (step === index ? "선택 중" : "—")}{values[index] && <Check size={13} aria-hidden="true" />}</dd>
+                                            <dd>{values[index] ?? (step === index ? "선택 중" : "선택 전")}</dd>
                                             {values[index] && index <= furthestStep && <button type="button" aria-label={`${label} 변경`} onClick={() => changeStep(index)}>변경</button>}
                                         </div>
                                     ))}
                                     <div className="bike-build__summary-row" data-current={step === gearStep} data-pending={gearStep > furthestStep}>
                                         <dt>{steps[gearStep]}</dt>
-                                        <dd>{gear.length ? `추천 제품 ${gear.length}개` : "준비 중"}</dd>
+                                        <dd>{gearStep > furthestStep ? "선택 전" : gear.length ? `추천 제품 ${gear.length}개` : "준비 중"}</dd>
                                         {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => changeStep(gearStep)}>변경</button>}
                                     </div>
                                 </dl>
@@ -377,7 +439,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                     <button type="button" disabled={!canAddBike || addingBike || bikeInCart}
                                         onClick={() => { void addBike(false); }}>{bikeInCart ? "장바구니에 담김" : "장바구니 담기"}</button>
                                     <button className="bike-build__buy" type="button" disabled={!canAddBike || addingBike}
-                                        onClick={() => { void addBike(true); }}>바로 구매</button>
+                                        onClick={() => { void addBike(true); }}>결제하기</button>
                                 </div>
                                 {bikeInCart && <Link className="bike-build__cart-link" to="/cart">장바구니 보기</Link>}
                                 {notice && <p role="status" className="bike-build__notice">{notice}</p>}
@@ -386,28 +448,42 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                     </div>
                 </div>
             </div>
-            <BuildSteps step={step} furthestStep={furthestStep} onSelect={changeStep} />
-            {step < steps.length && <section key={step} className="bike-build__options" aria-label={`${steps[step]} 옵션`}>
+            <BuildSteps step={step} furthestStep={furthestStep} onSelect={changeStep} detail />
+            {step < steps.length && <DetailOptions key={step} label={steps[step]} description={optionDescription} count={optionCount} actions={<>
+                {step > 0 && <button className="bike-build__previous" type="button" onClick={() => changeStep(step - 1)}>이전</button>}
+                {activePart ? <>
+                    <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
+                        onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
+                    <button className="bike-build__finish" type="button" disabled={build.parts[activePart.key] === undefined}
+                        onClick={() => { setZoom(1); advance(); }}>다음 <ChevronRight size={16} aria-hidden="true" /></button>
+                </> : step === gearStep ? (
+                    <button className="bike-build__finish" type="button" onClick={() => { setSummaryOpen(true); setNotice("구성이 완료됐어요."); advance(); }}>선택 완료</button>
+                ) : step < furthestStep && step > 1 ? (
+                    <button className="bike-build__finish" type="button" onClick={advance}>다음</button>
+                ) : null}
+            </>}>
                 {step === 3 && colors.map(({ name, finish }, index) => (
                     <button className="bike-build__color" key={name} type="button" aria-pressed={build.color === index} onClick={() => { setBuild({ ...build, color: index }); advance(); }}>
                         <span className="bike-build__swatch" style={{ background: finish }} />
                         <span>
                             <strong>프레임 컬러 {index + 1}</strong>
                             <small>{name}</small>
-                            {build.color === index && <span className="bike-build__color-selected" aria-hidden="true">선택됨</span>}
                         </span>
-                        {build.color === index && (
-                            <span className="bike-build__color-check" aria-hidden="true"><Check size={13} strokeWidth={3} /></span>
-                        )}
+                        {build.color === index && <SelectionCheck />}
                     </button>
                 ))}
-                {step === 2 && sizes.map((size) => <button className="bike-build__option" key={size} type="button" aria-pressed={build.size === size} onClick={() => { setBuild({ ...build, size }); advance(); }}>{size}</button>)}
+                {step === 2 && sizes.map((size) => <button className="bike-build__option bike-build__size" key={size} type="button" aria-pressed={build.size === size} onClick={() => { setBuild({ ...build, size }); advance(); }}><strong>{size}</strong>{build.size === size && <SelectionCheck />}</button>)}
                 {step < 2 && (
                     <div className="bike-build__photo-grid">
-                        {step === 1 && customizeBikes.filter((item) => item.categoryId === categoryId).map((option) => (
-                            <ModelOption key={option.id} bike={option} onSelect={option.id === bike.id ? advance : undefined} />
+                        {step === 1 && modelOptions.map((option) => (
+                            option.id === bike.id ? (
+                                <button key={option.id} className="bike-build__option bike-build__bike-card" type="button" aria-pressed="true" onClick={advance}>
+                                    <OptionPhoto src={option.colors[0].image ?? bikePhoto(option.image)} />
+                                    <strong>{option.name}</strong><SelectionCheck />
+                                </button>
+                            ) : <ModelOption key={option.id} bike={option} />
                         ))}
-                        {step === 0 && <CategoryOptions categoryId={categoryId} onSelect={(id) => {
+                        {step === 0 && <CategoryOptions compact categoryId={categoryId} onSelect={(id) => {
                             setCategoryId(id);
                             if (id !== bike.categoryId) setFurthestStep(1);
                             advance();
@@ -422,28 +498,18 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                     type="button" aria-pressed={build.parts[activePart.key] === id} onClick={() => selectPart(activePart.key, id)}>
                                     <OptionPhoto src={partImage(id)} scale={thumbnailScale} removeBackground />
                                     <strong>{name}</strong>
-                                    {build.parts[activePart.key] === id && <span className="bike-build__part-selected" aria-hidden="true"><Check size={13} /> 선택됨</span>}
+                                    {build.parts[activePart.key] === id && <SelectionCheck />}
                                 </button>
                             ))}
-                        </div>
-                        <div className="bike-build__part-actions">
-                            <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
-                                onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
-                            <button className="bike-build__finish" type="button" disabled={build.parts[activePart.key] === undefined}
-                                onClick={() => { setZoom(1); advance(); }}>다음 단계 <ChevronRight size={16} aria-hidden="true" /></button>
                         </div>
                     </div>
                 )}
                 {step === gearStep && (
                     <div className="bike-build__gear">
-                        <div className="bike-build__gear-heading">
-                            <h2>추천 장비</h2>
-                            <button className="bike-build__finish" type="button" onClick={() => { setSummaryOpen(true); setNotice("구성이 완료됐어요."); advance(); }}><Check size={18} aria-hidden="true" /> 구성 완료</button>
-                        </div>
                         {gear.length ? (
                             <ul className="bike-build__photo-grid">
                                 {gear.map(({ name, image }) => (
-                                    <li key={image}>
+                                    <li key={image} data-in-cart={cartItems.some((item) => item.id === gearCartId(image))}>
                                         <div className="bike-build__gear-media">
                                             <OptionPhoto src={gearImage(image)} removeBackground />
                                             <button className="bike-build__gear-detail" type="button" aria-label={`${name} 상세보기`} onClick={() => {
@@ -461,10 +527,10 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                 ))}
                             </ul>
                         ) : <p>이 모델의 추천 장비는 준비 중이에요.</p>}
-                        {gearNotice && <p role="status">{gearNotice}</p>}
                     </div>
                 )}
-            </section>}
+            </DetailOptions>}
+            <p className="bike-build__gear-status" role="status">{gearNotice}</p>
             <dialog className="bike-build__gear-dialog" ref={gearDialog} aria-label={gearDetail?.name ?? "추천 장비 상세"}>
                 <form method="dialog"><button aria-label="상세보기 닫기"><X size={20} aria-hidden="true" /></button></form>
                 {gearDetail && <>
