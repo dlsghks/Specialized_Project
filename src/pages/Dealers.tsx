@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, LocateFixed, Minus, Plus, Search, Store } from "lucide-react";
 import "../styles/pages/Dealers.scss";
@@ -54,6 +54,17 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
     const Heading = home ? "h2" : "h1";
     const PanelHeading = home ? "h3" : "h2";
 
+    const choose = useCallback((place: Place) => {
+        setSelected(place);
+        const instance = map.current;
+        const maps = sdk.current;
+        if (!instance || !maps) return;
+
+        const position = new maps.LatLng(Number(place.y), Number(place.x));
+        if (instance.getLevel() > 3) instance.setLevel(3);
+        instance.setCenter(position);
+    }, []);
+
     useEffect(() => {
         let active = true;
         let observer: ResizeObserver | undefined;
@@ -93,7 +104,7 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
             button.title = place.place_name;
             button.setAttribute("aria-label", place.place_name);
             button.style.cssText = "width:30px;height:30px;border:2px solid white;border-radius:50%;background:#a80000;color:white;font-weight:700;cursor:pointer;box-shadow:0 2px 5px #0004";
-            button.onclick = () => { setSelected(place); instance.panTo(position); };
+            button.onclick = () => choose(place);
             const overlay = new maps.CustomOverlay({ position, content: button, yAnchor: 1 });
             overlay.setMap(instance);
             return overlay;
@@ -101,7 +112,7 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
         if (places.length > 1) instance.setBounds(bounds);
         else if (places.length === 1) instance.panTo(new maps.LatLng(Number(places[0].y), Number(places[0].x)));
         return () => { overlays.current.forEach((overlay) => overlay.setMap(null)); overlays.current = []; };
-    }, [places]);
+    }, [places, choose]);
 
     const lookup = (term: string, location?: Point) => {
         const maps = sdk.current;
@@ -141,10 +152,6 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
         }, () => { if (token === request.current) setMessage("위치 권한을 확인하거나 지역명으로 검색해 주세요."); }, { timeout: 10000 });
     };
     const search = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); lookup(query.trim()); };
-    const choose = (place: Place) => {
-        setSelected(place);
-        if (sdk.current) map.current?.panTo(new sdk.current.LatLng(Number(place.y), Number(place.x)));
-    };
 
     return (
         <section className={home ? "dealer-finder" : "dealer-finder dealer-finder--page"} aria-labelledby={headingId}>
