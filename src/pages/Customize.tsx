@@ -7,7 +7,7 @@ import { studioPhotoProps } from "../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../data/photoFraming";
 
 import { gearImage, type GearItem } from "./gearCart";
-import { bikePhoto, customizeBikes, customizeCategories, type CustomizeBike, type FrameColor } from "./customizeBikes";
+import { bikePhoto, customizeBikes, customizeCategories, defaultRecommendedGear, type CustomizeBike, type FrameColor } from "./customizeBikes";
 import { partImage, partSteps, type PartCatalog, type PartKind } from "./customizeParts";
 
 const BikePreview3D = lazy(() => import("../components/customize/BikePreview3D"));
@@ -196,7 +196,8 @@ function DetailOptions({ label, description, count, actions, children }: {
 }
 
 function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; initialStep: number; draftKey: string }) {
-    const { name: model, sizes, colors, price, parts: catalog, gear = [] } = bike;
+    const { name: model, sizes, colors, price, parts: catalog } = bike;
+    const gear = bike.gear ?? defaultRecommendedGear;
     const navigate = useNavigate();
     const category = customizeCategories[bike.categoryId].label;
     const storageKey = `specialized-${bike.id}-build`;
@@ -254,8 +255,8 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
 
     const [helpOpen, setHelpOpen] = useState(false);
     const [zoom, setZoom] = useState(1);
-    const [show3D, setShow3D] = useState(true);
     const [webGLUnavailable, setWebGLUnavailable] = useState(false);
+    const show3D = !webGLUnavailable;
     const [cameraReset, setCameraReset] = useState(0);
     const [overviewStep, setOverviewStep] = useState<number | null>(null);
     const overview = overviewStep === step;
@@ -276,7 +277,6 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
         setCameraReset((current) => current + 1);
     };
     const on3DUnavailable = useCallback(() => {
-        setShow3D(false);
         setWebGLUnavailable(true);
     }, []);
     const [notice, setNotice] = useState("");
@@ -400,9 +400,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                     <div className="bike-build__controls" aria-label="미리보기 조작">
                         <button type="button" disabled={zoom <= .7} onClick={() => setZoom(Math.max(.7, zoom - .15))}><ZoomOut aria-hidden="true" /> 축소</button>
                         <button type="button" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn aria-hidden="true" /> 확대</button>
-                        <button type="button" disabled={!show3D} onClick={toggleCameraView}><RotateCcw aria-hidden="true" /> {canTogglePartView ? cameraButtonLabel : "초기화"}</button>
-                        {!webGLUnavailable && <button className="bike-build__view-mode" type="button"
-                            onClick={() => { setShow3D(!show3D); setZoom(1); }}>{show3D ? "제품 사진" : "3D 보기"}</button>}
+                        <button type="button" disabled={!show3D} onClick={toggleCameraView}>{canTogglePartView ? cameraButtonLabel : <><RotateCcw aria-hidden="true" /> 초기화</>}</button>
                     </div>
                 </section>
                 <div className="bike-build__summary-slot">

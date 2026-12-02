@@ -20,7 +20,7 @@ export type CustomizeBike = {
     colors: [FrameColor, ...FrameColor[]];
     price: number;
     parts: PartCatalog;
-    gear?: GearItem[];
+    gear?: readonly GearItem[];
 };
 
 const specializedImages = "https://resources.specialized.com/media-libraries/mleF1gIlpsGs/images/containers/";
@@ -44,6 +44,14 @@ const roadColors: CustomizeBike["colors"] = [
     },
 ];
 
+export const defaultRecommendedGear: readonly GearItem[] = [
+    { name: "S-Works Prevail 3", image: "S-Works_Prevail3.webp" },
+    { name: "S-Works Ares 2", image: "S-Works_Ares2.webp" },
+    { name: "S-Works Carbon Rib Cage 3", image: "S-Works_Carbon_Rib_Cage3.webp" },
+    { name: "S-Works Torch", image: "S-Works_Torch.webp" },
+    { name: "S-Works Evade 4", image: "S-Works_Evade4.webp" },
+];
+
 export const customizeBikes: readonly CustomizeBike[] = [
     {
         id: "tarmac-sl9",
@@ -54,13 +62,6 @@ export const customizeBikes: readonly CustomizeBike[] = [
         colors: roadColors,
         price: 20900000,
         parts: customizeParts["tarmac-sl9"],
-        gear: [
-            { name: "S-Works Prevail 3", image: "S-Works_Prevail3.webp" },
-            { name: "S-Works Ares 2", image: "S-Works_Ares2.webp" },
-            { name: "S-Works Carbon Rib Cage 3", image: "S-Works_Carbon_Rib_Cage3.webp" },
-            { name: "S-Works Torch", image: "S-Works_Torch.webp" },
-            { name: "S-Works Evade 4", image: "S-Works_Evade4.webp" },
-        ],
     },
     {
         id: "demo-11",
