@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
-import { addCartItem, gearCartId, gearCartItem, useShop } from "../data/commerce";
+import { addCartItem, gearCartId, gearCartItem, removeCartItems, useShop } from "../data/commerce";
 import { studioPhotoProps } from "../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../data/photoFraming";
 
@@ -284,15 +284,30 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const [addingBike, setAddingBike] = useState(false);
     const purchasePending = useRef(false);
     const [gearDetail, setGearDetail] = useState<GearItem | null>(null);
-    const [gearNotice, setGearNotice] = useState("");
+    const [gearToast, setGearToast] = useState<{ message: string } | null>(null);
+    const [updatingGear, setUpdatingGear] = useState(false);
     const gearDialog = useRef<HTMLDialogElement>(null);
 
-    const addGear = async (item: GearItem) => {
+    const selectedGear = gear.filter(({ image }) => cartItems.some(({ id }) => id === gearCartId(image)));
+    const selectedGearNames = selectedGear.map(({ name }) => name).join(", ");
+
+    useEffect(() => {
+        if (!gearToast) return;
+        const timer = window.setTimeout(() => setGearToast(null), 2800);
+        return () => window.clearTimeout(timer);
+    }, [gearToast]);
+
+    const toggleGear = async (item: GearItem, inCart: boolean) => {
+        if (updatingGear) return;
+        setUpdatingGear(true);
         try {
-            await addCartItem(gearCartItem(item), true);
-            setGearNotice(`${item.name}을(를) 장바구니에 담았어요.`);
+            if (inCart) await removeCartItems([gearCartId(item.image)]);
+            else await addCartItem(gearCartItem(item), true);
+            setGearToast({ message: inCart ? "장비를 장바구니에서 뺐어요." : "장비를 장바구니에 담았어요." });
         } catch {
-            setGearNotice("장비를 장바구니에 담지 못했어요.");
+            setGearToast({ message: inCart ? "장비를 장바구니에서 빼지 못했어요." : "장비를 장바구니에 담지 못했어요." });
+        } finally {
+            setUpdatingGear(false);
         }
     };
 
@@ -428,7 +443,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                     ))}
                                     <div className="bike-build__summary-row" data-current={step === gearStep} data-pending={gearStep > furthestStep}>
                                         <dt>{steps[gearStep]}</dt>
-                                        <dd>{gearStep > furthestStep ? "선택 전" : gear.length ? `추천 제품 ${gear.length}개` : "준비 중"}</dd>
+                                        <dd className="bike-build__summary-gear" title={selectedGearNames || undefined}>{selectedGearNames || "-"}</dd>
                                         {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => changeStep(gearStep)}>변경</button>}
                                     </div>
                                 </dl>
@@ -506,29 +521,34 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                     <div className="bike-build__gear">
                         {gear.length ? (
                             <ul className="bike-build__photo-grid">
-                                {gear.map(({ name, image }) => (
-                                    <li key={image} data-in-cart={cartItems.some((item) => item.id === gearCartId(image))}>
-                                        <div className="bike-build__gear-media">
-                                            <OptionPhoto src={gearImage(image)} removeBackground />
-                                            <button className="bike-build__gear-detail" type="button" aria-label={`${name} 상세보기`} onClick={() => {
-                                                setGearDetail({ name, image });
-                                                gearDialog.current?.showModal();
-                                            }}>상세보기 <ArrowRight size={16} aria-hidden="true" /></button>
-                                        </div>
-                                        <div className="bike-build__gear-body">
-                                            <strong>{name}</strong>
-                                            {cartItems.some((item) => item.id === gearCartId(image)) ? (
-                                                <Link className="bike-build__gear-add" to="/cart" aria-label={`${name} 담김, 장바구니 보기`}>담김 <ArrowRight size={14} aria-hidden="true" /></Link>
-                                            ) : <button className="bike-build__gear-add" type="button" aria-label={`${name} 담기`} onClick={() => { void addGear({ name, image }); }}>담기</button>}
-                                        </div>
-                                    </li>
-                                ))}
+                                {gear.map((item) => {
+                                    const { name, image } = item;
+                                    const inCart = selectedGear.includes(item);
+                                    return (
+                                        <li key={image} data-in-cart={inCart}>
+                                            <div className="bike-build__gear-media">
+                                                <OptionPhoto src={gearImage(image)} removeBackground />
+                                                <button className="bike-build__gear-detail" type="button" aria-label={`${name} 상세보기`} onClick={() => {
+                                                    setGearDetail({ name, image });
+                                                    gearDialog.current?.showModal();
+                                                }}>상세보기 <ArrowRight size={16} aria-hidden="true" /></button>
+                                            </div>
+                                            <div className="bike-build__gear-body">
+                                                <strong>{name}</strong>
+                                                <button className="bike-build__gear-add" type="button" disabled={updatingGear}
+                                                    aria-label={`${name} ${inCart ? "빼기" : "담기"}`} onClick={() => { void toggleGear(item, inCart); }}>
+                                                    {inCart ? "빼기" : "담기"}
+                                                </button>
+                                            </div>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         ) : <p>이 모델의 추천 장비는 준비 중이에요.</p>}
                     </div>
                 )}
             </DetailOptions>}
-            <p className="bike-build__gear-status" role="status">{gearNotice}</p>
+            <div className="bike-build__gear-status" role="status">{gearToast && <p>{gearToast.message}</p>}</div>
             <dialog className="bike-build__gear-dialog" ref={gearDialog} aria-label={gearDetail?.name ?? "추천 장비 상세"}>
                 <form method="dialog"><button aria-label="상세보기 닫기"><X size={20} aria-hidden="true" /></button></form>
                 {gearDetail && <>
