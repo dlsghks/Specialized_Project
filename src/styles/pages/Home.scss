@@ -524,6 +524,7 @@
     margin: 1rem auto 0;
     font-size: .77rem;
 
+    span:first-child { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
     span:last-child { height: 2px; background: var(--home-red); }
 }
 
