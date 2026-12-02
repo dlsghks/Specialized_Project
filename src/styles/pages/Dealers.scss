@@ -208,3 +208,10 @@
 @media (max-width: 760px) {
     .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+.dealer-finder--page .dealer-finder__layout { grid-template-columns:minmax(18rem, 1fr) minmax(0, 2.25fr); }
+.dealer-finder--page .dealer-finder__panel { padding:clamp(1rem,1.5vw,1.75rem); }
+.dealer-finder--page .dealer-finder__results ul { max-height:24rem; }
+.dealer-finder--page .dealer-finder__results li button { padding:1rem .65rem; }
+.dealer-finder--page .dealer-finder__detail { gap:1rem; }
+@media(max-width:760px){.dealer-finder--page .dealer-finder__layout{grid-template-columns:1fr}}

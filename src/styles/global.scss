@@ -106,3 +106,22 @@ img {
         content: "";
     }
 }
+
+.site-header .header-cart { position: relative; }
+.site-header .header-cart__count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    display: grid;
+    place-items: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #a80000;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+}

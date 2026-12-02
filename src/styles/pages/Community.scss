@@ -18,34 +18,37 @@
     isolation: isolate;
     display: grid;
     align-items: center;
-    min-height: clamp(12rem, 15vw, 18rem);
+    min-height: clamp(20rem, 33.5vw, 42rem);
     overflow: hidden;
-    background: #f8f8f7;
+    background: #222;
+    color: #fff;
 
     img {
         position: absolute;
-        inset: 0 0 0 auto;
+        inset: 0;
         z-index: -1;
-        width: min(56%, 70rem);
+        width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: right center;
-        mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+        object-position: center;
+        mask-image: none;
     }
 
+    &::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #000b 0%, #0006 45%, #0002 100%); pointer-events: none; }
     &__copy { padding-block: 2rem; }
-    span { color: var(--community-accent); font-size: clamp(.73rem, 1vw, 1rem); font-weight: 800; letter-spacing: .09em; }
+    span { color: #fff; font-size: clamp(.73rem, 1vw, 1rem); font-weight: 800; letter-spacing: .09em; }
     h1 { margin-block: .3rem .5rem; font-size: clamp(2.15rem, 4.25vw, 5rem); line-height: 1.1; letter-spacing: -.065em; }
-    p { color: #4b4b4b; font-size: clamp(.82rem, 1.35vw, 1.35rem); }
+    p { color: #fff; font-size: clamp(.82rem, 1.35vw, 1.35rem); }
 }
 
 .community-hero[data-tab="stories"] img { object-position: right 45%; }
+.community-hero[data-tab="athletes"] img { object-position: center 0%; }
 
 @media (max-width: 760px) {
     .community-hero {
         img {
             width: 100%;
-            mask-image: linear-gradient(90deg, transparent 16%, #000b 90%);
+            mask-image: none;
         }
 
         &[data-tab="all"] img { object-position: 65% center; }
@@ -293,5 +296,3 @@
     .community-page :is(.community-athlete__photo img, .community-guide__photo img, .community-athlete__overlay, .community-athletes__progress i) { transition: none; }
 }
 
-.community-hero[data-tab="store-reviews"] { min-height: clamp(20rem, 33.5vw, 42rem); align-items: end; color: white; background: #222; img { width: 100%; mask-image: none; object-position: center; } &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#0009,transparent),linear-gradient(0deg,#0008,transparent 65%); z-index: -1; } p { color: #fff; } span { display:none; } }
-.community-hero[data-tab="store-reviews"] .community-hero__copy { padding-block: 3rem; }

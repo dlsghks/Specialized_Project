@@ -1,3 +1,4 @@
+import { communityPhotoSources } from "../data/communityPhotos";
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { AthleteRow } from "../components/community/AthleteRow";
@@ -6,8 +7,9 @@ import { RiderReviews } from "../components/community/RiderReviews";
 import { StoreReviews } from "../components/community/StoreReviews";
 import { StoryListing } from "../components/community/StoryListing";
 import { athleteGroups, communityGuides, communityImages, officialCommunity } from "../data/community";
-import { communityStories, storySearch, storyTags } from "../data/communityStories";
+import { communityStories, storyTags } from "../data/communityStories";
 import "../styles/pages/Community.scss";
+import "../styles/components/community/StoreReviews.scss";
 
 const communityHeroes = {
     all: {
@@ -16,12 +18,12 @@ const communityHeroes = {
         description: "스페셜라이즈드와 함께하는 라이더들의 이야기",
     },
     "rider-reviews": {
-        image: "stories/tarmac-sl9-bike-level-guide.webp",
+        image: "stories/how-to-ride-climbs.webp",
         title: "자전거 사용후기",
         description: "라이더의 주행 경험과 사이즈 정보를 살펴보세요.",
     },
     "store-reviews": {
-        image: "overview/rider-community-hero-hd.webp",
+        image: "overview/dealer-interior-hero-hd.webp",
         title: "라이더 커뮤니티",
         description: "시승, 사이즈 상담과 정비까지 매장에서의 경험을 살펴보세요.",
     },
@@ -31,7 +33,7 @@ const communityHeroes = {
         description: "선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요.",
     },
     athletes: {
-        image: "athletes-hero.webp",
+        image: "details/demi-race-hero.webp",
         title: "선수",
         description: "스페셜라이즈드와 함께 달리는 선수들을 만나보세요.",
     },
@@ -65,7 +67,7 @@ function CommunityGuides() {
 }
 
 export function Community() {
-    const [params, setParams] = useSearchParams();
+    const [params] = useSearchParams();
     const { hash } = useLocation();
     const requestedTab = params.get("tab");
     const tab = requestedTab === "athletes" || requestedTab === "stories" || requestedTab === "store-reviews" || requestedTab === "rider-reviews" ? requestedTab : "all";
@@ -98,7 +100,7 @@ export function Community() {
     return (
         <div className="community-page">
             <header className="community-hero" data-tab={tab}>
-                <img src={communityImages + hero.image} alt="" fetchPriority="high" />
+                <img key={hero.image} src={communityImages + hero.image} {...communityPhotoSources(hero.image, "100vw", [960, 1600, 2560])} alt="" fetchPriority="high" />
                 <div className="community-hero__copy community-width">
                     <span>RIDER COMMUNITY</span>
                     <h1>{hero.title}</h1>
@@ -119,33 +121,20 @@ export function Community() {
             </div>
 
             <div className="community-content community-width">
-                {tab === "athletes" && <p className="community-content__tools">선수 {discipline?.athletes.length ?? athleteCount}명</p>}
-                {tab === "stories" && (
-                    <div className="community-story-tools community-content__tools">
-                        <p aria-live="polite">스토리 · 가이드 {stories.length}개</p>
-                        <select aria-label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"}
-                            onChange={(event) => setParams(storySearch({ tag: storyTag, oldestFirst: event.target.value === "oldest" }))}>
-                            <option value="newest">최신순</option>
-                            <option value="oldest">오래된순</option>
-                        </select>
-                    </div>
-                )}
-                {tab === "athletes" && (
-                    <nav className="community-disciplines" aria-label="선수 종목">
-                        <Link to="?tab=athletes" aria-current={!discipline ? "page" : undefined}>전체</Link>
-                        {athleteGroups.map((group) => (
-                            <Link key={group.id} to={`?tab=athletes&discipline=${group.id}`}
-                                aria-current={discipline?.id === group.id ? "page" : undefined}>{group.label}</Link>
-                        ))}
-                    </nav>
-                )}
                 {tab === "all" && <CommunityOverview />}
                 {tab === "store-reviews" && <StoreReviews />}
                 {tab === "rider-reviews" && <RiderReviews />}
                 {tab === "athletes" && (
-                    <div className="community-roster">
+                    <section className="review-list community-athlete-list" aria-labelledby="athlete-list-title">
+                        <header className="review-list__heading"><h2 id="athlete-list-title">선수</h2><p>스페셜라이즈드와 함께 달리는 선수들을 만나보세요.</p></header>
+                        <div className="review-list__filters"><div role="group" aria-label="선수 종목">
+                            <Link to="?tab=athletes" aria-current={!discipline ? "page" : undefined}>전체</Link>
+                            {athleteGroups.map(group => <Link key={group.id} to={`?tab=athletes&discipline=${group.id}`} aria-current={discipline?.id === group.id ? "page" : undefined}>{group.label}</Link>)}
+                        </div><span aria-live="polite">선수 {discipline?.athletes.length ?? athleteCount}명</span></div>
+                        <div className="community-roster">
                         {visibleGroups.map((group) => <AthleteRow key={group.id} group={group} filtered={Boolean(discipline)} />)}
-                    </div>
+                        </div>
+                    </section>
                 )}
                 {tab === "athletes" && <CommunityGuides />}
                 {tab === "stories" && <StoryListing stories={sortedStories} tag={storyTag} oldestFirst={oldestFirst} requestedPage={Number(params.get("page") ?? 1)} />}

@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
 import { showcaseProductIds } from "../data/showcaseProducts";
 import { studioBikePhoto } from "../data/studioBikePhotos";
+import { riderReviewList, riderReviewPath, riderReviews } from "../data/riderReviews";
 import { photoFramingStyle } from "../data/photoFraming";
 import { DealerFinder } from "./Dealers";
 import { bikePhoto, customizeBikes } from "./customizeBikes";
@@ -28,12 +29,20 @@ const highlights = [
     {
         key: "customize", label: "S-LAB 3D CUSTOMIZATION", title: ["나만의 스페셜라이즈드,", "3D로 커스터마이징하세요"],
         action: "S-LAB 시작하기", to: "/customize", help: "커스터마이징 가이드",
-        description: "프레임 컬러와 부품을 골라 나만의 자전거를 구성해 보세요.", image: homeImages + "hero-customization.webp",
+        guide: [
+            "라이딩 유형과 자전거 모델을 고른 뒤 프레임 사이즈와 컬러를 선택하세요.",
+            "타이어·휠·핸들바·안장을 바꿔 보고, 3D 화면을 드래그하거나 확대해 구성을 확인하세요.",
+            "추천 장비를 추가하고 선택 요약에서 구성을 저장하거나 장바구니에 담을 수 있어요.",
+        ], image: homeImages + "hero-customization.webp",
     },
     {
         key: "advisor", label: "AI BIKE ADVISOR", title: ["몇 가지 질문으로 찾는", "나에게 맞는 스페셜라이즈드"],
         action: "AI 추천 시작하기", to: "/bike-finder", help: "추천 방식 알아보기",
-        description: "라이딩 스타일과 주행 환경, 예산에 맞춰 자전거를 추천해 드려요.", image: homeImages + "hero-advisor.webp",
+        guide: [
+            "누가 탈 자전거인지 고르고, 자주 달리는 길과 라이딩 스타일을 알려주세요.",
+            "질문에 따라 전기 어시스트 필요 여부나 라이더 연령대를 선택하고, 생각한 예산 범위를 골라주세요.",
+            "추천 결과에서 모델 특징과 가격을 확인하고 상품 상세로 이동할 수 있어요.",
+        ], image: homeImages + "hero-advisor.webp",
     },
     {
         key: "community", label: "RIDER COMMUNITY", title: ["함께 달리는 라이더들의", "진짜 라이딩 이야기"],
@@ -47,13 +56,10 @@ const parts = [
     { name: "HANDLEBAR", label: "핸들바", image: homeImages + "products/handlebar.png" },
 ];
 const stories = [
-    {
-        title: "오르막에서 다시 속도를 붙이기 편했어요.", text: "늘 타던 언덕에서 잠깐 속도를 줄였다가 다시 페달을 밟아 봤어요.",
-        caption: "한강라이더 · 시승 후기 · 54 사이즈", bike: grades[0], productId: "4293533", bikeImage: grades[0].image, image: homeImages + "rider-community-story.webp",
-    },
-    { title: "길이 달라지면 라이딩도 달라져요", text: "자주 달리는 길과 라이딩 스타일에 맞는 자전거를 찾아보세요.", caption: "스토리 · 가이드 · 로드 자전거", bike: grades[1], productId: "4293534", bikeImage: studioBikePhoto("tarmac-s-level", grades[1].image, "측면").image, image: base + "customize/categories/road.webp" },
-    { title: "주말에 함께 달릴 코스를 찾아서", text: "라이더들과 함께 나누는 새로운 길과 주행 이야기를 둘러보세요.", caption: "라이더 커뮤니티 · 주말 라이딩", bike: grades[2], productId: "4293529", bikeImage: studioBikePhoto("tarmac-comp", grades[2].image, "측면").image, image: homeImages + "hero-community.webp" },
-];
+    { productId: "4293533", bike: grades[0], bikeImage: grades[0].image, image: homeImages + "rider-community-story.webp" },
+    { productId: "4293534", bike: grades[1], bikeImage: studioBikePhoto("tarmac-s-level", grades[1].image, "측면").image, image: base + "customize/categories/road.webp" },
+    { productId: "4293529", bike: grades[2], bikeImage: studioBikePhoto("tarmac-comp", grades[2].image, "측면").image, image: homeImages + "hero-community.webp" },
+].map((story) => ({ ...story, review: riderReviews.find(({ productId }) => productId === story.productId) }));
 
 const wrap = (index: number, count: number) => (index + count) % count;
 const countText = (index: number, count: number) => String(index + 1).padStart(2, "0") + " / " + String(count).padStart(2, "0");
@@ -90,10 +96,12 @@ export const Home = () => {
     const storyDirection = useRef(0);
     const [heroPaused, setHeroPaused] = useState(false);
     const [showGuide, setShowGuide] = useState(false);
+    const guideDialog = useRef<HTMLDialogElement>(null);
     const highlight = highlights[highlightIndex];
     const currentBike = showcaseBikes[bikeIndex];
     const currentColorIndex = bikeColors[currentBike.id] ?? 0;
     const story = stories[storyIndex];
+    const reviewPath = story.review ? riderReviewPath(story.review.id) : riderReviewList;
     const storyLabel = `STORY ${String(storyIndex + 1).padStart(2, "0")}`;
 
     useLayoutEffect(() => {
@@ -135,7 +143,6 @@ export const Home = () => {
 
     const changeHighlight = (offset: number) => {
         if (!offset) return;
-        setShowGuide(false);
         setHighlightIndex((index) => wrap(index + offset, highlights.length));
     };
 
@@ -176,12 +183,11 @@ export const Home = () => {
                         </h1>
                         <div className="home-hero__actions">
                             <Link className="home-link" to={highlight.to}>{highlight.action}<ChevronRight size={17} aria-hidden="true" /></Link>
-                            {highlight.description ? (
-                                <button className="home-link home-link--outline" type="button" aria-expanded={showGuide}
-                                    onClick={() => setShowGuide((open) => !open)}>{highlight.help}<ChevronRight size={17} aria-hidden="true" /></button>
+                            {highlight.guide ? (
+                                <button className="home-link home-link--outline" type="button" aria-haspopup="dialog" aria-controls="home-guide"
+                                    onClick={() => { guideDialog.current?.showModal(); setShowGuide(true); }}>{highlight.help}<ChevronRight size={17} aria-hidden="true" /></button>
                             ) : <a className="home-link home-link--outline" href="#home-community">{highlight.help}<ChevronRight size={17} aria-hidden="true" /></a>}
                         </div>
-                        {showGuide && <p className="home-hero__description">{highlight.description}</p>}
                     </div>
                 </div>
                 <div className="home-hero__controls">
@@ -190,7 +196,7 @@ export const Home = () => {
                             <button key={label} type="button" aria-label={label} aria-pressed={index === highlightIndex}
                                 onClick={() => changeHighlight(index - highlightIndex)}>
                                 {index === highlightIndex && (
-                                    <span className="home-hero__progress" data-paused={heroPaused} aria-hidden="true"
+                                    <span className="home-hero__progress" data-paused={heroPaused || showGuide} aria-hidden="true"
                                         onAnimationEnd={() => changeHighlight(1)} />
                                 )}
                             </button>
@@ -204,6 +210,18 @@ export const Home = () => {
                     </div>
                 </div>
             </section>
+
+            <dialog id="home-guide" className="home-hero-guide" ref={guideDialog} aria-labelledby="home-guide-title"
+                onClose={() => setShowGuide(false)}>
+                <header>
+                    <h2 id="home-guide-title">{highlight.help}</h2>
+                    <form method="dialog"><button type="submit" aria-label="가이드 닫기"><X size={22} aria-hidden="true" /></button></form>
+                </header>
+                <ol>{highlight.guide?.map((instruction) => <li key={instruction}>{instruction}</li>)}</ol>
+                <Link className="home-link" to={highlight.to} onClick={() => guideDialog.current?.close()}>
+                    {highlight.action}<ChevronRight size={17} aria-hidden="true" />
+                </Link>
+            </dialog>
 
             <section className="home-showcase" aria-labelledby="featured-bikes">
                 <h2 id="featured-bikes">BIKE SHOWCASE</h2>
@@ -257,7 +275,6 @@ export const Home = () => {
 
             <div className="home-sections">
                 <section aria-labelledby="bike-components">
-                    <p className="home-eyebrow">제품 소개</p>
                     <div className="home-section-heading">
                         <div><h2 id="bike-components">PRODUCT LIST</h2><p>라이딩을 완성하는 장비를 둘러보세요.</p></div>
                         <Link className="home-link" to={equipment}>전체 제품 보기 <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -275,7 +292,6 @@ export const Home = () => {
                 </section>
 
                 <section className="home-community" id="home-community" aria-labelledby="community-title">
-                    <p className="home-eyebrow">라이더 커뮤니티</p>
                     <div className="home-section-heading">
                         <div><h2 id="community-title">RIDER COMMUNITY</h2><p>라이더들의 시승 후기와 라이딩 이야기를 만나보세요.</p></div>
                     </div>
@@ -290,14 +306,14 @@ export const Home = () => {
                             <div className="home-community__story">
                                 <div className="home-community__story-media">
                                     <img src={story.image} alt="" loading="lazy" />
-                                    <Link className="home-community__story-badge" to="/community" aria-label={`${storyLabel} 후기 읽기`}>
+                                    <Link className="home-community__story-badge" to={reviewPath} aria-label={`${storyLabel} 후기 읽기`}>
                                         {storyLabel}
                                     </Link>
                                 </div>
-                                <p className="home-community__caption">{story.caption}</p>
-                                <h3>{story.title}</h3>
-                                <p>{story.text}</p>
-                                <Link className="home-community__read" to="/community">후기 읽기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                                <p className="home-community__caption">{story.review ? `라이더 후기 · ${story.review.rider[2]} 사이즈` : "라이더 후기"}</p>
+                                <h3>{story.review?.title ?? story.bike.name}</h3>
+                                <p>{story.review?.body.split(". ")[0]?.replace(/\.$/, "")}{story.review && "."}</p>
+                                <Link className="home-community__read" to={reviewPath}>후기 읽기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
                             </div>
                             <div className="home-community__bike">
                                 <div className="home-community__bike-heading">
@@ -320,7 +336,9 @@ export const Home = () => {
                     </div>
                     <div className="home-community__progress">
                         <span aria-live="polite">{countText(storyIndex, stories.length)}</span>
-                        <span aria-hidden="true" style={{ width: ((storyIndex + 1) / stories.length) * 100 + "%" }} />
+                        <div className="home-community__segments" aria-hidden="true">
+                            {stories.map(({ productId }, index) => <span key={productId} data-active={index === storyIndex} />)}
+                        </div>
                     </div>
                 </section>
 
