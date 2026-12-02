@@ -1,3 +1,4 @@
+import { communityPhotoSources } from "../../data/communityPhotos";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -14,7 +15,7 @@ export function AthleteCard({ athlete, tabIndex }: { athlete: Athlete; tabIndex?
     return (
         <Link className="community-athlete" to={`/community/${athlete.id}`} aria-label={`${athlete.name} 프로필 보기`} tabIndex={tabIndex}>
             <div className="community-athlete__photo">
-                <img src={athleteImage(athlete.id)} alt="" loading="lazy" draggable={false} />
+                <img src={athleteImage(athlete.id)} {...communityPhotoSources(`athletes/${athlete.id}.webp`, "(max-width: 640px) 50vw, (max-width: 979px) 33vw, 25vw", [640, 960, 1440])} alt="" loading="lazy" draggable={false} />
                 <div className="community-athlete__overlay" aria-hidden="true">
                     <span>{athlete.team}</span>
                     <strong>{athlete.name}</strong>
