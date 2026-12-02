@@ -336,7 +336,9 @@ export const Home = () => {
                     </div>
                     <div className="home-community__progress">
                         <span aria-live="polite">{countText(storyIndex, stories.length)}</span>
-                        <span aria-hidden="true" style={{ width: ((storyIndex + 1) / stories.length) * 100 + "%" }} />
+                        <div className="home-community__segments" aria-hidden="true">
+                            {stories.map(({ productId }, index) => <span key={productId} data-active={index === storyIndex} />)}
+                        </div>
                     </div>
                 </section>
 
