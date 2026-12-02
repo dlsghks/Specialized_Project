@@ -858,10 +858,22 @@
         }
     }
 
-    .bike-build__summary-row .bike-build__summary-gear {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    .bike-build__summary-gear-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 3px;
+
+        button { grid-area: 1 / 2; }
+    }
+
+    .bike-build__summary-gear {
+        grid-column: 1 / -1;
+
+        ul { display: grid; gap: 4px; margin: 0; }
+        li {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     }
 
     .bike-build__workspace[data-summary="false"] {

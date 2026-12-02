@@ -289,7 +289,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const gearDialog = useRef<HTMLDialogElement>(null);
 
     const selectedGear = gear.filter(({ image }) => cartItems.some(({ id }) => id === gearCartId(image)));
-    const selectedGearNames = selectedGear.map(({ name }) => name).join(", ");
+    const summaryGear = cartItems.filter(({ id }) => selectedGear.some(({ image }) => id === gearCartId(image)));
 
     useEffect(() => {
         if (!gearToast) return;
@@ -441,9 +441,15 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
                                             {values[index] && index <= furthestStep && <button type="button" aria-label={`${label} 변경`} onClick={() => changeStep(index)}>변경</button>}
                                         </div>
                                     ))}
-                                    <div className="bike-build__summary-row" data-current={step === gearStep} data-pending={gearStep > furthestStep}>
+                                    <div className="bike-build__summary-row bike-build__summary-gear-row" data-current={step === gearStep} data-pending={gearStep > furthestStep}>
                                         <dt>{steps[gearStep]}</dt>
-                                        <dd className="bike-build__summary-gear" title={selectedGearNames || undefined}>{selectedGearNames || "-"}</dd>
+                                        <dd className="bike-build__summary-gear">
+                                            {summaryGear.length ? (
+                                                <ul aria-label="담긴 추천 장비">
+                                                    {summaryGear.map(({ id, name }) => <li key={id} title={name}>{name}</li>)}
+                                                </ul>
+                                            ) : "-"}
+                                        </dd>
                                         {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => changeStep(gearStep)}>변경</button>}
                                     </div>
                                 </dl>
