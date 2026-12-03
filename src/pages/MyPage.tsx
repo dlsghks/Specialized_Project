@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { ArrowRight, Camera, ChevronRight, Pencil, UserRound } from "lucide-react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { PhoneInput } from "../components/forms/PhoneInput";
 import { AccountDialog } from "../components/account/AccountDialog";
 import { accountFields, accountSections } from "../data/accountSections";
 import { clearAccountLists, readAccountList, saveAccountEntry, writeAccountList, type AccountEntry, type AccountList } from "../data/accountActivity";
@@ -23,7 +24,7 @@ type Action = { title: string; label?: string; text: string; run: () => void | P
 type Editor = { title: string; list: AccountList; fields: readonly string[]; entry?: AccountEntry; fixedId?: string };
 
 function Empty({ message, to, label }: { message: string; to?: string; label?: string }) {
-    return <div className="my-account__empty"><p>{message}</p>{to && <Link className="my-account__button" to={to}>{label} <ArrowRight size={14} /></Link>}</div>;
+    return <div className="my-account__empty"><p>{message}</p>{to && <Link className="my-account__button" to={to} state={to === "/bike-finder" ? { returnViaHistory: true } : undefined}>{label} <ArrowRight size={14} /></Link>}</div>;
 }
 
 function Photo({ image, title }: { image?: string; title: string }) {
@@ -385,7 +386,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         case "activity": content = activity(); break;
         case "gear": content = gearPage(); break;
         case "serials": content = gearPage(true); break;
-        case "finder": content = finder ? <>{featured(finder, "result", "상품 자세히 보기")}<div className="my-account__actions"><Link className="my-account__button" to="/bike-finder">다시 시작</Link>
+        case "finder": content = finder ? <>{featured(finder, "result", "상품 자세히 보기")}<div className="my-account__actions"><Link className="my-account__button" to="/bike-finder" state={{ returnViaHistory: true }}>다시 시작</Link>
             {finder.productId && <button className="my-account__button my-account__button--dark" type="button" onClick={() => void addEntry(finder)}>장바구니 담기</button>}</div></> : <Empty message="저장된 추천 결과가 없어요." to="/bike-finder" label="자전거 찾기" />; break;
         case "fitting": content = fitting(); break;
         case "addresses": content = settings("addresses", "배송 주소 추가", accountFields.address); break;
@@ -437,9 +438,10 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
             {editor.fields.map((field, index) => <label key={field}>{field}
                 {field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
                     field === "문의 내용" ? <textarea name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={500} required /> :
+                        field === "연락처" ? <PhoneInput name={field} autoComplete="tel" placeholder="010-0000-0000" defaultValue={editor.entry?.fields?.[field]} /> :
                         <input name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={field === "끝 4자리" ? 4 : 120}
                             pattern={field === "끝 4자리" ? "[0-9]{4}" : undefined} inputMode={field === "끝 4자리" ? "numeric" : undefined}
-                            type={field === "생년월일" ? "date" : field === "연락처" ? "tel" : "text"}
+                            type={field === "생년월일" ? "date" : "text"}
                             required={index === 0 || (editor.list === "addresses" && (field === "받는 분" || field === "주소")) || field === "끝 4자리"} />}
             </label>)}
             {errorText}<div className="my-account__actions"><button className="my-account__button" type="button" onClick={closeModal}>취소</button>
