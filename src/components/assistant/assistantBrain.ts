@@ -19,6 +19,8 @@ export interface SizeRec {
     tagline: string; // 한 줄 설명
     size: string; // 권장 사이즈
     height: number; // 입력한 키
+    range: string; // 그 사이즈의 권장 키 범위 (예: 169–175cm)
+    best?: Product; // 가장 추천하는 바이크 (상품 카드)
 }
 
 export interface ChatMessage {
@@ -90,13 +92,15 @@ const taglines: Record<string, string> = {
 const seriesName = (p: Product) => p.name.replace(/^s-works\s+/i, "").split(/\s+/)[0].toUpperCase();
 
 const makeSizeRec = (category: string, h: number, list: readonly Product[]): SizeRec => {
-    const [size] = fromChart(category === "산악" ? mtbChart : roadChart, h);
+    const [size, min, max] = fromChart(category === "산악" ? mtbChart : roadChart, h);
     return {
         category,
         model: list[0] ? seriesName(list[0]) : category,
         tagline: taglines[category] ?? `${category} 바이크`,
         size,
         height: h,
+        range: `${min}–${max}cm`,
+        best: list[0],
     };
 };
 
@@ -162,8 +166,12 @@ export const getReply = (input: string, ctx: BrainContext): { messages: BotMessa
         return {
             flow: null,
             messages: [
-                { text: `키 ${height}cm 라이더에게 맞는 **${category}** 바이크를 골라봤어요.`, sizeRec: makeSizeRec(category, height, shown) },
-                { products: shown },
+                // 가장 추천하는 바이크는 큰 카드, 나머지는 아래 가로로 넘겨 보는 미니 카드
+                {
+                    text: `키 ${height}cm 라이더에게 맞는 **${category}** 바이크를 골라봤어요.`,
+                    sizeRec: makeSizeRec(category, height, shown),
+                    products: shown.slice(1),
+                },
                 {
                     text: "더 자세히 비교하거나, 3D로 직접 꾸며보고, 매장에서 시승해보세요.",
                     actions: [
