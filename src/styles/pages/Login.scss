@@ -1,7 +1,7 @@
 .account-access {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    min-height: min(760px, calc(100svh - var(--site-header-height)));
+    min-height: max(880px, calc(100svh - var(--site-header-height)));
     background: var(--color-background);
 }
 
@@ -23,7 +23,7 @@
         height: 100%;
     }
 
-    > img { z-index: -2; object-fit: cover; object-position: 53% center; }
+    > img { z-index: -2; object-fit: cover; object-position: 68% center; }
     &::after { z-index: -1; content: ""; background: linear-gradient(0deg, #000b, transparent 72%); }
     span {
         display: block;
@@ -31,6 +31,8 @@
         letter-spacing: -.025em;
     }
 }
+
+.account-access[data-mode="signup"] .account-access__visual > img { object-position: 64% center; }
 
 .account-access__mark {
     width: 148px;
@@ -169,13 +171,18 @@
 }
 
 @media (max-width: 767px) {
-    .account-access { grid-template-columns: minmax(0, 1fr); }
+    .account-access {
+        --account-visual-height: clamp(132px, 32vw, 240px);
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: var(--account-visual-height) 1fr;
+        min-height: calc(var(--account-visual-height) + 840px);
+    }
     .account-access__visual {
-        min-height: clamp(132px, 32vw, 240px);
         padding: var(--space-16) var(--grid-margin);
     }
 
     .account-access__visual > img { object-position: center 55%; }
+    .account-access[data-mode="signup"] .account-access__visual > img { object-position: center 42%; }
     .account-access__mark { width: 100px; margin-bottom: var(--space-8); }
     .account-access__panel { padding-block: var(--space-32); }
 }
