@@ -2,7 +2,7 @@
 // 실제 LLM(Claude API 등)을 붙일 때는 getReply 를 "서버에 질문을 보내고 답을 받는 함수"로 바꾸면 됩니다.
 // API 키는 프론트엔드 코드에 넣지 말고 서버(Firebase Functions 등)에 두세요.
 // 팀 데이터(products, commerce)는 읽기만 하고 수정하지 않습니다.
-import { bikes, saleProducts } from "../../data/products";
+import { bikes, equipment, saleProducts } from "../../data/products";
 import type { Product } from "../../data/productTypes";
 import type { CartItem, Order } from "../../data/commerce";
 
@@ -103,15 +103,36 @@ const makeSizeRec = (category: string, h: number, list: readonly Product[]): Siz
 const withPhoto = (list: readonly Product[]) => list.filter((p) => p.image && typeof p.price === "number");
 const bikesIn = (category: string) => withPhoto(bikes.filter((b) => b.category === category)).slice(0, 4);
 
-// AI(Gemini)에게 참고용으로 보낼 상품 목록 (이름 / 카테고리 / 가격)
+// AI(Gemini)에게 참고용으로 보낼 상품 목록 (이름 / 카테고리 / 가격) - 바이크 + 장비(타이어, 헬멧 등)
+const catalogLine = (p: Product) =>
+    `${p.name} | ${p.category} | ${formatWon(p.price as number)}${p.listPrice && p.listPrice > (p.price as number) ? ` (정가 ${formatWon(p.listPrice)})` : ""}`;
 export const catalogText = () =>
-    withPhoto(bikes)
-        .map((p) => `${p.name} | ${p.category} | ${formatWon(p.price as number)}${p.listPrice && p.listPrice > (p.price as number) ? ` (정가 ${formatWon(p.listPrice)})` : ""}`)
-        .join("\n");
+    [
+        "[바이크]",
+        ...withPhoto(bikes).map(catalogLine),
+        "[장비·부품]",
+        ...equipment.filter((p) => typeof p.price === "number").map(catalogLine),
+    ].join("\n");
+
+// 장비·부품 관련 단어 → 바이크 추천 규칙보다 먼저 AI에게 넘김
+const gearWords = [
+    "타이어", "튜브", "헬멧", "휠", "안장", "새들", "페달", "클릿", "신발", "슈즈", "의류", "저지", "빕", "장갑", "글러브",
+    "라이트", "물병", "케이지", "펌프", "가방", "공구", "부품", "장비", "용품", "액세서리", "악세서리", "그립", "핸들바", "체인", "선글라스", "고글",
+];
+
+// 규칙으로 답할 수 없을 때의 응답 (AI 연결이 실패하면 이 안내가 그대로 나옴)
+const unknownReply = (): { messages: BotMessage[]; flow: Flow; unknown: true } => ({
+    flow: null,
+    unknown: true,
+    messages: [{ text: "죄송해요, 아직 그 질문은 잘 모르겠어요 😅\n아래 메뉴에서 골라주시면 바로 도와드릴게요.", actions: quickActions }],
+});
 
 // unknown: 규칙으로 답할 수 없는 질문 → 화면에서 AI에게 넘김
 export const getReply = (input: string, ctx: BrainContext): { messages: BotMessage[]; flow: Flow; unknown?: boolean } => {
     const t = input.trim().toLowerCase();
+
+    // ----- 장비 질문: 진행 중인 흐름이 있어도 AI가 답함 -----
+    if (has(t, ...gearWords)) return unknownReply();
 
     // ----- 진행 중: 바이크 추천 -----
     if (ctx.flow?.type === "bike") {
@@ -180,8 +201,10 @@ export const getReply = (input: string, ctx: BrainContext): { messages: BotMessa
         return { flow: null, messages: [{ text: "안녕하세요! 무엇을 도와드릴까요?", actions: quickActions }] };
     }
 
-    if (has(t, "추천", "바이크", "자전거", "골라")) {
-        const category = pickCategory(t);
+    // 바이크 추천: "바이크/자전거"가 있거나, "추천/골라" + 라이딩 스타일(로드, 산악 등)이 함께 있을 때만
+    // ("추천"만 있는 질문은 AI가 답함)
+    const category = pickCategory(t);
+    if (has(t, "바이크", "자전거") || (has(t, "추천", "골라") && category)) {
         if (category) return getReply(input, { ...ctx, flow: { type: "bike", category } });
         return { flow: { type: "bike" }, messages: [{ text: "딱 맞는 바이크를 찾아드릴게요! 🚴\n어떤 라이딩을 주로 하실 예정인가요?", actions: styleActions }] };
     }
@@ -196,7 +219,7 @@ export const getReply = (input: string, ctx: BrainContext): { messages: BotMessa
         return {
             flow: null,
             messages: list.length
-                ? [{ text: "지금 할인 중인 상품이에요 🔥", products: list }, { actions: [{ label: "전체 상품 보기", kind: "link", value: "/products" }] }]
+                ? [{ text: "지금 할인 중인 상품이에요 🔥", products: list }, { actions: [{ label: "할인 상품 보기", kind: "link", value: "/products?type=sale" }] }]
                 : [{ text: "지금은 할인 중인 상품이 없어요.", actions: [{ label: "전체 상품 보기", kind: "link", value: "/products" }] }],
         };
     }
@@ -260,9 +283,5 @@ export const getReply = (input: string, ctx: BrainContext): { messages: BotMessa
         return { flow: null, messages: [{ text: "도움이 되어 기뻐요! 즐거운 라이딩 되세요 🚴‍♀️" }] };
     }
 
-    return {
-        flow: null,
-        unknown: true,
-        messages: [{ text: "죄송해요, 아직 그 질문은 잘 모르겠어요 😅\n아래 메뉴에서 골라주시면 바로 도와드릴게요.", actions: quickActions }],
-    };
+    return unknownReply();
 };
