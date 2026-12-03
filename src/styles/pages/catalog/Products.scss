@@ -402,3 +402,9 @@
 @media (prefers-reduced-motion: reduce) {
     .catalog-compare { animation: none; }
 }
+
+.catalog[data-search="true"] {
+    .catalog__search-correction { color: var(--color-primary); }
+    .catalog__heading { padding-bottom: var(--space-24); }
+    .catalog__layout[data-filter-open="false"] .catalog__grid { gap: var(--space-24) var(--space-16); }
+}
