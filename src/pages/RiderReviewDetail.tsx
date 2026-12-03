@@ -17,7 +17,7 @@ const exampleComments: ReviewComment[] = [
     { id: "sample-3", author: "라이더 윤", body: "상세한 사용후기 감사합니다. 다음 시승 때 참고할게요.", date: "2026-11-25" },
     { id: "sample-4", author: "라이더 한", body: "평소 타는 코스가 비슷해서 도움이 됐어요.", date: "2026-11-24" },
 ];
-type ReviewComment = { id: string; author: string; body: string; date: string; parentId?: string; reviewAuthor?: boolean };
+type ReviewComment = { id: string; author: string; body: string; date: string; ownerId?: string; parentId?: string; reviewAuthor?: boolean };
 type ReviewActivity = { helpful: boolean; comments: ReviewComment[]; helpfulReplies?: string[] };
 
 function readActivity(key: string): ReviewActivity {
@@ -112,7 +112,7 @@ function ReviewDetail({ review }: { review: RiderReview }) {
         const body = (parentId ? replyDraft : draft).trim();
         if (!body) return;
         save({ ...activity, comments: [
-            { id: crypto.randomUUID(), author: user.displayName?.trim() || "라이더", body, date: new Date().toISOString(), parentId },
+            { id: crypto.randomUUID(), author: user.displayName?.trim() || "라이더", ownerId: user.uid, body, date: new Date().toISOString(), parentId },
             ...activity.comments,
         ] });
         if (parentId) {

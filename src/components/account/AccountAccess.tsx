@@ -35,7 +35,8 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
         ? state.returnTo : null;
     const review = state?.reviewId ? getRiderReviews().find(({ id }) => id === state.reviewId) : null;
     const reviewDestination = requested ?? (review ? riderReviewPath(review.id) + "#review-comments" : null);
-    const returnTo = reviewDestination ?? "/mypage";
+    const productDestination = typeof state?.returnTo === "string" && /^\/products\/[a-zA-Z0-9-]+$/.test(state.returnTo) ? state.returnTo : null;
+    const returnTo = reviewDestination ?? productDestination ?? "/mypage";
 
     const inFlight = useRef(false);
     const [pending, setPending] = useState<"email" | "google" | null>(null);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { getAccountUser, saveAccountEntry } from "../data/accountActivity";
 import { bikes } from "../data/products";
 import "../styles/pages/TestRideReservation.scss";
 
@@ -37,7 +38,30 @@ export const TestRideReservation = () => {
     const dateKey = (d:number) => [month.getFullYear(),String(month.getMonth()+1).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
     const phoneValid = /^\d{3}-\d{4}-\d{4}$/.test(phone);
     const ready = step===0 ? !!model && sizes.some(s=>String(s.value)===size && s.available) : step===1 ? !!store&&!!date&&!!time&&!demoUnavailableDays.has(Number(date.slice(-2)))&&!demoBooked.has(time) : !!name.trim()&&phoneValid&&consent;
-    const advance = () => { if (!ready) return; if (step===2) { setShowConfirmation(true); } else { setStep(s=>s+1); window.scrollTo(0,0); } };
+    const bookingSaved = useRef(false);
+    const [saveError, setSaveError] = useState("");
+    const advance = async () => {
+        if (!ready) return;
+        if (step !== 2) {
+            setStep((current) => current + 1);
+            window.scrollTo(0, 0);
+            return;
+        }
+        if (bookingSaved.current || !bike || !store) return;
+        bookingSaved.current = true;
+        setSaveError("");
+        try {
+            const user = await getAccountUser().catch(() => null);
+            if (user) saveAccountEntry(user.uid, "bookings", {
+                id: crypto.randomUUID(), title: bike.name, image: bike.image,
+                date, status: "예정", details: `${service} · 사이즈 ${size}`, fields: { 매장: store.name, 시간: time },
+            });
+            setShowConfirmation(true);
+        } catch {
+            bookingSaved.current = false;
+            setSaveError("예약 내역을 저장하지 못했어요. 다시 시도해 주세요.");
+        }
+    };
     const summary = <dl><div><dt>예약 유형</dt><dd>{service}</dd></div><div><dt>모델</dt><dd>{bike?.name ?? "미선택"}</dd></div><div><dt>사이즈</dt><dd>{size || "미선택"}</dd></div><div><dt>매장</dt><dd>{store?.name ?? "미선택"}</dd></div><div><dt>일정</dt><dd>{date} {time}</dd></div></dl>;
     return <main className="test-ride"><Link to="/dealers" className="test-ride__back">‹ 대리점 찾기</Link><header><h1>TEST RIDE BOOKING</h1><p>시승 + 피팅 예약</p></header>
         <ol className="test-ride__steps">{steps.map((label,i)=><li key={label} data-active={step===i} data-done={step>i}><b>{step>i?"✓":i+1}</b>{label}</li>)}</ol>
@@ -55,7 +79,7 @@ export const TestRideReservation = () => {
                     <label className="test-ride__consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> 가상 예약임을 확인했습니다.</label>
                     <p className="test-ride__form-note">예약 완료 후 예약 확인하기에서 선택한 예약 정보를 확인할 수 있어요.</p>
                 </div>
-                <aside><h3>예약 요약</h3>{summary}<div className="test-ride__actions"><button type="button" onClick={()=>setStep(s=>s-1)}>뒤로가기</button><button type="button" className="primary" disabled={!ready} onClick={advance}>예약하기</button></div></aside>
+                <aside><h3>예약 요약</h3>{summary}{saveError && <p role="alert">{saveError}</p>}<div className="test-ride__actions"><button type="button" onClick={()=>setStep(s=>s-1)}>뒤로가기</button><button type="button" className="primary" disabled={!ready} onClick={advance}>예약하기</button></div></aside>
             </div></section>}
         {step===3?<section className="test-ride__complete"><b>✓</b><h2>{service} 예약 내역</h2><p>포트폴리오용 가상 예약이며 실제 매장에 전송되지 않습니다.</p>{summary}<div className="test-ride__actions"><Link to="/dealers">매장 찾기로 돌아가기</Link><Link className="primary" to="/">홈으로 돌아가기</Link></div></section>:step!==2&&<div className="test-ride__actions">{step>0?<button onClick={()=>setStep(s=>s-1)}>이전</button>:<Link to="/dealers">이전</Link>}<button className="primary" disabled={!ready} onClick={advance}>{step===2?"예약하기":"다음"}</button></div>}
         <dialog ref={dialog} className="test-ride__dialog" onCancel={e=>e.preventDefault()} aria-labelledby="reservation-complete-title">
