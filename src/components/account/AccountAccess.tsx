@@ -167,7 +167,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
     return (
         <main className="account-access" data-mode={signup ? "signup" : "login"} aria-labelledby="account-title">
             <div className="account-access__visual">
-                <Swiper className="account-access__carousel" initialSlide={signup ? 1 : 0} loop grabCursor threshold={8}
+                <Swiper className="account-access__carousel" initialSlide={signup ? 1 : 0} loop threshold={8}
                     speed={reducedMotion ? 0 : 480} onSwiper={(swiper) => { slider.current = swiper; }}
                     onRealIndexChange={(swiper) => setSlideIndex(swiper.realIndex)}>
                     {slides.map(({ image, title, description }, index) => (
