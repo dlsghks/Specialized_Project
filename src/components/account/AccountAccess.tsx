@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { Eye, EyeOff, MessageCircle } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getRiderReviews, riderReviewPath } from "../../data/riderReviews";
 import "../../styles/pages/Login.scss";
@@ -7,6 +7,44 @@ import "../../styles/pages/Login.scss";
 import { firebaseConfig } from "../../firebase/firebaseConfig";
 
 const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId);
+
+const rememberedEmailKey = "specialized:remembered-email";
+const slides = [
+    { image: "/images/account/login.webp", title: "WE ARE RIDERS.", description: "라이더의 경험에서 시작합니다." },
+    { image: "/images/account/signup.webp", title: "BUILT TO INNOVATE.", description: "더 나은 라이딩을 위해 익숙한 기준에 도전합니다." },
+    { image: "/images/home/hero-community-wide.webp", title: "RIDE TOGETHER.", description: "함께 달리는 즐거움을 발견하세요." },
+];
+
+function readRememberedEmail() {
+    try {
+        return localStorage.getItem(rememberedEmailKey) ?? "";
+    } catch {
+        return "";
+    }
+}
+
+function PasswordField({ id, name, autoComplete, placeholder, minLength, value, onChange }: {
+    id: string;
+    name: string;
+    autoComplete: string;
+    placeholder: string;
+    minLength?: number;
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    const [visible, setVisible] = useState(false);
+    return (
+        <div className="account-access__password">
+            <input id={id} name={name} type={visible ? "text" : "password"} autoComplete={autoComplete}
+                placeholder={placeholder} minLength={minLength} value={value}
+                onChange={(event) => onChange(event.target.value)} required />
+            <button type="button" aria-label={`${id === "account-password-confirm" ? "비밀번호 확인" : "비밀번호"} ${visible ? "숨기기" : "표시"}`}
+                onClick={() => setVisible((current) => !current)}>
+                {visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+            </button>
+        </div>
+    );
+}
 
 function authMessage(error: unknown, signup: boolean) {
     const code = typeof error === "object" && error !== null && "code" in error ? error.code : null;
@@ -30,6 +68,7 @@ function authMessage(error: unknown, signup: boolean) {
 export function AccountAccess({ signup = false }: { signup?: boolean }) {
     const { state } = useLocation();
     const navigate = useNavigate();
+    useLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, [signup]);
     const requested = typeof state?.returnTo === "string" &&
         /^\/community\/(?:reviews|store-reviews)\/[a-zA-Z0-9-]+(?:#review-comments)?$/.test(state.returnTo)
         ? state.returnTo : null;
@@ -39,25 +78,39 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
     const returnTo = reviewDestination ?? productDestination ?? "/mypage";
 
     const inFlight = useRef(false);
-    const [pending, setPending] = useState<"email" | "google" | null>(null);
+    const [pending, setPending] = useState<"email" | "google" | "reset" | null>(null);
     const [error, setError] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
+    const [resetMode, setResetMode] = useState(false);
+    const [notice, setNotice] = useState("");
+    const [slideIndex, setSlideIndex] = useState(signup ? 1 : 0);
+    const slide = slides[slideIndex];
     const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
+    const [email, setEmail] = useState(() => signup ? "" : readRememberedEmail());
+    const [rememberEmail, setRememberEmail] = useState(() => !signup && Boolean(readRememberedEmail()));
     const [profileSaveFailed, setProfileSaveFailed] = useState(false);
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
 
-    async function authenticate(method: "email" | "google", email = "", password = "") {
+    async function authenticate(method: "email" | "google" | "reset", email = "", password = "") {
         if (inFlight.current || !configured) return;
         inFlight.current = true;
         setPending(method);
         setError("");
+        setNotice("");
         try {
             const [{ auth, googleProvider }, firebase] = await Promise.all([
                 import("../../firebase/firebase"),
                 import("firebase/auth"),
             ]);
+            if (method === "reset") {
+                try {
+                    await firebase.sendPasswordResetEmail(auth, email);
+                } catch (cause) {
+                    if (!(typeof cause === "object" && cause !== null && "code" in cause && cause.code === "auth/user-not-found")) throw cause;
+                }
+                setNotice("가입된 이메일이라면 비밀번호 재설정 링크를 받을 수 있어요.");
+                return;
+            }
             if (method === "google") {
                 await auth.authStateReady();
                 if (!auth.currentUser) await firebase.signInWithPopup(auth, googleProvider);
@@ -71,10 +124,16 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                 }
             } else {
                 await firebase.signInWithEmailAndPassword(auth, email, password);
+                try {
+                    if (rememberEmail) localStorage.setItem(rememberedEmailKey, email);
+                    else localStorage.removeItem(rememberedEmailKey);
+                } catch {
+                    // Storage can be unavailable in private or restricted browsers.
+                }
             }
             navigate(returnTo, { replace: true });
         } catch (cause) {
-            setError(authMessage(cause, signup));
+            setError(method === "reset" ? "재설정 이메일을 보내지 못했어요. 다시 시도해 주세요." : authMessage(cause, signup));
         } finally {
             inFlight.current = false;
             setPending(null);
@@ -92,72 +151,101 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
             setError("비밀번호 확인이 일치하지 않아요.");
             return;
         }
-        void authenticate("email", email.trim(), password);
+        void authenticate(resetMode ? "reset" : "email", email.trim(), password);
     }
 
     return (
-        <section className="account-access" data-mode={signup ? "signup" : "login"} aria-labelledby="account-title">
-            <div className="account-access__visual">
-                <img src={signup ? "/images/products/tarmac-sl9/race-hero.webp" : "/images/home/hero-customization.webp"} alt="" />
-                <div aria-hidden="true">
-                    <img className="account-access__mark" src="/images/specialized-logo.svg" alt="" />
-                    <span>{signup ? "FIND YOUR RIDE" : "WELCOME BACK"}</span>
+        <main className="account-access" data-mode={signup ? "signup" : "login"} aria-labelledby="account-title">
+            <div className="account-access__visual" data-slide={slideIndex}>
+                <img className="account-access__photo" src={slide.image} alt="" />
+                <Link className="account-access__mark" to={reviewDestination ?? "/"} aria-label={reviewDestination ? "후기로 돌아가기" : "스페셜라이즈드 홈으로"}>
+                    <img src="/images/specialized-logo.svg" alt="" />
+                </Link>
+                <div className="account-access__caption">
+                    <strong>{slide.title}</strong>
+                    <p>{slide.description}</p>
+                </div>
+                <div className="account-access__slides" role="group" aria-label="소개 이미지">
+                    {slides.map(({ title }, index) => (
+                        <button type="button" key={title} aria-label={title} aria-pressed={index === slideIndex}
+                            onClick={() => setSlideIndex(index)} />
+                    ))}
                 </div>
             </div>
             <div className="account-access__panel">
                 <div className="account-access__content">
-                    <Link className="account-access__back" to={reviewDestination ?? "/"}>
-                        <ArrowLeft size={16} aria-hidden="true" /> {reviewDestination ? "후기로 돌아가기" : "홈으로"}
-                    </Link>
-                    <h1 id="account-title">{signup ? "회원가입" : "로그인"}</h1>
-                    <p>{reviewDestination ? "계정에 접속하면 후기 화면으로 돌아갑니다." : signup ? "이메일로 스페셜라이즈드 계정을 만들어 보세요." : "스페셜라이즈드 계정으로 로그인하세요."}</p>
+                    <h1 id="account-title">{resetMode ? "비밀번호 찾기" : signup ? "Sign up" : "Login"}</h1>
+                    <p>{resetMode ? "비밀번호 재설정 링크를 받을 이메일을 입력해 주세요."
+                        : signup ? "스페셜라이즈드 계정을 만들어 보세요." : "스페셜라이즈드 계정으로 로그인하세요."}</p>
                     {profileSaveFailed ? <p role="status">
                         계정은 만들어졌지만 이름을 저장하지 못했어요. <Link to="/mypage?section=profile" replace>프로필 수정</Link>에서 이름을 저장해 주세요.
                     </p> : <>
                         <form className="account-access__form" onSubmit={submit} aria-busy={pending !== null}>
-                            {signup && <>
+                            {signup && <div className="account-access__field">
                                 <label htmlFor="account-name">이름</label>
-                                <input id="account-name" name="name" type="text" autoComplete="name" placeholder="이름 입력"
+                                <input id="account-name" name="name" type="text" autoComplete="name" placeholder="이름을 입력해 주세요"
                                     maxLength={120} value={name} onChange={(event) => setName(event.target.value)} required />
-                            </>}
-                            <label htmlFor="account-email">이메일</label>
-                            <input id="account-email" name="email" type="email" autoComplete="email" placeholder="name@example.com" value={email}
-                                onChange={(event) => setEmail(event.target.value)} required />
-                            <label htmlFor="account-password">비밀번호</label>
-                            <div className="account-access__password">
-                                <input id="account-password" name="password" type={showPassword ? "text" : "password"}
-                                    autoComplete={signup ? "new-password" : "current-password"}
-                                    placeholder={signup ? "6자 이상 입력" : "비밀번호 입력"}
-                                    minLength={signup ? 6 : undefined} value={password}
-                                    onChange={(event) => setPassword(event.target.value)} required />
-                                <button type="button" aria-label="비밀번호 표시" aria-pressed={showPassword}
-                                    onClick={() => setShowPassword((visible) => !visible)}>
-                                    {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
-                                </button>
+                            </div>}
+                            <div className="account-access__field">
+                                <label htmlFor="account-email">이메일</label>
+                                <input id="account-email" name="email" type="email" autoComplete="email" placeholder="이메일 주소를 입력해 주세요"
+                                    value={email} onChange={(event) => setEmail(event.target.value)} required />
                             </div>
+                            {!resetMode && <div className="account-access__field">
+                                <label htmlFor="account-password">비밀번호</label>
+                                <PasswordField id="account-password" name="password" autoComplete={signup ? "new-password" : "current-password"}
+                                    placeholder="비밀번호를 입력해 주세요" minLength={signup ? 6 : undefined} value={password} onChange={setPassword} />
+                            </div>}
                             {signup && <>
-                                <label htmlFor="account-password-confirm">비밀번호 확인</label>
-                                <input id="account-password-confirm" name="confirmPassword" type="password" autoComplete="new-password" placeholder="비밀번호 다시 입력"
-                                    value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+                                <div className="account-access__field">
+                                    <label htmlFor="account-password-confirm">비밀번호 확인</label>
+                                    <PasswordField id="account-password-confirm" name="confirmPassword" autoComplete="new-password"
+                                        placeholder="비밀번호를 한 번 더 입력해 주세요" value={confirmPassword} onChange={setConfirmPassword} />
+                                </div>
+                                <div className="account-access__options">
+                                    <input id="account-consent" type="checkbox" required />
+                                    <label htmlFor="account-consent">[필수] 이용약관 및 개인정보 수집·이용에 동의합니다.</label>
+                                </div>
+                                <div className="account-access__policies">
+                                    <Link to="/info/terms" target="_blank" rel="noopener noreferrer">이용약관</Link>
+                                    <Link to="/info/privacy" target="_blank" rel="noopener noreferrer">개인정보취급방침</Link>
+                                </div>
                             </>}
+                            {!signup && !resetMode && <div className="account-access__options">
+                                <label><input type="checkbox" checked={rememberEmail} onChange={(event) => setRememberEmail(event.target.checked)} /> 이메일 기억하기</label>
+                                <button type="button" className="account-access__text-button" disabled={pending !== null}
+                                    onClick={() => { setError(""); setResetMode(true); }}>비밀번호 찾기</button>
+                            </div>}
                             {error && <p className="account-access__error" role="alert">{error}</p>}
+                            {notice && <p role="status">{notice}</p>}
                             {!configured && <p role="status">현재 계정 서비스를 이용할 수 없어요.</p>}
                             <button className="account-access__primary" type="submit" disabled={pending !== null || !configured}>
-                                {pending === "email" ? "처리 중…" : signup ? "계정 만들기" : "로그인"}
-                                <ArrowRight size={18} aria-hidden="true" />
+                                {pending === "email" || pending === "reset" ? "처리 중…" : resetMode ? "재설정 이메일 보내기" : signup ? "회원가입" : "로그인"}
                             </button>
                         </form>
-                        <div className="account-access__divider"><span>또는</span></div>
-                        <button className="account-access__google" type="button" disabled={pending !== null || !configured} onClick={() => void authenticate("google")}>
-                            {pending === "google" ? "Google 연결 중…" : "Google 계정으로 계속하기"}
-                        </button>
-                        <p className="account-access__switch">
-                            {signup ? "이미 계정이 있나요?" : "처음 이용하시나요?"}{" "}
-                            <Link to={signup ? "/login" : "/signup"} state={state}>{signup ? "로그인" : "회원가입"}</Link>
-                        </p>
+                        {!signup && !resetMode && <>
+                            <div className="account-access__divider"><span>간편 로그인</span></div>
+                            <div className="account-access__social">
+                                <button type="button" disabled={pending !== null || !configured} onClick={() => void authenticate("google")}>
+                                    <span className="account-access__google-mark" aria-hidden="true">G</span>
+                                    {pending === "google" ? "Google 연결 중…" : "Google로 로그인"}
+                                </button>
+                                <button type="button" aria-describedby="account-kakao-status" disabled>
+                                    <MessageCircle size={20} fill="#fae100" aria-hidden="true" /> Kakao로 로그인
+                                </button>
+                                <span id="account-kakao-status">카카오 로그인 준비 중</span>
+                            </div>
+                        </>}
                     </>}
                 </div>
+                <p className="account-access__switch">
+                    {resetMode ? <button type="button" className="account-access__text-button" disabled={pending !== null}
+                        onClick={() => { setNotice(""); setError(""); setResetMode(false); }}>로그인으로 돌아가기</button> : <>
+                        {signup ? "이미 계정이 있으신가요?" : "아직 계정이 없으신가요?"}{" "}
+                        <Link to={signup ? "/login" : "/signup"} state={state}>{signup ? "로그인" : "회원가입"}</Link>
+                    </>}
+                </p>
             </div>
-        </section>
+        </main>
     );
 }
