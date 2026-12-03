@@ -164,7 +164,7 @@ html:has(.site-navigation[open]) { overflow: hidden; }
     &:hover { color: var(--menu-red); }
 }
 
-.site-navigation__categories, .site-navigation__road {
+.site-navigation__categories {
     h2 { font-size: 32px; letter-spacing: -.045em; }
 }
 
@@ -187,47 +187,6 @@ html:has(.site-navigation[open]) { overflow: hidden; }
     svg { width: 18px; height: 18px; color: var(--menu-red); }
 }
 
-.site-navigation__road {
-    margin-top: 54px;
-
-    section { padding-block: var(--space-24); }
-    section + section { border-top: var(--border-width) solid var(--menu-line); }
-    h3, .site-navigation__section-link { font-size: 20px; font-weight: 700; }
-    li { margin-top: var(--space-24); }
-
-    .site-navigation__section-link svg { opacity: 0; }
-    .site-navigation__section-link:hover svg, .site-navigation__section-link:focus-visible svg { opacity: 1; }
-}
-
-.site-navigation__section-link, .site-navigation__all {
-    display: flex;
-    align-items: center;
-    gap: var(--space-12);
-}
-
-.site-navigation__model {
-    display: grid;
-    gap: 3px;
-    line-height: 1.2;
-
-    strong { font-size: 23px; font-style: italic; }
-    span { font-size: 14px; color: var(--color-text-secondary); }
-    &:hover strong { color: var(--menu-red); }
-}
-
-.site-navigation__road h3 + .site-navigation__model { margin-top: 18px; }
-
-.site-navigation__all {
-    justify-content: center;
-    min-height: 52px;
-    margin-top: var(--space-24);
-    border-radius: 4px;
-    background: var(--color-text);
-    color: var(--color-on-dark);
-    font-weight: 700;
-
-    &:hover { background: var(--menu-red); }
-}
 
 @keyframes site-menu-enter {
     from { transform: translateX(-100%); }
@@ -239,7 +198,7 @@ html:has(.site-navigation[open]) { overflow: hidden; }
     .site-navigation__shop { margin-block: 14px 26px; }
     .site-navigation__shop :is(a, button) { padding-block: 9px; }
     .site-navigation__benefits { margin-block: 26px 18px; }
-    .site-navigation__categories, .site-navigation__road { margin-top: 34px; }
+    .site-navigation__categories { margin-top: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -274,18 +233,8 @@ html:has(.site-navigation[open]) { overflow: hidden; }
 .site-navigation .site-navigation__back { color:var(--color-text); font-size:14px; gap:7px; }
 .site-navigation .site-navigation__back svg { color:inherit; }
 .site-navigation__categories { margin-top:56px; }
-.site-navigation__categories h2,.site-navigation__road h2 { font-size:32px; }
+.site-navigation__categories h2 { font-size:32px; }
 .site-navigation__categories :is(a,button) { min-height:64px; font-weight:500; }
 .site-navigation__all-bikes a { font-size:16px; color:var(--color-text-secondary); }
-.site-navigation__road { margin-top:52px; }
-.site-navigation__road section { padding-block:var(--space-16); }
-.site-navigation__road li { margin-top:var(--space-16); }
-.site-navigation__road li:first-child { margin-top:var(--space-8); }
-.site-navigation__model strong { font-size:22px; }
-.site-navigation__model span { color:var(--color-text-secondary); }
-.site-navigation__road h3,.site-navigation__road .site-navigation__section-link { font-size:15px; }
-.site-navigation__section-link { justify-content:space-between; }
-.site-navigation__road .site-navigation__section-link svg { opacity:1; color:var(--color-text-secondary); }
-.site-navigation__all { min-height:44px; margin-top:14px; font-size:14px; }
 @media(max-width:520px) { .site-navigation { padding-inline:clamp(20px,8vw,var(--space-40)); } .site-navigation .site-navigation__close--sub { right:20px; } }
-@media(max-height:850px) { .site-navigation__main { margin-top:var(--space-12); } .site-navigation__shop { margin-bottom:26px; } .site-navigation__shop :is(a,button) { min-height:50px; } .site-navigation__benefits { margin-block:var(--space-24) 18px; } .site-navigation__categories,.site-navigation__road { margin-top:30px; } }
+@media(max-height:850px) { .site-navigation__main { margin-top:var(--space-12); } .site-navigation__shop { margin-bottom:26px; } .site-navigation__shop :is(a,button) { min-height:50px; } .site-navigation__benefits { margin-block:var(--space-24) 18px; } .site-navigation__categories { margin-top:30px; } }
