@@ -1,8 +1,8 @@
 // 우측 하단 플로팅 AI 라이드 어시스턴트
 // 다른 코드에 영향을 주지 않도록 이 폴더 + styles/components/assistant 안에서만 동작합니다.
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, RotateCcw, Search, SendHorizontal, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, X } from "lucide-react";
 import { useShop } from "../../data/commerce";
 import { formatWon, getReply, quickActions, type BotMessage, type ChatAction, type ChatMessage, type Flow } from "./assistantBrain";
 import { askAi } from "./aiClient";
@@ -27,6 +27,71 @@ const RichText = ({ text }: { text: string }) => (
     </>
 );
 
+// 가로 카드 목록: 스크롤바 없이 마우스로 끌어서 넘기기 (터치는 브라우저 기본 스와이프 사용)
+const DragScroll = ({ className, children }: { className: string; children: ReactNode }) => {
+    const ref = useRef<HTMLUListElement>(null);
+    const drag = useRef({ active: false, moved: false, x: 0, left: 0 });
+
+    const onPointerDown = (e: ReactPointerEvent<HTMLUListElement>) => {
+        if (e.pointerType !== "mouse" || e.button !== 0 || !ref.current) return;
+        drag.current = { active: true, moved: false, x: e.clientX, left: ref.current.scrollLeft };
+    };
+    const onPointerMove = (e: ReactPointerEvent<HTMLUListElement>) => {
+        const d = drag.current;
+        const el = ref.current;
+        if (!d.active || !el) return;
+        const dx = e.clientX - d.x;
+        if (!d.moved && Math.abs(dx) > 4) {
+            d.moved = true;
+            el.setPointerCapture(e.pointerId); // 카드 밖으로 나가도 계속 끌리도록
+            el.dataset.dragging = "true";
+        }
+        if (d.moved) el.scrollLeft = d.left - dx;
+    };
+    const onPointerEnd = () => {
+        drag.current.active = false;
+        if (ref.current) delete ref.current.dataset.dragging;
+    };
+    // 끌어서 넘긴 직후의 클릭은 상품 이동으로 처리하지 않음
+    const onClickCapture = (e: MouseEvent) => {
+        if (!drag.current.moved) return;
+        e.preventDefault();
+        e.stopPropagation();
+        drag.current.moved = false;
+    };
+
+    return (
+        <ul
+            ref={ref}
+            className={className}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+            onClickCapture={onClickCapture}
+        >
+            {children}
+        </ul>
+    );
+};
+
+// 바이크 사진 배경 맞추기: 흰 배경 사진은 회색 칸에 섞이게(multiply), 이미 회색 배경인 사진은 그대로 둠
+// (multiply를 회색 배경 사진에 쓰면 칸보다 어두운 네모 경계가 생김)
+const matchPhotoBg = (e: SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    try {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1); // 왼쪽 위 모서리 색
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+        if (Math.min(r, g, b) < 248) img.dataset.ownBg = "true";
+    } catch {
+        // 다른 도메인 사진은 색을 읽을 수 없음 → 기본(multiply) 유지
+    }
+};
+
 const Avatar = () => (
     <span className="ai-assistant__avatar">
         <img src={LOGO} alt="" />
@@ -39,7 +104,8 @@ export const AiAssistant = () => {
     const [input, setInput] = useState("");
     const [typing, setTyping] = useState(false);
     const [flow, setFlow] = useState<Flow>(null);
-    const [unread, setUnread] = useState(true);
+    const [menuOpen, setMenuOpen] = useState(false); // 헤더 더보기(⋯) 메뉴
+    const [confirmOpen, setConfirmOpen] = useState(false); // "새 대화 시작" 확인 팝업
 
     const { cart, orders } = useShop();
     const navigate = useNavigate();
@@ -49,22 +115,62 @@ export const AiAssistant = () => {
     const inputRef = useRef<HTMLInputElement>(null);
     const timer = useRef<number | undefined>(undefined);
     const turn = useRef(0); // 진행 중인 답변 번호 (새 대화 시 이전 답변 무시용)
+    const menuRef = useRef<HTMLDivElement>(null);
 
     // 새 메시지가 오면 맨 아래로
     useEffect(() => {
         listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
     }, [messages, typing]);
 
+    const closeAssistant = useCallback(() => {
+        setOpen(false);
+        setMenuOpen(false);
+        setConfirmOpen(false);
+    }, []);
+
     // 열릴 때 입력창 포커스, ESC로 닫기
     useEffect(() => {
         if (!open) return;
         inputRef.current?.focus();
-        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeAssistant();
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [open]);
+    }, [open, closeAssistant]);
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
+
+    // 확인 팝업: 열리면 [취소]에 포커스, ESC는 팝업만 닫음
+    const cancelRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        if (!confirmOpen) return;
+        cancelRef.current?.focus();
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                e.stopImmediatePropagation();
+                setConfirmOpen(false);
+            }
+        };
+        window.addEventListener("keydown", onKey, true);
+        return () => window.removeEventListener("keydown", onKey, true);
+    }, [confirmOpen]);
+    useEffect(() => {
+        if (!menuOpen) return;
+        const onDown = (e: PointerEvent) => {
+            if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+        };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                e.stopImmediatePropagation(); // 메뉴만 닫고 대화창은 유지
+                setMenuOpen(false);
+            }
+        };
+        document.addEventListener("pointerdown", onDown);
+        window.addEventListener("keydown", onKey, true);
+        return () => {
+            document.removeEventListener("pointerdown", onDown);
+            window.removeEventListener("keydown", onKey, true);
+        };
+    }, [menuOpen]);
 
     const send = (text: string) => {
         const q = text.trim();
@@ -99,7 +205,7 @@ export const AiAssistant = () => {
     };
 
     const closeOnMobile = () => {
-        if (window.innerWidth < 600) setOpen(false);
+        if (window.innerWidth < 600) closeAssistant();
     };
 
     const runAction = (a: ChatAction) => {
@@ -119,6 +225,16 @@ export const AiAssistant = () => {
         setMessages([]);
         setFlow(null);
         setTyping(false);
+        setMenuOpen(false);
+        setConfirmOpen(false);
+        inputRef.current?.focus();
+    };
+
+    // 메뉴의 "새 대화 시작": 대화가 있으면 확인 팝업, 없으면 바로 처음 화면
+    const askReset = () => {
+        setMenuOpen(false);
+        if (messages.length === 0) return handleReset();
+        setConfirmOpen(true);
     };
 
     const isEmpty = messages.length === 0;
@@ -132,7 +248,9 @@ export const AiAssistant = () => {
             <div className="ai-assistant__window" role="dialog" aria-label="AI 라이드 어시스턴트" aria-hidden={!open}>
                 <div className="ai-assistant__head">
                     <div className="ai-assistant__brand">
-                        <img src={LOGO} alt="" />
+                        <span className="ai-assistant__brand-avatar">
+                            <img src={LOGO} alt="" />
+                        </span>
                         <div>
                             <strong>AI 라이드 어시스턴트</strong>
                             <span>
@@ -141,12 +259,27 @@ export const AiAssistant = () => {
                         </div>
                     </div>
                     <div className="ai-assistant__head-btns">
-                        {!isEmpty && (
-                            <button type="button" onClick={handleReset} title="새 대화" aria-label="새 대화">
-                                <RotateCcw size={18} />
+                        <div className="ai-assistant__more" ref={menuRef}>
+                            <button
+                                type="button"
+                                className="more"
+                                onClick={() => setMenuOpen((v) => !v)}
+                                title="더보기"
+                                aria-label="더보기"
+                                aria-haspopup="menu"
+                                aria-expanded={menuOpen}
+                            >
+                                <Ellipsis size={20} strokeWidth={2.6} />
                             </button>
-                        )}
-                        <button type="button" onClick={() => setOpen(false)} title="닫기" aria-label="닫기">
+                            {menuOpen && (
+                                <div className="ai-assistant__menu" role="menu">
+                                    <button type="button" role="menuitem" onClick={askReset}>
+                                        새 대화 시작
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        <button type="button" className="close" onClick={closeAssistant} title="닫기" aria-label="닫기">
                             <X size={20} />
                         </button>
                     </div>
@@ -168,8 +301,8 @@ export const AiAssistant = () => {
                                 {quickActions.map((a) => (
                                     <li key={a.label}>
                                         <button type="button" onClick={() => runAction(a)}>
-                                            <Search size={16} />
                                             {a.label}
+                                            <ChevronRight size={16} />
                                         </button>
                                     </li>
                                 ))}
@@ -180,53 +313,87 @@ export const AiAssistant = () => {
                             {messages.map((m) => (
                                 <li key={m.id} className={`ai-assistant__msg ai-assistant__msg--${m.from}`}>
                                     {m.from === "bot" && <Avatar />}
-                                    <div className="ai-assistant__content">
+                                    <div className={`ai-assistant__content${m.sizeRec || m.products?.length ? " ai-assistant__content--wide" : ""}`}>
                                         {m.text && (
                                             <div className="ai-assistant__bubble">
                                                 <RichText text={m.text} />
                                             </div>
                                         )}
 
-                                        {m.sizeRec && (
-                                            <div className="ai-assistant__size-card">
-                                                <img src={LOGO} alt="" className="mark" />
-                                                <span className="eyebrow">AI 추천</span>
-                                                <strong>{m.sizeRec.model || `${m.sizeRec.category} 바이크`}</strong>
-                                                <p className="tagline">{m.sizeRec.tagline || "라이딩 스타일에 맞춘 추천 바이크"}</p>
-                                                <dl>
-                                                    <div>
-                                                        <dt>키</dt>
-                                                        <dd>{m.sizeRec.height}cm</dd>
+                                        {/* 추천 바이크 카드: 가장 추천하는 바이크 1대 */}
+                                        {m.sizeRec && (() => {
+                                            const rec = m.sizeRec;
+                                            const best = rec.best;
+                                            const body = (
+                                                <>
+                                                    {best?.image && (
+                                                        <div className="photo">
+                                                            <img src={best.image} alt={best.name} draggable={false} onLoad={matchPhotoBg} />
+                                                            <span className="chip">best 추천</span>
+                                                        </div>
+                                                    )}
+                                                    <div className="info">
+                                                        <div className="model">
+                                                            <strong>{rec.model || `${rec.category} 바이크`}</strong>
+                                                            <p>{rec.tagline || "라이딩 스타일에 맞춘 추천 바이크"}</p>
+                                                        </div>
+                                                        <dl className="specs">
+                                                            <div>
+                                                                <dt>추천 사이즈</dt>
+                                                                <dd className="accent">{rec.size}</dd>
+                                                            </div>
+                                                            <div>
+                                                                <dt>권장 키</dt>
+                                                                <dd>{rec.range ?? `${rec.height}cm`}</dd>
+                                                            </div>
+                                                            {typeof best?.price === "number" && (
+                                                                <div className="price">
+                                                                    <dt>시작가</dt>
+                                                                    <dd>{formatWon(best.price)}</dd>
+                                                                </div>
+                                                            )}
+                                                        </dl>
                                                     </div>
-                                                    <div>
-                                                        <dt>권장 사이즈</dt>
-                                                        <dd>{m.sizeRec.size}</dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt>추천 방법</dt>
-                                                        <dd>매장 피팅</dd>
-                                                    </div>
-                                                </dl>
-                                            </div>
-                                        )}
+                                                </>
+                                            );
+                                            return best ? (
+                                                <Link to={`/products/${best.id}`} className="ai-assistant__bike-card" onClick={closeOnMobile} draggable={false}>
+                                                    {body}
+                                                </Link>
+                                            ) : (
+                                                <div className="ai-assistant__bike-card">{body}</div>
+                                            );
+                                        })()}
 
+                                        {/* 추천 바이크 미니 카드: 가로로 끌어서 넘겨 보기 */}
                                         {m.products && m.products.length > 0 && (
-                                            <ul className="ai-assistant__products">
+                                            <DragScroll className="ai-assistant__products">
                                                 {m.products.map((p) => (
                                                     <li key={p.id}>
-                                                        <Link to={`/products/${p.id}`} onClick={closeOnMobile}>
-                                                            <img src={p.image} alt={p.name} loading="lazy" />
-                                                            <span className="name">{p.name}</span>
-                                                            {typeof p.price === "number" && (
-                                                                <span className="price">
-                                                                    {formatWon(p.price)}
-                                                                    {p.listPrice && p.listPrice > p.price && <del>{formatWon(p.listPrice)}</del>}
-                                                                </span>
-                                                            )}
+                                                        <Link to={`/products/${p.id}`} onClick={closeOnMobile} draggable={false}>
+                                                            <span className="photo">
+                                                                <img src={p.image} alt={p.name} loading="lazy" draggable={false} onLoad={matchPhotoBg} />
+                                                            </span>
+                                                            <span className="meta">
+                                                                <span className="name">{p.name}</span>
+                                                                {typeof p.price === "number" &&
+                                                                    (p.listPrice && p.listPrice > p.price ? (
+                                                                        // 할인=있음: 정가 취소선 / 할인율(레드) + 할인가
+                                                                        <span className="price sale">
+                                                                            <del>{formatWon(p.listPrice)}</del>
+                                                                            <span className="now">
+                                                                                <em>{Math.round((1 - p.price / p.listPrice) * 100)}%</em>
+                                                                                {formatWon(p.price)}
+                                                                            </span>
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="price">{formatWon(p.price)}</span>
+                                                                    ))}
+                                                            </span>
                                                         </Link>
                                                     </li>
                                                 ))}
-                                            </ul>
+                                            </DragScroll>
                                         )}
 
                                         {m.orders && (
@@ -278,6 +445,24 @@ export const AiAssistant = () => {
                     )}
                 </div>
 
+                {/* 챗봇 · 확인 팝업 (뒷 배경을 누르면 취소) */}
+                {confirmOpen && (
+                    <div className="ai-assistant__confirm" onClick={(e) => e.target === e.currentTarget && setConfirmOpen(false)}>
+                        <div className="ai-assistant__confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="ai-assistant-confirm-title" aria-describedby="ai-assistant-confirm-desc">
+                            <strong id="ai-assistant-confirm-title">대화를 새로 시작할까요?</strong>
+                            <p id="ai-assistant-confirm-desc">지금까지의 대화와 추천 결과가 사라져요.</p>
+                            <div className="btns">
+                                <button type="button" ref={cancelRef} className="cancel" onClick={() => setConfirmOpen(false)}>
+                                    취소
+                                </button>
+                                <button type="button" className="ok" onClick={handleReset}>
+                                    새로 시작
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 <form className="ai-assistant__input" onSubmit={handleSubmit}>
                     <div className="ai-assistant__field">
                         <input
@@ -285,15 +470,15 @@ export const AiAssistant = () => {
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            placeholder="자유롭게 궁금한 점을 물어보세요."
+                            placeholder="궁금한 점을 자유롭게 물어보세요"
                             maxLength={200}
                             aria-label="질문 입력"
                         />
                         <button type="submit" disabled={!input.trim() || typing} aria-label="보내기">
-                            <SendHorizontal size={18} />
+                            <ArrowUp size={16} strokeWidth={2.4} />
                         </button>
                     </div>
-                    <p>AI 어시스턴트는 실수를 할 수 있습니다. 중요한 정보는 매장에 확인해주세요.</p>
+                    <p>AI 답변은 정확하지 않을 수 있어요. 중요한 정보는 매장에 확인해 주세요.</p>
                 </form>
             </div>
 
@@ -301,16 +486,14 @@ export const AiAssistant = () => {
             <button
                 type="button"
                 className="ai-assistant__launcher"
-                onClick={() => { if (!open) setUnread(false); setOpen(!open); }}
+                onClick={() => open ? closeAssistant() : setOpen(true)}
                 aria-label={open ? "AI 어시스턴트 닫기" : "AI 어시스턴트 열기"}
                 aria-expanded={open}
             >
-                <span className="ai-assistant__launcher-icon">
-                    <img src={LOGO} alt="" className="logo" />
-                    <ChevronDown size={24} className="close" />
-                </span>
-                <span className="label">AI 상담</span>
-                {unread && !open && <span className="badge">1</span>}
+                {/* 닫혀 있을 때: 위에 "AI 상담" 말풍선 + 아래 S 로고 원형 버튼 / 열렸을 때: 닫기 화살표 */}
+                <span className="label" aria-hidden="true">AI 상담</span>
+                <img src={LOGO} alt="" className="logo" />
+                <ChevronDown size={24} className="close" />
             </button>
         </div>
     );

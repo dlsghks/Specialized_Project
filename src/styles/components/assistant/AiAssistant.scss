@@ -11,13 +11,13 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
     40% { transform: translateY(-4px); opacity: 1; }
 }
+@keyframes ai-assistant-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
 @keyframes ai-assistant-in {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
-}
-@keyframes ai-assistant-ping {
-    0% { box-shadow: 0 0 0 0 rgba(168, 0, 0, 0.45); }
-    100% { box-shadow: 0 0 0 14px rgba(168, 0, 0, 0); }
 }
 
 .ai-assistant {
@@ -38,69 +38,66 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     // ================= 런처 =================
+    // 피그마: 56x56 원형, #FDFDFD, Shadow/Popup(0 8px 24px rgba(0,0,0,.12)), 위에 "AI 상담" 말풍선
     &__launcher {
         position: relative;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-left: auto;
-        height: 58px;
-        padding: 0 22px 0 7px;
-        border: none;
-        border-radius: 999px;
-        background: $black;
-        color: var(--color-on-dark) !important;
-        transition: transform 0.25s $ease;
-
-        .label {
-            font-weight: 800;
-            font-size: 15px;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-        }
-        .badge {
-            position: absolute;
-            top: -2px;
-            right: -2px;
-            min-width: 20px;
-            height: 20px;
-            border-radius: 10px;
-            background: $red;
-            color: var(--color-on-dark);
-            font-size: 11px;
-            font-weight: 700;
-            display: grid;
-            place-items: center;
-            border: 2px solid var(--color-on-dark);
-            animation: ai-assistant-ping 1.6s ease-out infinite;
-        }
-        &:hover {
-            transform: translateY(-2px);
-        }
-    }
-    &__launcher-icon {
-        position: relative;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background: var(--color-background);
         display: grid;
         place-items: center;
-        overflow: hidden;
+        margin-left: auto;
+        width: 56px;
+        height: 56px;
+        padding: 0;
+        border: none;
+        border-radius: 28px;
+        background: #fdfdfd;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        transition: transform 0.25s $ease;
+
+        // 말풍선 (버튼 위 가운데, 아래쪽 꼬리)
+        .label {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: #222;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 20px;
+            white-space: nowrap;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.3s $ease;
+            &::after {
+                content: "";
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                margin-left: -5px;
+                border: 5px solid transparent;
+                border-top-color: #222;
+                border-bottom: 0;
+            }
+        }
         .logo {
-            height: 30px;
+            height: 24px;
             width: auto;
             transition: transform 0.35s $ease, opacity 0.2s;
         }
         .close {
             position: absolute;
-            color: $black;
+            color: $red; // 열림 상태: 빨간 닫기 화살표
             opacity: 0;
             transform: translateY(10px);
             transition: transform 0.35s $ease, opacity 0.2s;
         }
+        &:hover {
+            transform: translateY(-2px);
+        }
     }
-    &[data-open="true"] &__launcher-icon {
+    &[data-open="true"] &__launcher {
+        .label { opacity: 0; transform: translate(-50%, 6px); }
         .logo { opacity: 0; transform: translateY(-14px); }
         .close { opacity: 1; transform: none; }
     }
@@ -109,12 +106,12 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__window {
         position: absolute;
         right: 0;
-        bottom: 74px;
-        width: 390px;
-        height: min(660px, calc(100dvh - 140px));
-        background: var(--color-background);
-        border: var(--border-width) solid var(--color-border);
-        border-radius: 20px;
+        bottom: 72px; // 런처(56px) + 간격 16px
+        width: 400px;
+        height: min(760px, calc(100dvh - 120px));
+        background: #fdfdfd;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        border-radius: 16px;
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -132,11 +129,13 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     // ----- 헤더 -----
+    // 피그마: 높이 70, padding 12 12 12 20, #222
     &__head {
         flex: none;
-        padding: var(--space-16) 14px var(--space-16) 18px;
-        background: $black;
-        color: var(--color-on-dark);
+        height: 70px;
+        padding: 12px 12px 12px 20px;
+        background: #222;
+        color: #fdfdfd;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -144,36 +143,174 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__brand {
         display: flex;
         align-items: center;
-        gap: var(--space-12);
-        img { height: 30px; width: auto; }
-        strong { display: block; font-size: 15px; }
-        span {
+        gap: 12px;
+        > div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        strong {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 26px;
+            letter-spacing: 0.1px;
+        }
+        > div > span {
             font-size: 12px;
-            color: #a9adb3;
+            line-height: 18px;
+            letter-spacing: 0.2px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
         i {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background: #2fd47a;
+            background: #33b866;
         }
+    }
+    // AI 아바타 (중: 40)
+    &__brand-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        background: #fdfdfd;
+        display: grid;
+        place-items: center;
+        img { height: 20px; width: auto; }
     }
     &__head-btns {
         display: flex;
-        gap: 2px;
-        button {
+        align-items: center;
+        gap: 6px;
+        // 데스크톱은 아래 원형 버튼(화살표)으로 닫으므로 X는 모바일 전체 화면에서만 표시
+        .close { display: none !important; }
+        .more,
+        .close {
             width: 36px;
             height: 36px;
             border: none;
-            border-radius: 50%;
-            background: transparent;
-            color: var(--color-on-dark);
+            border-radius: 18px;
+            color: #fdfdfd !important;
             display: grid;
             place-items: center;
-            &:hover { background: rgba(255, 255, 255, 0.12); }
+            transition: background 0.2s;
+        }
+        // 피그마 더보기(⋯): 36px, rgba(255,255,255,0.14)
+        .more {
+            background: rgba(255, 255, 255, 0.14);
+            &:hover,
+            &[aria-expanded="true"] { background: rgba(255, 255, 255, 0.24); }
+        }
+        .close {
+            background: transparent;
+            &:hover { background: rgba(255, 255, 255, 0.14); }
+        }
+    }
+    // 더보기 메뉴 (새 대화 시작)
+    &__more {
+        position: relative;
+    }
+    &__menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 5;
+        // 피그마 챗봇 · 더보기 메뉴: 140 x 50, padding 4 0, 테두리 없음
+        width: 140px;
+        padding: 4px 0;
+        background: #fdfdfd;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+        animation: ai-assistant-in 0.2s $ease;
+        // 항목 (높이 42 = 메뉴 50 - 위아래 4)
+        button {
+            width: 100%;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            color: #222 !important;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            text-align: left;
+            white-space: nowrap;
+            svg { color: #6f6f6f; }
+            &:hover { background: #f5f5f5; }
+        }
+    }
+
+    // ----- 챗봇 · 확인 팝업 (새 대화 시작) -----
+    // 뒷 배경: 대화창 전체(400 x 760)를 rgba(0,0,0,0.6)로 덮음
+    &__confirm {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.6);
+        animation: ai-assistant-fade 0.2s ease;
+    }
+    &__confirm-box {
+        width: 320px;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 24px;
+        background: #fdfdfd;
+        border-radius: 16px;
+        animation: ai-assistant-in 0.25s $ease;
+        strong {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 26px;
+            letter-spacing: 0.1px;
+            color: #222;
+        }
+        p {
+            font-size: 14px;
+            line-height: 22px;
+            letter-spacing: 0.05px;
+            color: #6f6f6f;
+        }
+        .btns {
+            display: flex;
+            gap: 8px;
+            padding-top: 16px;
+        }
+        button {
+            flex: 1 1 0;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 18px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 16px;
+            letter-spacing: 0.8px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        // [취소] 보조
+        .cancel {
+            border: 1px solid #c4c4c4;
+            background: #fdfdfd;
+            color: #222 !important;
+            &:hover { border-color: #222; }
+        }
+        // [새로 시작] 기본
+        .ok {
+            border: none;
+            background: $red;
+            color: #fdfdfd !important;
+            &:hover { background: #8c0000; }
         }
     }
 
@@ -185,7 +322,33 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         overflow-y: auto;
         overscroll-behavior: contain;
         background: $soft;
-        scrollbar-width: thin;
+
+        // 피그마 대화 영역 스크롤바: 폭 4, 옅은 트랙(#222 6%) 위 둥근 핸들(#222 22%), 위아래 12px 여백
+        // (Chrome은 scrollbar-width를 쓰면 아래 ::-webkit-scrollbar가 무시되므로 Firefox에서만 표준 속성 사용)
+        // 스크롤바 자리(16px)는 항상 비워둬서 스크롤이 생겨도 내용 폭이 바뀌지 않음.
+        // 실제로 보이는 막대는 4px: 왼쪽 4px + 오른쪽 8px은 투명 테두리로 비움
+        scrollbar-gutter: stable;
+        &::-webkit-scrollbar { width: 16px; }
+        &::-webkit-scrollbar-track {
+            margin: 12px 0;
+            border-left: 4px solid transparent;
+            border-right: 8px solid transparent;
+            border-radius: 6px;
+            background: rgba(34, 34, 34, 0.06);
+            background-clip: padding-box;
+        }
+        &::-webkit-scrollbar-thumb {
+            border-left: 4px solid transparent;
+            border-right: 8px solid transparent;
+            border-radius: 6px;
+            background: rgba(34, 34, 34, 0.22);
+            background-clip: padding-box;
+        }
+        &::-webkit-scrollbar-button { display: none; }
+        @supports (-moz-appearance: none) {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(34, 34, 34, 0.22) rgba(34, 34, 34, 0.06);
+        }
     }
 
     &__welcome {
@@ -195,47 +358,71 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         align-items: center;
         justify-content: center;
         text-align: center;
-        padding: var(--space-32) var(--space-24);
+        padding: 20px 0 20px 16px; // 오른쪽 16은 스크롤바 자리(scrollbar-gutter)가 대신함 → 가운데 정렬 유지
         animation: ai-assistant-in 0.4s $ease;
-        h3 { font-size: 19px; line-height: 1.45; letter-spacing: -0.02em; }
-        > p { margin-top: var(--space-8); font-size: 13px; color: $gray; }
+        h3 {
+            margin-top: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 26px;
+            letter-spacing: 0.1px;
+            color: #222;
+        }
+        > p {
+            margin-top: 10px;
+            font-size: 14px;
+            line-height: 22px;
+            letter-spacing: 0.05px;
+            color: #6f6f6f;
+        }
     }
+    // AI 아바타 (대: 64)
     &__logo-ring {
-        width: 76px;
-        height: 76px;
-        border-radius: 50%;
-        background: var(--color-background);
+        width: 64px;
+        height: 64px;
+        border-radius: 32px;
+        border: 1px solid #e2e2e2;
+        background: #fdfdfd;
         display: grid;
         place-items: center;
-        margin-bottom: 20px;
-        img { height: 48px; width: auto; }
+        img { height: 32px; width: auto; }
     }
+    // 빠른 질문 (368 x 48, 간격 8)
     &__suggest {
+        align-self: stretch;
         margin-top: 28px;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 10px;
+        gap: 8px;
         button {
-            display: inline-flex;
+            width: 100%;
+            height: 48px;
+            display: flex;
             align-items: center;
-            gap: var(--space-8);
-            padding: 11px 20px;
-            border: var(--border-width) solid transparent;
-            border-radius: 999px;
-            background: var(--color-background);
+            justify-content: space-between;
+            padding: 14px 12px 14px 16px;
+            border: 1px solid #e2e2e2;
+            border-radius: 12px;
+            background: #fdfdfd;
+            color: #222;
             font-size: 14px;
-            transition: border-color 0.2s, transform 0.2s $ease;
-            svg { color: $red; }
-            &:hover { border-color: $black; transform: translateY(-1px); }
+            font-weight: 700;
+            line-height: 18px;
+            letter-spacing: 0.9px;
+            text-align: left;
+            transition: border-color 0.2s;
+            svg { flex: none; color: #6f6f6f; }
+            &:hover { border-color: #222; }
         }
     }
 
+    // 피그마 대화 영역: padding 20 / 오른쪽 24, 메시지 간격 20
+    // 오른쪽 24 = 내용 여백 8 + 스크롤바 자리 16 (스크롤바 4px이 오른쪽 끝에서 8px 안쪽에 보임)
     &__messages {
-        padding: 20px var(--space-16) var(--space-8);
+        padding: 20px 8px 20px 20px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 20px;
     }
     &__msg {
         display: flex;
@@ -250,39 +437,50 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         flex-direction: column;
         gap: var(--space-8);
     }
+    // 피그마 말풍선: padding 10 14, 본문 14/22
     &__bubble {
-        padding: 11px 14px;
-        border-radius: 16px;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 22px;
+        letter-spacing: 0.05px;
         word-break: keep-all;
         overflow-wrap: anywhere;
-        p + p { margin-top: 2px; }
     }
+    // 유형=AI: 흰 말풍선 + 테두리, 왼쪽 위만 4px
     &__msg--bot &__bubble {
-        background: var(--color-background);
-        border-top-left-radius: 4px;
+        background: #fdfdfd;
+        border: 1px solid #e2e2e2;
+        border-radius: 4px 16px 16px 16px;
+        color: #222;
         strong { color: $red; }
     }
+    // 유형=사용자: #222, 오른쪽 아래만 4px
     &__msg--user &__bubble {
-        background: $black;
-        color: var(--color-on-dark);
-        border-top-right-radius: 4px;
+        background: #222;
+        color: #fdfdfd;
+        border-radius: 16px 16px 4px 16px;
     }
 
+    // AI 아바타 (소: 28)
     &__avatar {
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
         flex-shrink: 0;
-        border-radius: 50%;
-        background: var(--color-background);
+        border-radius: 14px;
+        border: 1px solid #e2e2e2;
+        background: #fdfdfd;
         display: grid;
         place-items: center;
-        img { height: 21px; width: auto; }
+        img { height: 14px; width: auto; }
     }
 
-    &__typing {
+    // 유형=AI 입력 중: 56 x 28, 점 3개 간격 4
+    &__msg--bot &__typing {
         display: flex;
-        gap: var(--space-4);
-        padding: 14px var(--space-16);
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+        padding: 10px 14px;
         i {
             width: 6px;
             height: 6px;
@@ -294,100 +492,216 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
     }
 
-    // 사이즈 추천 카드
-    &__size-card {
-        position: relative;
-        overflow: hidden;
-        background: $black;
-        color: var(--color-on-dark);
-        border-radius: 16px;
-        padding: 18px;
-        // 와이어프레임처럼 카드 높이의 약 3/4 크기로 오른쪽에 배치
-        .mark {
-            position: absolute;
-            right: 2px;
-            top: 7%;
-            height: 75%;
-            width: auto;
-            opacity: 0.55;
-            pointer-events: none;
-        }
-        .eyebrow {
-            position: relative;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            color: $red;
-        }
-        strong {
-            display: block;
-            font-size: 20px;
-            font-weight: 800;
-            margin-top: 2px;
-        }
-        .tagline {
-            position: relative;
-            margin-top: var(--space-4);
-            font-size: 13px;
-            color: #c9ccd1;
-        }
-        dl {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--space-8);
-            margin-top: 14px;
-            padding-top: var(--space-12);
-            border-top: var(--border-width) solid rgba(255, 255, 255, 0.15);
-        }
-        dt { font-size: 10px; color: #9a9ea5; }
-        dd { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    // 메시지 안에 카드가 있으면 말풍선 폭 제한 없이 넓게 (피그마: 아바타 옆 332px)
+    &__content--wide {
+        flex: 1;
+        max-width: none;
+        gap: 12px;
     }
 
-    // 상품 카드 가로 스크롤
+    // 챗봇 · 추천 바이크 카드 (가장 추천하는 바이크 1대)
+    &__bike-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #fdfdfd;
+        border: 1px solid #e2e2e2;
+        border-radius: 16px;
+        color: #222 !important;
+        transition: border-color 0.2s;
+        &:is(a):hover { border-color: #c4c4c4; }
+
+        // 바이크 이미지 (112 높이) - 사진 비율이 상품마다 달라도 바이크 전체가 잘리지 않고 칸 안에 들어오게
+        .photo {
+            position: relative;
+            height: 112px;
+            overflow: hidden;
+            background: #f1f1f1;
+            img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                padding: 10px 0 8px;
+                object-fit: contain;
+                mix-blend-mode: multiply; // 흰 배경 사진을 회색 칸에 자연스럽게
+                &[data-own-bg="true"] { mix-blend-mode: normal; } // 이미 회색 배경인 사진은 그대로
+                pointer-events: none;
+            }
+        }
+        // AI 추천 칩
+        .chip {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: $red;
+            color: #fdfdfd;
+            font-size: 12px;
+            line-height: 18px;
+            letter-spacing: 0.2px;
+        }
+        // 바이크 정보
+        .info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px;
+        }
+        .model {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            strong {
+                font-family: var(--font-display);
+                font-style: italic;
+                font-weight: 700;
+                font-size: 24px;
+                line-height: 30px;
+                color: #222;
+            }
+            p {
+                font-size: 14px;
+                line-height: 22px;
+                letter-spacing: 0.05px;
+                color: #6f6f6f;
+            }
+        }
+        // 사양: 추천 사이즈 | 권장 키 | 시작가
+        .specs {
+            display: flex;
+            align-items: center;
+            padding: 9px 0;
+            background: #f5f5f5;
+            border-radius: 10px;
+            // 피그마: 높이 56 (위아래 9 + 항목 16 + 간격 2 + 값 20), 칸 좌우 여백 10
+            // 칸 너비는 내용 길이만큼 확보한 뒤 남는 공간을 나눠 가짐 → 값이 구분선을 넘지 않음
+            > div {
+                position: relative;
+                flex: 1 1 auto;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                padding: 0 10px;
+                // 구분선 1 x 28
+                & + div::before {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    top: 50%;
+                    width: 1px;
+                    height: 28px;
+                    margin-top: -14px;
+                    background: #e2e2e2;
+                }
+            }
+            dt {
+                font-size: 12px;
+                font-weight: 500;
+                line-height: 16px;
+                letter-spacing: 0.3px;
+                color: #6f6f6f;
+                white-space: nowrap;
+            }
+            dd {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 14px;
+                line-height: 20px;
+                letter-spacing: 1.1px;
+                color: #222;
+                white-space: nowrap;
+                &.accent { color: $red; }
+            }
+        }
+    }
+
+    // 챗봇 · 추천 바이크 미니 카드 (128 x 126) - 스크롤바 없이 마우스로 끌어서 넘김
     &__products {
         display: flex;
-        gap: var(--space-8);
+        gap: 8px;
         overflow-x: auto;
-        padding-bottom: var(--space-4);
-        width: calc(100% + 40px);
-        scrollbar-width: thin;
-        li { flex: 0 0 132px; }
-        a {
-            display: block;
-            height: 100%;
-            background: var(--color-background);
-            border-radius: 12px;
-            overflow: hidden;
-            transition: transform 0.2s $ease;
-            &:hover { transform: translateY(-2px); }
+        overscroll-behavior-x: contain;
+        width: 100%; // 피그마: 추천 카드 오른쪽 끝에서 잘림
+        scrollbar-width: none;
+        cursor: grab;
+        user-select: none;
+        &::-webkit-scrollbar { display: none; }
+        &[data-dragging="true"] {
+            cursor: grabbing;
+            a { pointer-events: none; }
         }
-        img {
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            object-fit: contain;
-            background: var(--color-background);
-            padding: 6px;
+        li { flex: 0 0 128px; min-width: 0; }
+        a {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            background: #fdfdfd;
+            border: 1px solid #e2e2e2;
+            border-radius: 12px;
+            color: #222 !important;
+            transition: border-color 0.2s;
+            &:hover { border-color: #c4c4c4; }
+        }
+        // 바이크 이미지 (64 높이) - 바이크 전체가 칸 안에 들어오게
+        .photo {
+            display: block;
+            height: 64px;
+            overflow: hidden;
+            background: #f1f1f1;
+            img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                padding: 6px 8px 4px;
+                object-fit: contain;
+                mix-blend-mode: multiply; // 흰 배경 사진을 회색 칸에 자연스럽게
+                &[data-own-bg="true"] { mix-blend-mode: normal; } // 이미 회색 배경인 사진은 그대로
+                pointer-events: none;
+            }
+        }
+        .meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px 10px 12px;
         }
         .name {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
             font-size: 12px;
-            line-height: 1.35;
-            padding: 6px 10px 0;
-            min-height: 38px;
+            line-height: 18px;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .price {
-            display: block;
-            font-size: 12px;
+            font-family: var(--font-display);
             font-weight: 700;
-            padding: var(--space-4) 10px 10px;
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 1.2px;
+            color: #222;
+            // 할인=있음 (카드 높이 144): 정가 취소선 / 할인율(레드) + 할인가
+            &.sale {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
             del {
-                display: block;
                 font-weight: 400;
-                color: $gray;
-                font-size: 11px;
+                color: #6f6f6f;
+            }
+            .now {
+                display: flex;
+                gap: 3px;
+                letter-spacing: 1px; // 천만 원대 가격도 한 줄(108px)에 들어가도록 살짝 좁힘
+                white-space: nowrap;
+            }
+            em {
+                font-style: normal;
+                color: $red;
             }
         }
     }
@@ -433,21 +747,28 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 8px;
+        // 피그마 다음 행동 버튼(높이 36): 기본은 보조(테두리), 호버하면 기본(Primary Red)
         button {
-            padding: var(--space-8) 14px;
-            border-radius: 999px;
-            border: var(--border-width) solid var(--color-border);
-            background: var(--color-background);
-            font-size: 13px;
-            transition: border-color 0.2s, background 0.2s;
-            &:hover { border-color: $black; }
-            &[data-primary="true"] {
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            border-radius: 18px;
+            border: 1px solid #c4c4c4;
+            background: #fdfdfd;
+            color: #222 !important;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 18px;
+            white-space: nowrap;
+            transition: border-color 0.2s, background 0.2s, color 0.2s;
+            &:hover,
+            &:focus-visible {
                 background: $red;
                 border-color: $red;
-                color: var(--color-on-dark);
-                font-weight: 700;
-                &:hover { background: #8c0000; }
+                color: #fdfdfd !important;
             }
         }
     }
@@ -455,45 +776,53 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     // ----- 입력 -----
     &__input {
         flex: none;
-        padding: 14px var(--space-16) var(--space-12);
-        background: var(--color-background);
-        border-top: var(--border-width) solid $line;
+        padding: 12px 16px;
+        background: #fdfdfd;
+        border-top: 1px solid #e2e2e2;
         > p {
-            margin-top: var(--space-8);
+            margin: 8px -6px 0; // 웹폰트 폭 차이로 한 줄을 넘지 않도록 좌우 여백을 살짝 사용
+            white-space: nowrap;
             text-align: center;
-            font-size: 11px;
-            color: #9a9ea5;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 16px;
+            letter-spacing: 0.3px;
+            color: #6f6f6f;
         }
     }
+    // 입력창 (48, #F5F5F5, radius 24) + 보내기(36, #A80000)
     &__field {
+        height: 48px;
         display: flex;
         align-items: center;
-        border: 1.5px solid var(--color-border);
-        border-radius: 999px;
-        padding: var(--space-4) var(--space-4) var(--space-4) 18px;
-        transition: border-color 0.2s;
-        &:focus-within { border-color: $black; }
+        justify-content: space-between;
+        border-radius: 24px;
+        background: #f5f5f5;
+        padding: 6px 6px 6px 18px;
         input {
             flex: 1;
             min-width: 0;
             border: none;
             outline: none;
             font-size: 14px;
-            height: 40px;
+            line-height: 22px;
+            letter-spacing: 0.05px;
+            color: #222;
             background: transparent;
+            &::placeholder { color: #6f6f6f; }
         }
         button {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             flex: none;
             border: none;
-            border-radius: 50%;
+            border-radius: 18px;
             background: $red;
-            color: var(--color-on-dark);
+            color: #fdfdfd !important;
             display: grid;
             place-items: center;
-            transition: background 0.2s, transform 0.2s;
-            &:disabled { background: #dadde1; cursor: default; }
+            transition: transform 0.2s;
+            &:disabled { cursor: default; }
             &:not(:disabled):hover { transform: scale(1.05); }
         }
     }
@@ -508,18 +837,16 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     @media (max-width: 600px) {
         right: 16px;
         bottom: 16px;
-        &__launcher {
-            height: 52px;
-            padding: 0 6px;
-            .label { display: none; } // 모바일은 아이콘만
-        }
         &__window {
             position: fixed;
             inset: 0;
             width: auto;
             height: 100dvh;
             border-radius: 0;
+            box-shadow: none;
         }
+        &__head-btns .close { display: grid !important; }
+        &__input > p { white-space: normal; }
         &[data-open="true"] &__launcher { display: none; }
     }
 }
