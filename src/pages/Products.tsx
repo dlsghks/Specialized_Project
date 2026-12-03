@@ -4,6 +4,7 @@ import { Check, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "../components/products/ProductCard";
 import { bikes, equipment, formatProductPrice, products as allProducts, saleProducts } from "../data/products";
 import { saleEquipmentDisciplines } from "../data/saleListings";
+import { findProducts } from "../data/productSearch";
 import type { Product } from "../data/productTypes";
 import { customizeParts, partSteps } from "./customizeParts";
 import "../styles/pages/catalog/Products.scss";
@@ -90,7 +91,7 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
     }) : equipment;
     const products = isSale ? saleProducts : isEquipment ? availableEquipment : query ? allProducts : bikes;
     const title = isSale ? "특별혜택" : query ? "상품 검색 결과" : isEquipment ? equipmentDiscipline?.label ?? "장비" : category === "액티브" ? "시티 자전거" : model ? `${model} 시리즈` : category ? `${category} 자전거` : group === "E-Bikes" ? "전기 자전거" : "자전거";
-    const searchTerms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const search = query ? findProducts(query, products) : null;
     const [filterOpen, setFilterOpen] = useState(false);
     const [sort, setSort] = useState<Sort>("추천순");
     const [sortOpen, setSortOpen] = useState(false);
@@ -117,12 +118,9 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
         setComparisonCollapsed(false);
     };
     const categoryOptions = [...new Set(products.map(({ category }) => category))];
-    const filtered = products.filter((product) => {
-        const description = [product.name, product.category, product.model, product.detail, product.group].join(" ").toLocaleLowerCase();
-        return searchTerms.every((term) => description.includes(term)) && Object.entries(filters).every(
-            ([key, options]) => options.length === 0 || options.some((option) => matchesFilter(product, key, option)),
-        );
-    });
+    const filtered = (search?.products ?? products).filter((product) => Object.entries(filters).every(
+        ([key, options]) => options.length === 0 || options.some((option) => matchesFilter(product, key, option)),
+    ));
     const toggleFilter = (key: string, option: string) => {
         setFilters((current) => {
             const options = current[key] ?? [];
@@ -168,10 +166,11 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
     const pages = Math.ceil(sorted.length / pageSize);
 
     return (
-        <section className="catalog" data-comparing={comparison.length > 0 && !comparisonCollapsed} aria-labelledby="catalog-title">
+        <section className="catalog" data-search={Boolean(query)} data-comparing={comparison.length > 0 && !comparisonCollapsed} aria-labelledby="catalog-title">
             <header className="catalog__heading">
                 <p><Link to="/">홈</Link> / {title}</p>
                 <h1 id="catalog-title">{title} <small>({filtered.length})</small></h1>
+                {search?.correction && <p className="catalog__search-correction">‘{query}’ 대신 ‘{search.correction}’ 검색 결과를 보여드려요.</p>}
                 {isSale && <p>공식몰 11월 30일 기준. 최신 가격과 재고는 공식몰에서 확인할 수 있습니다.</p>}
                 <p>{query ? `“${query}” 검색 결과입니다.` : isSale ? "할인 중인 자전거, 부품과 라이딩 장비를 둘러보세요." : isEquipment ? "라이딩에 필요한 장비를 둘러보세요." : "라이딩 스타일에 맞는 자전거를 찾아보세요."}</p>
             </header>
