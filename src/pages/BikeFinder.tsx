@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, RotateCcw, X } from "lucide-react";
 import { getAccountUser, saveAccountEntry } from "../data/accountActivity";
 import { bikes, formatProductPrice } from "../data/products";
@@ -105,6 +105,9 @@ function getRecommendation(answers: Answers) {
 export const BikeFinder = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
+    const [params] = useSearchParams();
+    const source = params.get("from");
+    const accountReturn = source === "account-finder" ? "/mypage?section=finder" : source === "account" ? "/mypage" : null;
     const [answers, setAnswers] = useState<Answers>({});
     const [index, setIndex] = useState(0);
     const [screen, setScreen] = useState<Screen>("questions");
@@ -177,8 +180,8 @@ export const BikeFinder = () => {
             style={{ backgroundImage: `linear-gradient(180deg, #1010109c, #10101080 40%, #101010e0), url("${images + background}")` }}>
             <header className="bike-finder__top">
                 <div><img src={images + "home/hero-specialized-mark.png"} alt="" /> BIKE ADVISOR</div>
-                <Link to="/#ride-finder" aria-label="자전거 추천 닫기" onClick={(event) => {
-                    if (state?.returnViaHistory === true && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                <Link to={accountReturn ?? "/#ride-finder"} replace={accountReturn !== null} aria-label="자전거 추천 닫기" onClick={(event) => {
+                    if (!accountReturn && state?.returnViaHistory === true && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                         event.preventDefault();
                         navigate(-1);
                     }
