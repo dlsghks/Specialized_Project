@@ -1,8 +1,8 @@
 .footer-info {
     max-width: 960px;
     margin-inline: auto;
-    padding: clamp(48px, 7vw, 100px) clamp(20px, 4vw, 48px);
-    color: #111;
+    padding: clamp(var(--space-48), 7vw, var(--space-80)) var(--grid-margin);
+    color: var(--color-text);
     line-height: 1.65;
 
     h1 {
@@ -11,12 +11,12 @@
     }
 
     h2 {
-        margin-bottom: .5rem;
+        margin-bottom: var(--space-8);
         font-size: 1.25rem;
     }
 
     p {
-        color: #4b4b4b;
+        color: var(--color-text-secondary);
     }
 }
 
@@ -24,7 +24,7 @@
 .footer-info__action {
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
+    gap: var(--space-8);
 }
 
 .footer-info__back:hover {
@@ -33,8 +33,8 @@
 
 .footer-info__header {
     margin-top: 1.75rem;
-    padding-bottom: 2rem;
-    border-bottom: 2px solid #d71920;
+    padding-bottom: var(--space-32);
+    border-bottom: 2px solid var(--color-primary);
 
     p {
         margin-top: .875rem;
@@ -42,17 +42,17 @@
 }
 
 .footer-info__section {
-    padding-block: 1.5rem;
-    border-bottom: 1px solid #ddd;
+    padding-block: var(--space-24);
+    border-bottom: var(--border-width) solid var(--color-border-light);
 }
 
 .footer-info__action,
 .footer-info__calculator button {
-    padding: .75rem 1rem;
-    border: 1px solid #111;
+    padding: var(--space-12) var(--space-16);
+    border: var(--border-width) solid var(--color-text);
     border-radius: 4px;
-    background: #111;
-    color: #fff;
+    background: var(--color-text);
+    color: var(--color-on-dark);
 }
 
 .footer-info__action {
@@ -63,8 +63,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: .75rem;
-    padding-block: 1.5rem;
+    gap: var(--space-12);
+    padding-block: var(--space-24);
 
     label {
         display: grid;
@@ -73,8 +73,8 @@
 
     input {
         width: 10rem;
-        padding: .75rem;
-        border: 1px solid #777;
+        padding: var(--space-12);
+        border: var(--border-width) solid var(--color-text-secondary);
         border-radius: 4px;
     }
 

@@ -6,8 +6,8 @@
     align-items: end;
     min-height: calc(100vh - var(--site-header-height));
     min-height: calc(100svh - var(--site-header-height));
-    padding: 2rem 1rem clamp(2rem, 9svh, 6rem);
-    background: #151515;
+    padding: var(--space-32) var(--space-16) clamp(var(--space-32), 9svh, 6rem);
+    background: var(--color-text);
 
     &::before {
         position: absolute;
@@ -31,9 +31,9 @@
 .customize-intro__content {
     display: grid;
     justify-items: center;
-    gap: clamp(1rem, 3svh, 1.75rem);
+    gap: clamp(var(--space-16), 3svh, 1.75rem);
     max-width: 52rem;
-    color: #fff;
+    color: var(--color-on-dark);
     text-align: center;
     word-break: keep-all;
 
@@ -49,23 +49,23 @@
     place-items: center;
     min-height: 3.5rem;
     padding: .85rem clamp(1.1rem, 4vw, 2.25rem);
-    border: 1px solid #fff;
+    border: var(--border-width) solid var(--color-on-dark);
     border-radius: 2px;
-    background: #fff;
-    color: #111;
+    background: var(--color-background);
+    color: var(--color-text);
     font-size: clamp(1rem, 2.2vw, 1.25rem);
     font-weight: 700;
     text-align: center;
     word-break: keep-all;
 
     &:hover {
-        border-color: #a80000;
-        background: #a80000;
-        color: #fff;
+        border-color: var(--color-primary);
+        background: var(--color-primary);
+        color: var(--color-on-dark);
     }
 
     &:focus-visible {
-        outline: 2px solid #fff;
+        outline: 2px solid var(--color-on-dark);
         outline-offset: 5px;
     }
 }

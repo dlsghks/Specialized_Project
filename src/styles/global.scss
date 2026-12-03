@@ -1,3 +1,5 @@
+@use "design-tokens";
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -11,9 +13,16 @@ html {
 }
 
 body {
-    font-family: Arial, sans-serif;
-    color: #111;
-    background-color: #fff;
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    line-height: var(--type-body-leading);
+    color: var(--color-text);
+    background-color: var(--color-background);
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    line-height: 1.2;
 }
 
 a {
@@ -59,7 +68,7 @@ img {
 }
 
 .site-header {
-    --site-header-gutter: clamp(8px, 3vw, 40px);
+    --site-header-gutter: var(--grid-margin);
     --site-header-icon-height: 40px;
     position: fixed;
     inset: 0 0 auto;
@@ -68,10 +77,10 @@ img {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    padding: 10px var(--site-header-gutter);
-    gap: 4px;
-    background: #111;
-    color: #fff;
+    padding: var(--space-8) max(var(--site-header-gutter), (100% - var(--content-max-width)) / 2);
+    gap: var(--space-4);
+    background: var(--color-text);
+    color: var(--color-on-dark);
 
     .logo img {
         width: clamp(76px, 30vw, 193px);
@@ -116,10 +125,10 @@ img {
     place-items: center;
     min-width: 17px;
     height: 17px;
-    padding: 0 4px;
+    padding: 0 var(--space-4);
     border-radius: 999px;
-    background: #a80000;
-    color: #fff;
+    background: var(--color-primary);
+    color: var(--color-on-dark);
     font-size: 10px;
     font-weight: 700;
     line-height: 1;
