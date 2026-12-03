@@ -164,7 +164,31 @@ html:has(.site-navigation[open]) { overflow: hidden; }
     &:hover { color: var(--menu-red); }
 }
 
-.site-navigation__categories, @keyframes site-menu-enter {
+.site-navigation__categories {
+    h2 { font-size: 32px; letter-spacing: -.045em; }
+}
+
+.site-navigation__categories {
+    margin-top: 68px;
+
+    ul { margin-top: var(--space-32); border-top: var(--border-width) solid var(--menu-line); }
+    li { border-bottom: var(--border-width) solid var(--menu-line); }
+    :is(a, button) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 67px;
+        font-size: 20px;
+        font-weight: 600;
+
+        &:hover { color: var(--menu-red); }
+    }
+    svg { width: 18px; height: 18px; color: var(--menu-red); }
+}
+
+
+@keyframes site-menu-enter {
     from { transform: translateX(-100%); }
     to { transform: translateX(0); }
 }
