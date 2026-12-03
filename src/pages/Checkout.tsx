@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { PhoneInput } from "../components/forms/PhoneInput";
 import { OrderItems, OrderPage, OrderTotals } from "../components/commerce/OrderFlow";
 import {
     amountInWon, calculateTotals, CartChangedError, confirmDemoOrder, createOrderId, demoCoupon, demoPoints,
@@ -99,8 +100,8 @@ export function Checkout() {
                                         onChange={(event) => setContact({ ...contact, recipient: event.target.value })} />
                                 </label>
                                 <label className="order-field">연락처
-                                    <input required type="tel" inputMode="numeric" pattern="[0-9]{9,11}" placeholder="휴대폰 번호 (숫자만)"
-                                        value={contact.phone} onChange={(event) => setContact({ ...contact, phone: event.target.value })} />
+                                    <PhoneInput required autoComplete="tel" pattern="[0-9]{2,3}-[0-9]{3,4}-[0-9]{4}" placeholder="010-0000-0000"
+                                        value={contact.phone} onValueChange={(phone) => setContact({ ...contact, phone })} />
                                 </label>
                             </div>
                             {fulfillment === "delivery" ? (

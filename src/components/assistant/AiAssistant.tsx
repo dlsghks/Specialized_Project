@@ -104,7 +104,7 @@ export const AiAssistant = () => {
 
     const runAction = (a: ChatAction) => {
         if (a.kind === "say") return send(a.value);
-        navigate(a.value);
+        navigate(a.value, { state: a.value === "/bike-finder" ? { returnViaHistory: true } : undefined });
         closeOnMobile();
     };
 

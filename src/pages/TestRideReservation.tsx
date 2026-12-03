@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getAccountUser, saveAccountEntry } from "../data/accountActivity";
+import { PhoneInput } from "../components/forms/PhoneInput";
+import { isContactPhone } from "../utils/contactPhone";
 import { bikes } from "../data/products";
 import "../styles/pages/TestRideReservation.scss";
 
 const models = bikes.filter(b => b.id === "roubaix-sl8-comp" || b.id === "4293534");
 const steps = ["모델 · 사이즈 선택", "매장 · 일정 선택", "예약자 정보"];
 const times = ["10:00", "11:00", "13:00", "14:00", "15:00", "16:00"];
-function formatPhone(value: string) {
-    const digits = value.replace(/\D/g, "").slice(0, 11);
-    return [digits.slice(0, 3), digits.slice(3, 7), digits.slice(7)].filter(Boolean).join("-");
-}
 const demoUnavailableDays = new Set([7, 14, 21]);
 const demoBooked = new Set(["11:00", "15:00"]);
 const demoSoldOut: Record<string, string[]> = { "4293534": ["58"], "roubaix-sl8-comp": ["44"] };
@@ -36,7 +34,7 @@ export const TestRideReservation = () => {
     const today = new Date(); today.setHours(0,0,0,0);
     const days = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
     const dateKey = (d:number) => [month.getFullYear(),String(month.getMonth()+1).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
-    const phoneValid = /^\d{3}-\d{4}-\d{4}$/.test(phone);
+    const phoneValid = isContactPhone(phone);
     const ready = step===0 ? !!model && sizes.some(s=>String(s.value)===size && s.available) : step===1 ? !!store&&!!date&&!!time&&!demoUnavailableDays.has(Number(date.slice(-2)))&&!demoBooked.has(time) : !!name.trim()&&phoneValid&&consent;
     const bookingSaved = useRef(false);
     const [saveError, setSaveError] = useState("");
@@ -73,7 +71,7 @@ export const TestRideReservation = () => {
                     <div className="test-ride__basic-heading"><h3>기본 정보</h3><small><em>*</em> 필수 입력</small></div>
                     <div className="test-ride__identity">
                         <label><span>이름 <em>*</em></span><input required autoComplete="name" placeholder="홍길동" value={name} onChange={e=>setName(e.target.value)} /></label>
-                        <label><span>연락처 <em>*</em></span><input required type="tel" autoComplete="tel" inputMode="numeric" maxLength={13} placeholder="010-0000-0000" value={phone} aria-invalid={!!phone&&!phoneValid} onChange={e=>setPhone(formatPhone(e.target.value))} />{phone&&!phoneValid?<small className="test-ride__error" role="alert">연락처 숫자 11자리를 입력해 주세요.</small>:<small>숫자만 입력하면 하이픈(-)이 자동으로 추가됩니다.</small>}</label>
+                        <label><span>연락처 <em>*</em></span><PhoneInput required autoComplete="tel" placeholder="010-0000-0000" value={phone} aria-invalid={!!phone&&!phoneValid} onValueChange={setPhone} />{phone&&!phoneValid?<small className="test-ride__error" role="alert">연락처 번호를 확인해 주세요.</small>:<small>숫자만 입력하면 하이픈(-)이 자동으로 추가됩니다.</small>}</label>
                     </div>
                     <div className="test-ride__request"><label><span>요청 사항 <small>(선택)</small></span><textarea value={memo} onChange={e=>setMemo(e.target.value)} rows={4} placeholder="매장에 전달할 내용을 입력해 주세요."/></label></div>
                     <label className="test-ride__consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> 가상 예약임을 확인했습니다.</label>
