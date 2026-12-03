@@ -1,8 +1,8 @@
 .account-login {
     display: grid;
-    gap: 1rem;
-    width: min(100% - 2rem, 28rem);
-    margin: clamp(3rem, 8vw, 7rem) auto;
+    gap: var(--space-16);
+    width: min(var(--content-width), 28rem);
+    margin: clamp(var(--space-48), 8vw, 7rem) auto;
     text-align: center;
 
     h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
@@ -10,13 +10,13 @@
     button {
         min-height: 3rem;
         border: 0;
-        background: #a80000;
-        color: #fff;
+        background: var(--color-primary);
+        color: var(--color-on-dark);
         font-weight: 700;
 
-        &:disabled { background: #eee; color: #555; }
+        &:disabled { background: var(--color-background-light); color: var(--color-text-secondary); }
     }
 
     a { justify-self: center; text-decoration: underline; }
-    [role="alert"] { color: #a80000; }
+    [role="alert"] { color: var(--color-primary); }
 }
