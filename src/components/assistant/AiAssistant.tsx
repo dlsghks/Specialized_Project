@@ -1,6 +1,6 @@
 // 우측 하단 플로팅 AI 라이드 어시스턴트
 // 다른 코드에 영향을 주지 않도록 이 폴더 + styles/components/assistant 안에서만 동작합니다.
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, X } from "lucide-react";
 import { useShop } from "../../data/commerce";
@@ -122,24 +122,22 @@ export const AiAssistant = () => {
         listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
     }, [messages, typing]);
 
+    const closeAssistant = useCallback(() => {
+        setOpen(false);
+        setMenuOpen(false);
+        setConfirmOpen(false);
+    }, []);
+
     // 열릴 때 입력창 포커스, ESC로 닫기
     useEffect(() => {
         if (!open) return;
         inputRef.current?.focus();
-        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeAssistant();
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [open]);
+    }, [open, closeAssistant]);
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
-
-    // 더보기 메뉴: 바깥을 누르거나 ESC를 누르면 닫힘, 대화창이 닫히면 같이 닫힘
-    useEffect(() => {
-        if (!open) {
-            setMenuOpen(false);
-            setConfirmOpen(false);
-        }
-    }, [open]);
 
     // 확인 팝업: 열리면 [취소]에 포커스, ESC는 팝업만 닫음
     const cancelRef = useRef<HTMLButtonElement>(null);
@@ -207,7 +205,7 @@ export const AiAssistant = () => {
     };
 
     const closeOnMobile = () => {
-        if (window.innerWidth < 600) setOpen(false);
+        if (window.innerWidth < 600) closeAssistant();
     };
 
     const runAction = (a: ChatAction) => {
@@ -281,7 +279,7 @@ export const AiAssistant = () => {
                                 </div>
                             )}
                         </div>
-                        <button type="button" className="close" onClick={() => setOpen(false)} title="닫기" aria-label="닫기">
+                        <button type="button" className="close" onClick={closeAssistant} title="닫기" aria-label="닫기">
                             <X size={20} />
                         </button>
                     </div>
@@ -488,7 +486,7 @@ export const AiAssistant = () => {
             <button
                 type="button"
                 className="ai-assistant__launcher"
-                onClick={() => setOpen(!open)}
+                onClick={() => open ? closeAssistant() : setOpen(true)}
                 aria-label={open ? "AI 어시스턴트 닫기" : "AI 어시스턴트 열기"}
                 aria-expanded={open}
             >
