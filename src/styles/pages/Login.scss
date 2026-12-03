@@ -1,22 +1,181 @@
-.account-login {
+.account-access {
     display: grid;
-    gap: var(--space-16);
-    width: min(var(--content-width), 28rem);
-    margin: clamp(var(--space-48), 8vw, 7rem) auto;
-    text-align: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: min(760px, calc(100svh - var(--site-header-height)));
+    background: var(--color-background);
+}
 
-    h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+.account-access__visual {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    isolation: isolate;
+    min-width: 0;
+    padding: var(--space-48) var(--grid-margin);
+    overflow: hidden;
+    background: var(--color-ui);
+    color: var(--color-on-dark);
 
-    button {
-        min-height: 3rem;
-        border: 0;
-        background: var(--color-primary);
-        color: var(--color-on-dark);
-        font-weight: 700;
-
-        &:disabled { background: var(--color-background-light); color: var(--color-text-secondary); }
+    > img, &::after {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
     }
 
-    a { justify-self: center; text-decoration: underline; }
+    > img { z-index: -2; object-fit: cover; object-position: 53% center; }
+    &::after { z-index: -1; content: ""; background: linear-gradient(0deg, #000b, transparent 72%); }
+    span {
+        display: block;
+        font: italic 900 var(--type-display-medium)/.95 var(--font-display);
+        letter-spacing: -.025em;
+    }
+}
+
+.account-access__mark {
+    width: 148px;
+    margin-bottom: var(--space-24);
+}
+
+.account-access__panel {
+    display: grid;
+    place-items: center;
+    padding: var(--space-48) var(--grid-margin);
+}
+
+.account-access__content {
+    width: min(100%, 420px);
+    min-width: 0;
+
+    h1 { margin: var(--space-24) 0 var(--space-8); font-size: var(--type-heading-1); letter-spacing: -.045em; }
+    p { font-size: .9rem; color: var(--color-text-secondary); }
+    a:hover { text-decoration: underline; }
+}
+
+.account-access__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    font-size: .875rem;
+    color: var(--color-text-secondary);
+}
+
+.account-access__form {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-32);
+
+    label { font-size: .875rem; font-weight: 700; }
+    label:not(:first-child) { margin-top: var(--space-8); }
+    input {
+        width: 100%;
+        min-width: 0;
+        min-height: var(--space-48);
+        padding: var(--space-12) var(--space-16);
+        border: var(--border-width) solid var(--color-border);
+        background: var(--color-background);
+        color: var(--color-text);
+    }
+
+    .account-access__error { color: var(--color-primary); }
+}
+
+.account-access__password {
+    position: relative;
+
+    input { padding-inline-end: var(--space-48); }
+    button {
+        position: absolute;
+        inset: 0 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: var(--space-48);
+        border: 0;
+        background: transparent;
+        color: var(--color-ui-secondary);
+    }
+}
+
+.account-access__primary, .account-access__google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    width: 100%;
+    min-height: var(--space-48);
+    padding: var(--space-12) var(--space-16);
+    font-weight: 700;
+
+    &:disabled { opacity: .55; cursor: default; }
+}
+
+.account-access__primary {
+    margin-top: var(--space-12);
+    border: var(--border-width) solid var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-dark);
+
+    &:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary), black 16%); }
+}
+
+.account-access__google {
+    border: var(--border-width) solid var(--color-border);
+    background: var(--color-background);
+    color: var(--color-text);
+
+    &:hover:not(:disabled) { background: var(--color-background-light); }
+}
+
+.account-access__divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    margin-block: var(--space-16);
+    color: var(--color-text-secondary);
+    font-size: .8125rem;
+
+    &::before, &::after {
+        content: "";
+        flex: 1;
+        height: var(--border-width);
+        background: var(--color-border-light);
+    }
+}
+
+.account-access__switch {
+    margin-top: var(--space-24);
+    text-align: center;
+
+    a { color: var(--color-primary); font-weight: 700; }
+}
+
+.account-profile {
+    display: grid;
+    gap: var(--space-16);
+    width: min(var(--content-width), 420px);
+    margin: var(--space-64) auto;
+    overflow-wrap: anywhere;
+
+    h1 { font-size: var(--type-heading-1); }
+    a { text-decoration: underline; }
     [role="alert"] { color: var(--color-primary); }
+}
+
+.account-access, .account-profile {
+    :is(a, button, input):focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+}
+
+@media (max-width: 767px) {
+    .account-access { grid-template-columns: minmax(0, 1fr); }
+    .account-access__visual {
+        min-height: clamp(132px, 32vw, 240px);
+        padding: var(--space-16) var(--grid-margin);
+    }
+
+    .account-access__visual > img { object-position: center 55%; }
+    .account-access__mark { width: 100px; margin-bottom: var(--space-8); }
+    .account-access__panel { padding-block: var(--space-32); }
 }
