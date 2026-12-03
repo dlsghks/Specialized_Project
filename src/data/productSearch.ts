@@ -13,7 +13,9 @@ export function matchesProductSearch(product: Product, query: string) {
     return normalize(query).split(/\s+/).every((term) => text.includes(term));
 }
 
-const modelNames = [...new Set(products.flatMap(({ model }) => model ? [model] : []))];
+const modelNames = [...new Set(["Tarmac", "Aethos", "Allez", "Crux", "Diverge", "Roubaix", "Stumpjumper", "Levo", "Vado",
+    ...products.flatMap(({ model }) => model ? [model] : []),
+])];
 
 function isOneEditApart(left: string, right: string) {
     if (Math.abs(left.length - right.length) > 1) return false;
