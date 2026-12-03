@@ -1,10 +1,10 @@
 // AI 라이드 어시스턴트 (우측 하단 플로팅 상담)
 // 모든 스타일은 .ai-assistant 안에만 적용되어 다른 화면에 영향을 주지 않습니다.
-$red: #a80000; // 사이트 포인트 컬러
-$black: #111;
-$line: #e6e8eb;
-$soft: #f4f5f7;
-$gray: #6f737a;
+$red: var(--color-primary); // 사이트 포인트 컬러
+$black: var(--color-text);
+$line: var(--color-border);
+$soft: var(--color-background-light);
+$gray: var(--color-text-secondary);
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 @keyframes ai-assistant-bounce {
@@ -49,9 +49,8 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         border: none;
         border-radius: 999px;
         background: $black;
-        color: #fff !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-        transition: transform 0.25s $ease, box-shadow 0.25s;
+        color: var(--color-on-dark) !important;
+        transition: transform 0.25s $ease;
 
         .label {
             font-weight: 800;
@@ -67,17 +66,16 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
             height: 20px;
             border-radius: 10px;
             background: $red;
-            color: #fff;
+            color: var(--color-on-dark);
             font-size: 11px;
             font-weight: 700;
             display: grid;
             place-items: center;
-            border: 2px solid #fff;
+            border: 2px solid var(--color-on-dark);
             animation: ai-assistant-ping 1.6s ease-out infinite;
         }
         &:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
         }
     }
     &__launcher-icon {
@@ -85,7 +83,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         width: 44px;
         height: 44px;
         border-radius: 50%;
-        background: #fff;
+        background: var(--color-background);
         display: grid;
         place-items: center;
         overflow: hidden;
@@ -114,9 +112,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         bottom: 74px;
         width: 390px;
         height: min(660px, calc(100dvh - 140px));
-        background: #fff;
+        background: var(--color-background);
+        border: var(--border-width) solid var(--color-border);
         border-radius: 20px;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.04);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -136,9 +134,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     // ----- 헤더 -----
     &__head {
         flex: none;
-        padding: 16px 14px 16px 18px;
+        padding: var(--space-16) 14px var(--space-16) 18px;
         background: $black;
-        color: #fff;
+        color: var(--color-on-dark);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -146,7 +144,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__brand {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--space-12);
         img { height: 30px; width: auto; }
         strong { display: block; font-size: 15px; }
         span {
@@ -172,7 +170,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
             border: none;
             border-radius: 50%;
             background: transparent;
-            color: #fff;
+            color: var(--color-on-dark);
             display: grid;
             place-items: center;
             &:hover { background: rgba(255, 255, 255, 0.12); }
@@ -197,19 +195,18 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         align-items: center;
         justify-content: center;
         text-align: center;
-        padding: 32px 24px;
+        padding: var(--space-32) var(--space-24);
         animation: ai-assistant-in 0.4s $ease;
         h3 { font-size: 19px; line-height: 1.45; letter-spacing: -0.02em; }
-        > p { margin-top: 8px; font-size: 13px; color: $gray; }
+        > p { margin-top: var(--space-8); font-size: 13px; color: $gray; }
     }
     &__logo-ring {
         width: 76px;
         height: 76px;
         border-radius: 50%;
-        background: #fff;
+        background: var(--color-background);
         display: grid;
         place-items: center;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
         margin-bottom: 20px;
         img { height: 48px; width: auto; }
     }
@@ -222,13 +219,12 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         button {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-8);
             padding: 11px 20px;
-            border: 1px solid transparent;
+            border: var(--border-width) solid transparent;
             border-radius: 999px;
-            background: #fff;
+            background: var(--color-background);
             font-size: 14px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
             transition: border-color 0.2s, transform 0.2s $ease;
             svg { color: $red; }
             &:hover { border-color: $black; transform: translateY(-1px); }
@@ -236,14 +232,14 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     &__messages {
-        padding: 20px 16px 8px;
+        padding: 20px var(--space-16) var(--space-8);
         display: flex;
         flex-direction: column;
         gap: 14px;
     }
     &__msg {
         display: flex;
-        gap: 8px;
+        gap: var(--space-8);
         animation: ai-assistant-in 0.35s $ease;
         &--user { justify-content: flex-end; }
     }
@@ -252,7 +248,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--space-8);
     }
     &__bubble {
         padding: 11px 14px;
@@ -262,14 +258,13 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         p + p { margin-top: 2px; }
     }
     &__msg--bot &__bubble {
-        background: #fff;
+        background: var(--color-background);
         border-top-left-radius: 4px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
         strong { color: $red; }
     }
     &__msg--user &__bubble {
         background: $black;
-        color: #fff;
+        color: var(--color-on-dark);
         border-top-right-radius: 4px;
     }
 
@@ -278,17 +273,16 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         height: 32px;
         flex-shrink: 0;
         border-radius: 50%;
-        background: #fff;
+        background: var(--color-background);
         display: grid;
         place-items: center;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
         img { height: 21px; width: auto; }
     }
 
     &__typing {
         display: flex;
-        gap: 4px;
-        padding: 14px 16px;
+        gap: var(--space-4);
+        padding: 14px var(--space-16);
         i {
             width: 6px;
             height: 6px;
@@ -305,7 +299,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         position: relative;
         overflow: hidden;
         background: $black;
-        color: #fff;
+        color: var(--color-on-dark);
         border-radius: 16px;
         padding: 18px;
         // 와이어프레임처럼 카드 높이의 약 3/4 크기로 오른쪽에 배치
@@ -333,17 +327,17 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
         .tagline {
             position: relative;
-            margin-top: 4px;
+            margin-top: var(--space-4);
             font-size: 13px;
             color: #c9ccd1;
         }
         dl {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+            gap: var(--space-8);
             margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding-top: var(--space-12);
+            border-top: var(--border-width) solid rgba(255, 255, 255, 0.15);
         }
         dt { font-size: 10px; color: #9a9ea5; }
         dd { font-size: 14px; font-weight: 700; margin-top: 2px; }
@@ -352,19 +346,18 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     // 상품 카드 가로 스크롤
     &__products {
         display: flex;
-        gap: 8px;
+        gap: var(--space-8);
         overflow-x: auto;
-        padding-bottom: 4px;
+        padding-bottom: var(--space-4);
         width: calc(100% + 40px);
         scrollbar-width: thin;
         li { flex: 0 0 132px; }
         a {
             display: block;
             height: 100%;
-            background: #fff;
+            background: var(--color-background);
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
             transition: transform 0.2s $ease;
             &:hover { transform: translateY(-2px); }
         }
@@ -372,7 +365,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
             width: 100%;
             aspect-ratio: 4 / 3;
             object-fit: contain;
-            background: #fff;
+            background: var(--color-background);
             padding: 6px;
         }
         .name {
@@ -389,7 +382,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
             display: block;
             font-size: 12px;
             font-weight: 700;
-            padding: 4px 10px 10px;
+            padding: var(--space-4) 10px 10px;
             del {
                 display: block;
                 font-weight: 400;
@@ -401,10 +394,10 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     // 주문 내역
     &__orders {
-        background: #fff;
+        background: var(--color-background);
         border-radius: 14px;
-        padding: 4px 12px;
-        li + li { border-top: 1px solid $line; }
+        padding: var(--space-4) var(--space-12);
+        li + li { border-top: var(--border-width) solid $line; }
         a {
             display: flex;
             align-items: center;
@@ -442,17 +435,17 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         flex-wrap: wrap;
         gap: 6px;
         button {
-            padding: 8px 14px;
+            padding: var(--space-8) 14px;
             border-radius: 999px;
-            border: 1px solid #d5d8dc;
-            background: #fff;
+            border: var(--border-width) solid var(--color-border);
+            background: var(--color-background);
             font-size: 13px;
             transition: border-color 0.2s, background 0.2s;
             &:hover { border-color: $black; }
             &[data-primary="true"] {
                 background: $red;
                 border-color: $red;
-                color: #fff;
+                color: var(--color-on-dark);
                 font-weight: 700;
                 &:hover { background: #8c0000; }
             }
@@ -462,11 +455,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     // ----- 입력 -----
     &__input {
         flex: none;
-        padding: 14px 16px 12px;
-        background: #fff;
-        border-top: 1px solid $line;
+        padding: 14px var(--space-16) var(--space-12);
+        background: var(--color-background);
+        border-top: var(--border-width) solid $line;
         > p {
-            margin-top: 8px;
+            margin-top: var(--space-8);
             text-align: center;
             font-size: 11px;
             color: #9a9ea5;
@@ -475,9 +468,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__field {
         display: flex;
         align-items: center;
-        border: 1.5px solid #d5d8dc;
+        border: 1.5px solid var(--color-border);
         border-radius: 999px;
-        padding: 4px 4px 4px 18px;
+        padding: var(--space-4) var(--space-4) var(--space-4) 18px;
         transition: border-color 0.2s;
         &:focus-within { border-color: $black; }
         input {
@@ -496,7 +489,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
             border: none;
             border-radius: 50%;
             background: $red;
-            color: #fff;
+            color: var(--color-on-dark);
             display: grid;
             place-items: center;
             transition: background 0.2s, transform 0.2s;
