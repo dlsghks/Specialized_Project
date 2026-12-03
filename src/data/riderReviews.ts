@@ -36,11 +36,16 @@ const sampleRiderReviews = [
     },
 ] as const;
 
-export type RiderReview = { id: string; productId: string; model: string; category: string; rating: number; date: string; title: string; image: string; second?: string; photos?: string[]; body: string; rider: readonly string[]; scores: readonly number[]; fit: string; tags: readonly string[]; helpful: number; author?: string; };
+export type RiderReview = { id: string; productId: string; model: string; category: string; rating: number; date: string; title: string; image: string; second?: string; photos?: string[]; body: string; rider: readonly string[]; scores: readonly number[]; fit: string; tags: readonly string[]; helpful: number; author?: string; ownerId?: string; };
 export const riderReviews: readonly RiderReview[] = sampleRiderReviews;
 export function getRiderReviews(): RiderReview[] {
     try { const items = JSON.parse(localStorage.getItem("specialized-rider-reviews") ?? "[]") as RiderReview[]; return [...items, ...riderReviews]; } catch { return [...riderReviews]; }
 }
 export function saveRiderReview(review: RiderReview) {
     localStorage.setItem("specialized-rider-reviews", JSON.stringify([review, ...getRiderReviews().filter(item => !riderReviews.some(sample => sample.id === item.id))]));
+}
+
+export function removeRiderReview(id: string, uid: string) {
+    const saved = getRiderReviews().filter((item) => !riderReviews.some((sample) => sample.id === item.id));
+    localStorage.setItem("specialized-rider-reviews", JSON.stringify(saved.filter((item) => item.id !== id || item.ownerId !== uid)));
 }
