@@ -190,15 +190,6 @@ export const BikeFinder = () => {
             {(screen === "questions" || screen === "result") && (
                 <progress value={progress} max={steps.length} aria-label="추천 진행률" />
             )}
-            {(screen === "questions" || screen === "result") && (
-                <nav className="bike-finder__navigation" aria-label="추천 단계 이동">
-                    <button type="button" disabled={index === 0 && screen === "questions"} onClick={() => {
-                        if (screen === "result") setScreen("questions");
-                        else setIndex(index - 1);
-                    }}><ArrowLeft size={16} aria-hidden="true" /> 이전 질문</button>
-                    <button type="button" onClick={reset}>다시 시작 <RotateCcw size={15} aria-hidden="true" /></button>
-                </nav>
-            )}
             <div className="bike-finder__content">
                 {screen !== "questions" && screen !== "result" && (
                     <button className="bike-finder__back" type="button" onClick={() => setScreen("result")}>← 추천 결과 돌아가기</button>
@@ -276,6 +267,15 @@ export const BikeFinder = () => {
                     </article>
                 )}
             </div>
+            {(screen === "questions" || screen === "result") && (
+                <nav className="bike-finder__navigation" aria-label="추천 단계 이동">
+                    <button type="button" disabled={index === 0 && screen === "questions"} onClick={() => {
+                        if (screen === "result") setScreen("questions");
+                        else setIndex(index - 1);
+                    }}><ArrowLeft size={16} aria-hidden="true" /> 이전 질문</button>
+                    <button type="button" onClick={reset}>다시 시작 <RotateCcw size={15} aria-hidden="true" /></button>
+                </nav>
+            )}
             <footer className="bike-finder__footer"><span>© Specialized Bicycle Components</span><Link to="/support">고객지원</Link></footer>
         </main>
     );
