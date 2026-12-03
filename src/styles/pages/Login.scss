@@ -48,6 +48,7 @@
 }
 
 .account-access__mark {
+    cursor: pointer;
     position: absolute;
     z-index: 2;
     inset: clamp(28px, 5svh, 54px) auto auto clamp(24px, 2.6vw, 50px);
