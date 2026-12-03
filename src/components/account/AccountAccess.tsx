@@ -96,12 +96,12 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
     }
 
     return (
-        <section className="account-access" aria-labelledby="account-title">
+        <section className="account-access" data-mode={signup ? "signup" : "login"} aria-labelledby="account-title">
             <div className="account-access__visual">
-                <img src="/images/home/find-your-ride.webp" alt="" />
+                <img src={signup ? "/images/products/tarmac-sl9/race-hero.webp" : "/images/home/hero-customization.webp"} alt="" />
                 <div aria-hidden="true">
                     <img className="account-access__mark" src="/images/specialized-logo.svg" alt="" />
-                    <span>FIND YOUR RIDE</span>
+                    <span>{signup ? "FIND YOUR RIDE" : "WELCOME BACK"}</span>
                 </div>
             </div>
             <div className="account-access__panel">
