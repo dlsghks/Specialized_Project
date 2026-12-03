@@ -13,7 +13,7 @@ import { Checkout } from "../pages/Checkout";
 import { OrderComplete } from "../pages/OrderComplete";
 import { Login } from "../pages/Login";
 import { Signup } from "../pages/Signup";
-import { MyPage } from "../pages/MyPage";
+import { AccountWithdrawn, MyPage } from "../pages/MyPage";
 import { OrderDetail } from "../pages/OrderDetail";
 import { Support } from "../pages/Support";
 import { Dealers } from "../pages/Dealers";
@@ -57,6 +57,7 @@ export const AppRoutes = () => {
                 <Route path="login" element={<Login />} />
                 <Route path="signup" element={<Signup />} />
                 <Route path="mypage" element={<MyPage />} />
+                <Route path="mypage/withdrawn" element={<AccountWithdrawn />} />
                 <Route path="mypage/orders/:id" element={<OrderDetail />} />
                 <Route path="support" element={<Support />} />
                 <Route path="info/:slug" element={<FooterPage />} />

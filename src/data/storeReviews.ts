@@ -1,5 +1,5 @@
 import { riderReviewImage } from "./riderReviews";
-export type StoreReview = { id:string; region:string; store:string; visit:string; rating:number; date:string; title:string; body:string; image:string; photos:string[]; scores:number[]; tags:string[]; helpful:number; author?:string; sample?:boolean; };
+export type StoreReview = { id:string; region:string; store:string; visit:string; rating:number; date:string; title:string; body:string; image:string; photos:string[]; scores:number[]; tags:string[]; helpful:number; author?:string; ownerId?:string; sample?:boolean; };
 export const storeReviewList = "/community?tab=store-reviews";
 export const storeReviewPath = (id:string) => "/community/store-reviews/"+id;
 export const storePhotos = ["community/overview/dealer-interior-hero-hd.webp","community/stories/bike-maintenance-checklist.webp"];
@@ -9,3 +9,8 @@ const dates = ["2026-11-20","2026-11-15","2026-11-22","2026-11-18","2026-11-12",
 const sample: StoreReview[] = titles.map((title,i)=>({id:"store-example-"+(i+1),...{store:storeChoices[i===3||i===5?1:i===4||i===6?2:0].name,region:storeChoices[i===3||i===5?1:i===4||i===6?2:0].region},visit:"구매 상담 · 피팅",rating:i===3?4:5,date:dates[i],title,body:"매장에서 자전거의 특징과 사이즈를 상담하고 주행 자세를 비교해 보았습니다. 제품 선택과 관리 방법에 대한 설명을 들을 수 있었어요. (디자인 확인용 예시 후기 · 사진은 매장 및 정비 참고 이미지입니다.)",image:riderReviewImage(storePhotos[0]),photos:storePhotos.map(riderReviewImage),scores:[5,5,4,5],tags:["구매 상담","피팅"],helpful:12,sample:true}));
 export function getStoreReviews(): StoreReview[] {try {return [...JSON.parse(localStorage.getItem("specialized-store-reviews")??"[]") as StoreReview[],...sample];}catch{return sample;}}
 export function saveStoreReview(review:StoreReview){localStorage.setItem("specialized-store-reviews",JSON.stringify([review,...getStoreReviews().filter(r=>!r.sample)]));}
+
+export function removeStoreReview(id: string, uid: string) {
+    const saved = getStoreReviews().filter((item) => !item.sample);
+    localStorage.setItem("specialized-store-reviews", JSON.stringify(saved.filter((item) => item.id !== id || item.ownerId !== uid)));
+}

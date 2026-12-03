@@ -1,3 +1,4 @@
+import { getAccountUser } from "./accountActivity";
 import { useMemo, useSyncExternalStore } from "react";
 import { gearImage, readLegacyGearCart, type GearItem } from "../pages/gearCart";
 
@@ -23,6 +24,7 @@ export const maxQuantity = 99;
 type Totals = { subtotal: number; discount: number; total: number };
 export type Order = {
     id: string;
+    ownerId?: string;
     date: string;
     items: CartItem[];
     shipping: ShippingMethod;
@@ -179,6 +181,7 @@ export function createOrderId() {
 export class CartChangedError extends Error {}
 
 export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
+    const ownerId = (await getAccountUser().catch(() => null))?.uid;
     const state = await updateShop((current) => {
         if (current.orders.some(({ id }) => id === request.id)) return current;
 
@@ -196,6 +199,7 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
 
         const order: Order = {
             id: request.id,
+            ownerId,
             date: new Date().toISOString(),
             items,
             shipping: request.shipping,

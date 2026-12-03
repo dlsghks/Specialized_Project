@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ProductGallery } from "../components/products/ProductGallery";
 import { ProductDetailSections } from "../components/products/ProductDetailSections";
+import { getAccountUser, readAccountList, saveAccountEntry, writeAccountList } from "../data/accountActivity";
 import { addCartItem } from "../data/commerce";
 import { frameColorGallery } from "../data/productColorFraming";
 import { formatProductPrice, products } from "../data/products";
@@ -32,6 +33,43 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const [size, setSize] = useState<ProductSize | null>(null);
     const [purchaseStatus, setPurchaseStatus] = useState<"" | "added" | "error">("");
     const [adding, setAdding] = useState(false);
+    const [wished, setWished] = useState(false);
+    const [wishFeedback, setWishFeedback] = useState("");
+    const detailEntry = { id: product.id, productId: product.id, title: product.name,
+        image: product.image, details: product.category, href: `/products/${product.id}` };
+
+    useEffect(() => {
+        let active = true;
+        void getAccountUser().then((user) => {
+            if (!active || !user) return;
+            setWished(readAccountList(user.uid, "wishlist").some(({ id }) => id === product.id));
+            saveAccountEntry(user.uid, "recent", {
+                id: product.id, productId: product.id, title: product.name, image: product.image,
+                details: product.category, href: `/products/${product.id}`, date: new Date().toISOString(),
+            }, 24);
+        }).catch(() => {});
+        return () => { active = false; };
+    }, [product]);
+
+    async function toggleWishlist() {
+        try {
+            const account = await getAccountUser();
+            if (!account) {
+                navigate("/login", { state: { returnTo: `/products/${product.id}` } });
+                return;
+            }
+            const list = readAccountList(account.uid, "wishlist");
+            if (list.some(({ id }) => id === product.id)) {
+                writeAccountList(account.uid, "wishlist", list.filter(({ id }) => id !== product.id));
+                setWished(false);
+            } else {
+                saveAccountEntry(account.uid, "wishlist", { ...detailEntry, date: new Date().toISOString() });
+                setWished(true);
+            }
+            setWishFeedback("");
+        } catch { setWishFeedback("위시리스트를 변경하지 못했어요."); }
+    }
+
     const geometryPanel = useRef<HTMLDetailsElement>(null);
     const color = colors[colorIndex];
     const sizes = color?.sizes ?? page?.sizes ?? [];
@@ -162,6 +200,8 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding}
                             onClick={() => { void addProduct(true); }}>바로 구매</button>
                     </div>
+                    <button className="product-purchase__wish" type="button" aria-pressed={wished} onClick={() => void toggleWishlist()}>{wished ? "위시리스트에서 빼기" : "위시리스트에 저장"}</button>
+                    {wishFeedback && <p role="alert">{wishFeedback}</p>}
                     {purchaseStatus && (
                         <p className="product-purchase__status" role="status">
                             {purchaseStatus === "added" ? <>장바구니에 담았어요. <Link to="/cart">장바구니 보기</Link></> : "상품을 담지 못했어요. 다시 시도해 주세요."}

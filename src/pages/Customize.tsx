@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
+import { getAccountUser, saveAccountEntry } from "../data/accountActivity";
 import { addCartItem, gearCartId, gearCartItem, removeCartItems, useShop } from "../data/commerce";
 import { studioPhotoProps } from "../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../data/photoFraming";
@@ -140,7 +141,7 @@ export function Customize() {
     const { id } = useParams();
     const { key, state } = useLocation();
     const bike = customizeBikes.find((item) => item.id === id);
-    return bike ? <BikeCustomizer key={bike.id} bike={bike} initialStep={state?.modelSelected ? 2 : 0} draftKey={`specialized-${bike.id}-draft-${key}`} /> : <Link to="/customize">카테고리 선택으로 돌아가기</Link>;
+    return bike ? <BikeCustomizer key={bike.id} bike={bike} initialStep={state?.modelSelected || state?.savedBuild ? 2 : 0} savedBuild={state?.savedBuild} draftKey={`specialized-${bike.id}-draft-${key}`} /> : <Link to="/customize">카테고리 선택으로 돌아가기</Link>;
 }
 
 function SelectionCheck() {
@@ -195,7 +196,7 @@ function DetailOptions({ label, description, count, actions, children }: {
     );
 }
 
-function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; initialStep: number; draftKey: string }) {
+function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: CustomizeBike; initialStep: number; draftKey: string; savedBuild?: Partial<Build> }) {
     const { name: model, sizes, colors, price, parts: catalog } = bike;
     const gear = bike.gear ?? defaultRecommendedGear;
     const navigate = useNavigate();
@@ -203,7 +204,7 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
     const storageKey = `specialized-${bike.id}-build`;
     const [draft] = useState(() => readDraft(draftKey));
     const [categoryId, setCategoryId] = useState(draft?.categoryId ?? bike.categoryId);
-    const [build, setBuild] = useState(() => restoreBuild(draft?.build ?? readBuild(storageKey), sizes, colors, catalog, draft?.confirmedParts));
+    const [build, setBuild] = useState(() => restoreBuild(draft?.build ?? savedBuild ?? readBuild(storageKey), sizes, colors, catalog, draft?.confirmedParts));
     const previewColor = colors[build.color ?? 0];
     const requestedColor = previewColor.image ? previewColor : colors[0];
     const [stageColor, setStageColor] = useState(requestedColor);
@@ -363,8 +364,21 @@ function BikeCustomizer({ bike, initialStep, draftKey }: { bike: CustomizeBike; 
         }
     };
 
-    const save = () => {
+    const save = async () => {
         try {
+            const user = await getAccountUser().catch(() => null);
+            if (user) {
+                const image = requestedColor.image ?? basePhoto;
+                saveAccountEntry(user.uid, "builds", {
+                    id: configuredId, title: model, image, configuration: build, href: `/customize/${bike.id}`,
+                    details: [previewColor.name, build.size !== null ? `사이즈 ${build.size}` : undefined].filter(Boolean).join(" · "),
+                    date: new Date().toISOString(),
+                    cartItem: canAddBike ? {
+                        id: configuredId, name: model, price, image, quantity: 1, pickupOnly: true,
+                        options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성"))],
+                    } : undefined,
+                });
+            }
             localStorage.setItem(storageKey, JSON.stringify(build));
             setNotice("이 브라우저에 구성을 저장했어요.");
         } catch {

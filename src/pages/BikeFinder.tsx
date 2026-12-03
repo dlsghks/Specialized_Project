@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, RotateCcw, X } from "lucide-react";
+import { getAccountUser, saveAccountEntry } from "../data/accountActivity";
 import { bikes, formatProductPrice } from "../data/products";
 import "../styles/pages/BikeFinder.scss";
 
@@ -146,6 +147,20 @@ export const BikeFinder = () => {
     };
 
     const select = (choice: number) => {
+        if (index === steps.length - 1) {
+            const result = getRecommendation({ ...answers, [step]: choice });
+            const match = bikes.find(({ id }) => id === result.id);
+            if (match) {
+                void getAccountUser().then((user) => {
+                    if (!user) return;
+                    saveAccountEntry(user.uid, "finder", {
+                        id: "latest", productId: match.id, title: match.name, image: match.image, href: `/products/${match.id}`,
+                        details: steps.map((id) => questions[id].options[id === step ? choice : answers[id] ?? 0].label).join(" · "),
+                        date: new Date().toISOString(),
+                    }, 1);
+                }).catch(() => {});
+            }
+        }
         setAnswers((current) => {
             if (step === "rider" && current.rider !== choice) return { rider: choice };
             if (step === "terrain" && current.terrain !== choice) return { rider: current.rider, terrain: choice };
