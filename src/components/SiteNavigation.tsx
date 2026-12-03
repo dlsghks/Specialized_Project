@@ -4,10 +4,9 @@ import type { User } from "firebase/auth";
 import { Link } from "react-router-dom";
 import "../styles/components/SiteNavigation.scss";
 
-export type NavigationScreen = "main" | "bikes" | "equipment" | "road";
+export type NavigationScreen = "main" | "bikes" | "equipment";
 
 const official = "https://www.specialized.com/kr/ko";
-const roadCatalog = "/products?category=로드";
 const equipmentCatalog = "/products?type=equipment";
 const cards = [
     { title: "커스터마이징", url: "/customize/intro", image: "home/hero-customization.webp" },
@@ -15,6 +14,7 @@ const cards = [
     { title: "대리점 찾기", url: "/dealers", image: "community/overview/dealer-interior-hero-hd.webp" },
 ];
 const bikeCategories = [
+    ["로드 자전거", "/products?category=로드"],
     ["전기 자전거", "/products?group=E-Bikes"],
     ["산악 자전거", "/products?category=산악"],
     ["그래블 자전거", "/products?category=그래블"],
@@ -28,14 +28,6 @@ const equipmentCategories = [
     ["그래블 장비", equipmentCatalog + "&discipline=gravel"],
     ["시티 자전거 장비", equipmentCatalog + "&discipline=city"],
 ];
-const roadModels = [
-    ["NEW Tarmac", "레이스를 위해 설계한 빠른 로드 자전거", roadCatalog + "&model=Tarmac"],
-    ["Roubaix", "프런트 서스펜션을 장착한 엔듀런스 로드 자전거", roadCatalog + "&model=Roubaix"],
-    ["Aethos", "가볍고 경쾌한 주행감을 주는 로드 자전거", roadCatalog + "&model=Aethos"],
-    ["Allez", "클래식 알루미늄 로드 자전거", roadCatalog + "&model=Allez"],
-    ["Shiv", "타임 트라이얼용 에어로 프레임셋", roadCatalog + "&model=Shiv"],
-];
-
 export function SiteNavigation({ screen, open, changeScreen, close }: {
     screen: NavigationScreen;
     open: boolean;
@@ -60,7 +52,6 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
     const footer = <div className="site-navigation__footer">{user ? <><div className="site-navigation__account"><Link to="/mypage" aria-label="마이페이지" onClick={close}><UserRound size={19} /></Link><Link to="/cart" aria-label="장바구니" onClick={close}><ShoppingCart size={19} /></Link></div><button type="button" disabled={signingOut} onClick={() => void logout()}>로그아웃</button></> : <Link to="/login" onClick={close}>로그인</Link>}{authError && <p role="alert">{authError}</p>}</div>;
     const back = useRef<HTMLButtonElement>(null);
     const bikes = useRef<HTMLButtonElement>(null);
-    const road = useRef<HTMLButtonElement>(null);
     const equipment = useRef<HTMLButtonElement>(null);
     const previous = useRef<NavigationScreen>("main");
 
@@ -68,7 +59,7 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
         if (open && screen !== previous.current) {
             const target = screen === "main"
                 ? (previous.current === "equipment" ? equipment : bikes)
-                : (screen === "bikes" && previous.current === "road" ? road : back);
+                : back;
             target.current?.focus();
         }
         previous.current = screen;
@@ -111,41 +102,18 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
     return (
         <>
             <button type="button" className="site-navigation__close site-navigation__close--sub" aria-label="메뉴 닫기" onClick={close}><X size={32} strokeWidth={1.4} aria-hidden="true" /></button>
-            <button ref={back} type="button" className="site-navigation__back" onClick={() => changeScreen(screen === "road" ? "bikes" : "main")}>
-                <ArrowLeft size={18} aria-hidden="true" />{screen === "road" ? "자전거 메뉴로 돌아가기" : "메뉴로 돌아가기"}
+            <button ref={back} type="button" className="site-navigation__back" onClick={() => changeScreen("main")}>
+                <ArrowLeft size={18} aria-hidden="true" />메뉴로 돌아가기
             </button>
-            {screen === "road" ? (
-                <nav className="site-navigation__road" aria-label="로드 자전거">
-                    <h2>로드 자전거</h2>
-                    <section>
-                        <ul>
-                            {roadModels.map(([title, description, url]) => (
-                                <li key={title}>
-                                    <Link className="site-navigation__model" to={url} onClick={close}><strong>{title}</strong><span>{description}</span></Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-        
-                    <section>
-                        <Link className="site-navigation__section-link" to={equipmentCatalog + "&category=프레임셋"} onClick={close}>로드 자전거 프레임 셋 <ArrowRight size={18} aria-hidden="true" /></Link>
-                        <Link className="site-navigation__all" to={roadCatalog} onClick={close}>모든 로드 자전거 보기 <ArrowRight size={18} aria-hidden="true" /></Link>
-                    </section>
-                </nav>
-            ) : (
-                <nav className="site-navigation__categories" aria-label={screen === "bikes" ? "자전거 종류" : "장비 종류"}>
-                    <h2>{screen === "bikes" ? "자전거" : "장비"}</h2>
-                    <ul>
-                        {screen === "bikes" && <>
-                            <li><button ref={road} type="button" onClick={() => changeScreen("road")}>로드 자전거 <ChevronRight aria-hidden="true" /></button></li>
-                        </>}
-                        {(screen === "bikes" ? bikeCategories : equipmentCategories).map(([title, url]) => (
-                            <li key={title}><Link to={url} onClick={close}>{title}<ChevronRight aria-hidden="true" /></Link></li>
-                        ))}
-                        {screen === "bikes" && <li className="site-navigation__all-bikes"><Link to="/products" onClick={close}>모든 자전거 보기 <ChevronRight aria-hidden="true" /></Link></li>}
-                    </ul>
-                </nav>
-            )}
+            <nav className="site-navigation__categories" aria-label={screen === "bikes" ? "자전거 종류" : "장비 종류"}>
+                <h2>{screen === "bikes" ? "자전거" : "장비"}</h2>
+                <ul>
+                    {(screen === "bikes" ? bikeCategories : equipmentCategories).map(([title, url]) => (
+                        <li key={title}><Link to={url} onClick={close}>{title}<ChevronRight aria-hidden="true" /></Link></li>
+                    ))}
+                    {screen === "bikes" && <li className="site-navigation__all-bikes"><Link to="/products" onClick={close}>모든 자전거 보기 <ChevronRight aria-hidden="true" /></Link></li>}
+                </ul>
+            </nav>
             {footer}
         </>
     );
