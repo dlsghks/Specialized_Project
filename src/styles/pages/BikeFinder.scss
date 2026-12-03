@@ -77,6 +77,8 @@
 }
 
 .bike-finder__navigation {
+    // Keep the reset control clear of the fixed AI assistant launcher.
+    padding-inline-end: var(--space-64);
     font-size: .85rem;
     font-weight: 700;
     padding-block: .7rem;
