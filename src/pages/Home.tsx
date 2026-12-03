@@ -182,7 +182,7 @@ export const Home = () => {
                             {highlight.title.map((line) => <span key={line}>{line}</span>)}
                         </h1>
                         <div className="home-hero__actions">
-                            <Link className="home-link" to={highlight.to}>{highlight.action}<ChevronRight size={17} aria-hidden="true" /></Link>
+                            <Link className="home-link" to={highlight.to} state={highlight.to === "/bike-finder" ? { returnViaHistory: true } : undefined}>{highlight.action}<ChevronRight size={17} aria-hidden="true" /></Link>
                             {highlight.guide ? (
                                 <button className="home-link home-link--outline" type="button" aria-haspopup="dialog" aria-controls="home-guide"
                                     onClick={() => { guideDialog.current?.showModal(); setShowGuide(true); }}>{highlight.help}<ChevronRight size={17} aria-hidden="true" /></button>
@@ -218,7 +218,7 @@ export const Home = () => {
                     <form method="dialog"><button type="submit" aria-label="가이드 닫기"><X size={22} aria-hidden="true" /></button></form>
                 </header>
                 <ol>{highlight.guide?.map((instruction) => <li key={instruction}>{instruction}</li>)}</ol>
-                <Link className="home-link" to={highlight.to} onClick={() => guideDialog.current?.close()}>
+                <Link className="home-link" to={highlight.to} state={highlight.to === "/bike-finder" ? { returnViaHistory: true } : undefined} onClick={() => guideDialog.current?.close()}>
                     {highlight.action}<ChevronRight size={17} aria-hidden="true" />
                 </Link>
             </dialog>
@@ -269,7 +269,7 @@ export const Home = () => {
                 <div>
                     <h2 id="ride-title">FIND YOUR RIDE</h2>
                     <p>라이딩 스타일에 맞는 자전거를 찾아보세요.</p>
-                    <Link className="home-link" to="/bike-finder">AI 자전거 추천 받기 <ChevronRight size={17} aria-hidden="true" /></Link>
+                    <Link className="home-link" to="/bike-finder" state={{ returnViaHistory: true }}>AI 자전거 추천 받기 <ChevronRight size={17} aria-hidden="true" /></Link>
                 </div>
             </section>
 

@@ -53,7 +53,7 @@ export function FooterPage() {
                 </section>
             ))}
             {page.action && (
-                <Link className="footer-info__action" to={page.action[1]}>
+                <Link className="footer-info__action" to={page.action[1]} state={page.action[1] === "/bike-finder" ? { returnViaHistory: true } : undefined}>
                     {page.action[0]} <ArrowRight size={16} aria-hidden="true" />
                 </Link>
             )}
