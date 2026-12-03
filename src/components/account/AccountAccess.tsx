@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { Eye, EyeOff, Pause, Play } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
+import "swiper/css";
 import { getRiderReviews, riderReviewPath } from "../../data/riderReviews";
 import "../../styles/pages/Login.scss";
 
@@ -12,7 +14,7 @@ const rememberedEmailKey = "specialized:remembered-email";
 const slides = [
     { image: "/images/account/login.webp", title: "WE ARE RIDERS.", description: "라이더의 경험에서 시작합니다." },
     { image: "/images/account/signup.webp", title: "BUILT TO INNOVATE.", description: "더 나은 라이딩을 위해 익숙한 기준에 도전합니다." },
-    { image: "/images/home/hero-community-wide.webp", title: "RIDE TOGETHER.", description: "함께 달리는 즐거움을 발견하세요." },
+    { image: "/images/account/ride.webp", title: "RIDING CHANGES LIVES.", description: "우리는 자전거가 삶을 바꿀 수 있다고 믿습니다." },
 ];
 
 function readRememberedEmail() {
@@ -83,7 +85,15 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
     const [resetMode, setResetMode] = useState(false);
     const [notice, setNotice] = useState("");
     const [slideIndex, setSlideIndex] = useState(signup ? 1 : 0);
-    const slide = slides[slideIndex];
+    const slider = useRef<SwiperClass | null>(null);
+    const [reducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const [playing, setPlaying] = useState(!reducedMotion);
+
+    useEffect(() => {
+        if (!playing) return;
+        const timer = window.setTimeout(() => slider.current?.slideNext(), 5000);
+        return () => window.clearTimeout(timer);
+    }, [playing, slideIndex]);
     const [name, setName] = useState("");
     const [email, setEmail] = useState(() => signup ? "" : readRememberedEmail());
     const [rememberEmail, setRememberEmail] = useState(() => !signup && Boolean(readRememberedEmail()));
@@ -156,21 +166,33 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
 
     return (
         <main className="account-access" data-mode={signup ? "signup" : "login"} aria-labelledby="account-title">
-            <div className="account-access__visual" data-slide={slideIndex}>
-                <img className="account-access__photo" src={slide.image} alt="" />
+            <div className="account-access__visual">
+                <Swiper className="account-access__carousel" initialSlide={signup ? 1 : 0} loop grabCursor threshold={8}
+                    speed={reducedMotion ? 0 : 480} onSwiper={(swiper) => { slider.current = swiper; }}
+                    onRealIndexChange={(swiper) => setSlideIndex(swiper.realIndex)}>
+                    {slides.map(({ image, title, description }, index) => (
+                        <SwiperSlide key={image} aria-hidden={index !== slideIndex}>
+                            <img className="account-access__photo" src={image} alt="" draggable={false} />
+                            <div className="account-access__caption">
+                                <strong>{title}</strong>
+                                <p>{description}</p>
+                            </div>
+                        </SwiperSlide>
+                    ))}
+                </Swiper>
                 <Link className="account-access__mark" to={reviewDestination ?? "/"} aria-label={reviewDestination ? "후기로 돌아가기" : "스페셜라이즈드 홈으로"}>
                     <img src="/images/specialized-logo.svg" alt="" />
                 </Link>
-                <div className="account-access__caption">
-                    <strong>{slide.title}</strong>
-                    <p>{slide.description}</p>
-                </div>
                 <div className="account-access__slides" role="group" aria-label="소개 이미지">
                     {slides.map(({ title }, index) => (
                         <button type="button" key={title} aria-label={title} aria-pressed={index === slideIndex}
-                            onClick={() => setSlideIndex(index)} />
+                            onClick={() => slider.current?.slideToLoop(index)} />
                     ))}
                 </div>
+                <button type="button" className="account-access__rotation" aria-label={playing ? "자동 전환 일시정지" : "자동 전환 재생"}
+                    onClick={() => setPlaying((current) => !current)}>
+                    {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+                </button>
             </div>
             <div className="account-access__panel">
                 <div className="account-access__content">

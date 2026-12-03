@@ -27,26 +27,19 @@
 
 .account-access__visual {
     position: relative;
-    display: flex;
-    align-items: end;
-    isolation: isolate;
-    padding: var(--space-48) clamp(24px, 2.9vw, 56px) clamp(76px, 11svh, 116px);
+    min-width: 0;
     overflow: hidden;
     background: var(--color-ui);
     color: var(--color-on-dark);
+}
 
-    &[data-slide="2"]::after {
-        position: absolute;
-        z-index: -1;
-        inset: 0;
-        content: "";
-        background: linear-gradient(0deg, #000d, transparent 65%);
-    }
+.account-access__carousel.swiper {
+    position: absolute;
+    inset: 0;
 }
 
 .account-access__photo {
     position: absolute;
-    z-index: -2;
     inset: 0;
     width: 100%;
     height: 100%;
@@ -56,16 +49,18 @@
 
 .account-access__mark {
     position: absolute;
+    z-index: 2;
     inset: clamp(28px, 5svh, 54px) auto auto clamp(24px, 2.6vw, 50px);
 
     img { display: block; width: clamp(126px, 9.8vw, 188px); }
 }
 
 .account-access__caption {
+    position: absolute;
+    inset: auto clamp(24px, 2.9vw, 56px) clamp(76px, 11svh, 116px);
     strong {
         display: block;
-        width: max-content;
-        font: italic 800 clamp(2rem, 3.8vw, 4.5rem)/1 var(--font-display);
+        font: italic 800 clamp(1.75rem, 3.4vw, 4.5rem)/1 var(--font-display);
         letter-spacing: -.035em;
         transform: scaleX(.82);
         transform-origin: left;
@@ -76,6 +71,8 @@
 
 .account-access__slides {
     position: absolute;
+    z-index: 2;
+    pointer-events: none;
     inset: auto 0 clamp(24px, 3.4svh, 36px);
     display: flex;
     justify-content: center;
@@ -84,6 +81,7 @@
     button {
         display: grid;
         align-items: center;
+        pointer-events: auto;
         width: clamp(32px, 2.65vw, 50px);
         min-height: 24px;
         padding: 0;
@@ -93,6 +91,21 @@
         &::before { content: ""; height: 1px; background: #fff6; }
         &[aria-pressed="true"]::before { height: 3px; background: #fff; }
     }
+}
+
+.account-access__rotation {
+    position: absolute;
+    z-index: 2;
+    inset: auto clamp(20px, 2.9vw, 56px) clamp(16px, 2.9svh, 30px) auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #fff7;
+    border-radius: 50%;
+    background: #0007;
+    color: #fff;
 }
 
 .account-access__panel {
@@ -268,7 +281,8 @@
         min-height: max(1040px, 100svh);
     }
 
-    .account-access__visual { padding-bottom: var(--space-48); }
+    .account-access__caption { inset-block-end: var(--space-48); }
+    .account-access__rotation { inset-block-end: var(--space-8); }
     .account-access__mark { inset-block-start: var(--space-24); }
     .account-access__slides { inset-block-end: var(--space-12); }
     .account-access__panel { padding-block: var(--space-32); gap: var(--space-32); }
