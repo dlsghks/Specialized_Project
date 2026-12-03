@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { Eye, EyeOff, MessageCircle } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getRiderReviews, riderReviewPath } from "../../data/riderReviews";
 import "../../styles/pages/Login.scss";
@@ -230,10 +230,6 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                                     <span className="account-access__google-mark" aria-hidden="true">G</span>
                                     {pending === "google" ? "Google 연결 중…" : "Google로 로그인"}
                                 </button>
-                                <button type="button" aria-describedby="account-kakao-status" disabled>
-                                    <MessageCircle size={20} fill="#fae100" aria-hidden="true" /> Kakao로 로그인
-                                </button>
-                                <span id="account-kakao-status">카카오 로그인 준비 중</span>
                             </div>
                         </>}
                     </>}
