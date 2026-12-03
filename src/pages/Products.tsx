@@ -19,7 +19,7 @@ const filterGroups = [
     { label: "그룹", options: ["자전거", "E-Bikes", "프레임셋"] },
     { label: "모델", options: ["Aethos", "Allez", "Crux", "Diverge", "Tarmac", "Roubaix", "Rockhopper", "Stumpjumper", "Jett", "Sirrus", "Hotwalk", "Turbo Vado"], limit: 5 },
     { label: "자전거 연식", options: ["S-Works", "S-Level", "Pro", "Expert", "Elite", "Comp", "Sport"], limit: 5 },
-    { label: "사이즈", options: ["XS", "S", "M", "L", "XL", "44", "49", "52", "54", "56", "58", "61"], limit: 8, style: "size" },
+    { label: "사이즈", options: ["XS", "S", "M", "L", "XL", "44", "49", "52", "54", "56", "58", "61"], limit: 10, style: "size" },
     { label: "컬러", options: ["검은색", "파란색", "갈색", "녹색", "회색", "주황색", "보라", "빨간색", "하얀색", "노란색", "중립적"], style: "color" },
     { label: "소재", options: ["카본", "알루미늄"] },
     { label: "구동계", options: ["스램", "시마노", "마이크로시프트"], key: "브랜드" },
