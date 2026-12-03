@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 // Vercel 서버리스 함수: POST /api/chat
 // 브라우저 → 이 함수 → Gemini API 순서로 호출해서 API 키가 브라우저에 노출되지 않게 합니다.
 // 필요한 환경변수 (Vercel 프로젝트 Settings > Environment Variables)
@@ -8,6 +10,11 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite"; // 무료 등급에서 사용 가
 const MAX_TURNS = 10; // 최근 대화 몇 개까지 보낼지
 const MAX_TEXT = 500; // 메시지 한 개 최대 글자 수
 const MAX_CATALOG = 10000; // 상품 목록 최대 글자 수 (바이크 + 장비)
+
+interface GeminiResponse {
+    error?: { message?: string };
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+}
 
 interface ChatTurn {
     role: "user" | "model";
@@ -36,7 +43,11 @@ export async function POST(request: Request) {
 
     let body: { messages?: unknown; catalog?: unknown };
     try {
-        body = await request.json();
+        const payload: unknown = await request.json();
+        if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+            return json({ error: "잘못된 요청입니다." }, 400);
+        }
+        body = payload;
     } catch {
         return json({ error: "잘못된 요청입니다." }, 400);
     }
@@ -65,7 +76,7 @@ export async function POST(request: Request) {
             }),
         });
 
-        const data = await res.json().catch(() => null);
+        const data = (await res.json().catch(() => null)) as GeminiResponse | null;
         if (!res.ok) {
             console.error("Gemini error", res.status, data?.error?.message);
             return json({ error: "AI 응답을 받지 못했습니다." }, res.status === 429 ? 429 : 502);
