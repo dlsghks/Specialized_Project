@@ -1,0 +1,50 @@
+@mixin preview-background {
+    background: linear-gradient(180deg, #2d2e30 0%, #37393b 52%, #737678 76%, #fff 100%);
+}
+
+@mixin product-title {
+    margin-block: .45rem var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--type-display-small);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: -.025em;
+}
+
+@mixin product-badge {
+    display: inline-block;
+    padding: var(--space-4) .6rem;
+    border: var(--border-width) solid #ffffff30;
+    border-radius: 2px;
+    background: #141414;
+    color: var(--color-on-dark);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+@mixin action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+}
+
+@mixin action-button {
+    display: grid;
+    place-items: center;
+    min-height: 2.8rem;
+    padding: var(--space-8) var(--space-12);
+    border: var(--border-width) solid var(--color-border-light);
+    border-radius: .2rem;
+    background: #232426;
+    color: var(--color-on-dark);
+    text-align: center;
+    font-size: .875rem;
+    font-weight: 700;
+
+    &:disabled { background: var(--color-border-light); color: var(--color-text-secondary); cursor: default; }
+}
+
+@mixin buy-button {
+    &:not(:disabled) { background: var(--color-primary); }
+}

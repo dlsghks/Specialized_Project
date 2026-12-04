@@ -1,0 +1,918 @@
+@use "../components/productPresentation" as product;
+
+.bike-build {
+    --build-gutter: var(--grid-margin);
+    max-width: var(--layout-width);
+    margin-inline: auto;
+    --build-red: var(--color-primary);
+    padding-top: var(--space-16);
+
+    button {
+        border: 0;
+        background: transparent;
+        color: inherit;
+    }
+
+    img[data-preparing-photo] { visibility: hidden; }
+    button:disabled { cursor: default; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--build-red); outline-offset: 2px; }
+}
+
+.bike-build__workspace {
+    display: grid;
+    --summary-width: clamp(290px, 21vw, 400px);
+    grid-template-columns: minmax(0, 1fr) var(--summary-width);
+    gap: var(--grid-gutter);
+    margin-inline: var(--build-gutter);
+    margin-bottom: 14px;
+
+    --summary-tab-height: 48px;
+}
+
+.bike-build__preview {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 740px;
+    overflow: hidden;
+    padding: clamp(20px, 2.08vw, var(--space-40));
+    padding-bottom: var(--space-24);
+    border-radius: 13px;
+    @include product.preview-background;
+
+    header { padding-right: var(--space-48); color: var(--color-on-dark); z-index: 1; }
+    header span { @include product.product-badge; }
+    h1 { @include product.product-title; }
+}
+
+.bike-build__preview .bike-build__help {
+    position: absolute;
+    top: 22px;
+    right: 16px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: clamp(2rem, 4vw, 3rem);
+    aspect-ratio: 1;
+    border: var(--border-width) solid #ffffff45;
+    border-radius: 50%;
+    background: #1118;
+    color: var(--color-on-dark);
+
+    &:hover { background: var(--color-text); }
+    svg { width: 60%; }
+}
+
+.bike-build__help-panel {
+    position: absolute;
+    z-index: 4;
+    top: 66px;
+    right: 16px;
+    width: min(356px, calc(100% - 32px));
+    max-height: calc(100% - 82px);
+    overflow: auto;
+    padding: 20px;
+    border: var(--border-width) solid var(--color-border-light);
+    border-radius: 13px;
+    background: var(--color-background);
+    line-height: 1.45;
+
+    ul { display: grid; gap: 18px; margin-block: 22px 26px; }
+    li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--space-12); }
+    li > span { display: grid; height: 36px; place-items: center; border-radius: 9px; background: var(--color-background-light); }
+    p { margin-top: 2px; color: #626262; font-size: 13px; }
+    a { display: flex; align-items: center; gap: 9px; padding-top: var(--space-16); border-top: var(--border-width) solid var(--color-border-light); font-weight: 700; }
+    a:hover { text-decoration: underline; }
+    a svg:last-child { margin-left: auto; }
+}
+
+.bike-build__help-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    > svg { flex-shrink: 0; color: var(--build-red); }
+    h2 { flex: 1; font-size: clamp(14px, 2.5vw, 18px); }
+    button { display: grid; width: 28px; height: 28px; place-items: center; }
+}
+
+.bike-build__stage {
+    display: grid;
+    flex: 1;
+    place-items: end center;
+    padding-bottom: var(--space-24);
+}
+
+.bike-build__stage-photo {
+    width: min(100%, 900px);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    transform-origin: center 65%;
+    transition: scale .2s ease;
+
+    position: relative;
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+}
+
+.bike-build__preview-status {
+    position: absolute;
+    inset: auto 1rem 4rem;
+    text-align: center;
+    pointer-events: none;
+}
+
+.bike-build__controls {
+    display: flex;
+    align-self: center;
+    justify-content: space-evenly;
+    width: min(100%, 396px);
+    min-height: 52px;
+    border: var(--border-width) solid var(--color-border-light);
+    border-radius: 99px;
+    background: var(--color-background);
+    z-index: 1;
+
+    button { display: grid; width: 48px; place-items: center; }
+    button:disabled { opacity: .42; }
+    svg { width: 21px; }
+}
+
+.bike-build__summary-slot {
+    display: grid;
+    min-width: 0;
+}
+
+.bike-build__summary-clip {
+    display: flex;
+    min-height: var(--summary-tab-height);
+    overflow: clip;
+}
+
+.bike-build__summary {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: 0 23px var(--space-24);
+    border: var(--border-width) solid var(--color-border-light);
+    border-radius: 13px;
+    background: var(--color-background);
+    transition: transform 280ms ease;
+
+    h2 { margin-block: var(--space-8) 6px; font-size: 23px; }
+    dl { margin-block: 20px 18px; }
+}
+
+.bike-build__summary-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.bike-build__summary-top {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: space-between;
+    align-items: stretch;
+    height: calc(var(--summary-tab-height) - 1px);
+
+    button { display: inline-flex; align-items: center; gap: 6px; }
+    button:focus-visible { outline-offset: -3px; }
+}
+
+.bike-build__summary-toggle {
+    justify-content: center;
+    min-width: 32px;
+
+    svg { transition: transform 280ms ease; }
+}
+
+.bike-build__workspace[data-summary="false"] {
+    .bike-build__summary { transform: translateY(calc(100% - var(--summary-tab-height))); }
+    .bike-build__summary-save { display: none; }
+    .bike-build__summary-toggle {
+        width: 100%;
+        font-weight: 700;
+
+        svg { transform: rotate(180deg); }
+    }
+}
+
+.bike-build__model { color: var(--color-text-secondary); font-size: 13px; }
+
+.bike-build__summary-row {
+    position: relative;
+    min-height: 45px;
+    padding: 7px 36px 7px 6px;
+    border-bottom: var(--border-width) solid var(--color-background-light);
+
+    dt { color: var(--color-text-secondary); font-size: 11px; letter-spacing: .04em; }
+    dd { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13px; font-weight: 700; }
+    button { position: absolute; top: 50%; right: 0; transform: translateY(-50%); color: var(--color-text-secondary); font-size: 12px; text-decoration: underline; }
+    &[data-current="true"] { box-shadow: -3px 0 var(--build-red); }
+    &[data-current="true"] dd { color: var(--build-red); }
+    &[data-pending="true"] :is(dt, dd) { color: #999; }
+}
+
+.bike-build__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-top: auto;
+    padding-block: 20px var(--space-16);
+    border-top: var(--border-width) solid var(--color-border-light);
+
+    span { color: var(--color-text-secondary); font-size: 13px; }
+    strong { font-size: clamp(20px, 1.55vw, 30px); }
+}
+
+.bike-build__purchase {
+    @include product.action-grid;
+
+    button { @include product.action-button; }
+    .bike-build__buy { @include product.buy-button; }
+}
+
+.bike-build__cart-link { display: inline-block; margin-top: var(--space-8); font-size: .8125rem; text-decoration: underline; }
+
+.bike-build__notice { margin-top: var(--space-8); font-size: 13px; }
+
+.bike-build__steps {
+    display: flex;
+    overflow-x: auto;
+    align-items: center;
+    gap: 14px;
+    padding: var(--space-12) var(--build-gutter);
+    border-block: var(--border-width) solid var(--color-border-light);
+
+    button { display: flex; flex: none; align-items: center; gap: var(--space-8); height: 40px; font-size: 13px; font-weight: 700; line-height: 1.2; letter-spacing: .03em; text-align: left; }
+    button + button::before { color: #aaa; content: "›"; }
+    button[aria-current] .bike-build__step-marker span { background: var(--build-red); transform: scale(1); }
+    button:disabled { color: var(--color-text-secondary); }
+    button:disabled .bike-build__step-marker span { background: var(--color-background-light); color: var(--color-text-secondary); }
+}
+
+.bike-build__step-marker {
+    width: 36px;
+    height: 36px;
+
+    span {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        place-items: center;
+        border-radius: 2px;
+        background: #050505;
+        color: var(--color-on-dark);
+        transform: scale(.75);
+        transition: transform 150ms ease-out, background-color 150ms ease-out;
+    }
+}
+
+.bike-build__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: flex-start;
+    gap: var(--space-12);
+    block-size: min(360px, 60svh);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: 18px var(--build-gutter);
+    background: var(--color-background-light);
+}
+
+.bike-build__options :is(.bike-build__color, .bike-build__option) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-16);
+    padding: 15px;
+    border: var(--border-width) solid var(--color-border-light);
+    border-radius: 6px;
+    background: var(--color-background);
+    text-align: left;
+
+    &[aria-pressed="true"] { border-color: var(--build-red); box-shadow: inset 0 0 0 1px var(--build-red); }
+}
+
+.bike-build__color {
+    position: relative;
+    width: min(280px, 100%);
+    min-height: 136px;
+
+    > span:nth-child(2) { position: relative; }
+
+    small { display: block; margin-top: var(--space-8); max-width: 122px; }
+}
+
+.bike-build__color-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--build-red);
+    color: var(--color-on-dark);
+}
+
+.bike-build__swatch {
+    flex: none;
+    width: 100px;
+    aspect-ratio: 1;
+    border-radius: 16px;
+}
+
+@media (min-width: 1200px) {
+    .bike-build__stage {
+        position: relative;
+        min-height: 0;
+
+        img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: min(100%, 1125px);
+            max-height: calc(100% + 80px);
+            object-fit: contain;
+            translate: -50% -50%;
+        }
+    }
+
+    .bike-build__color { width: min(304px, 100%); }
+}
+
+@media (min-width: 851px) {
+    .bike-build__workspace {
+        transition: grid-template-columns 280ms ease, column-gap 280ms ease;
+
+        &[data-summary="false"] {
+            grid-template-columns: minmax(0, 1fr) 0px;
+            column-gap: 0;
+        }
+    }
+
+    .bike-build__summary-slot {
+        width: var(--summary-width);
+        justify-self: end;
+        z-index: 1;
+    }
+
+    .bike-build__workspace[data-summary="false"] .bike-build__summary-slot {
+        pointer-events: none;
+    }
+
+    .bike-build__workspace[data-summary="false"] .bike-build__summary-toggle {
+        pointer-events: auto;
+    }
+}
+
+@media (851px <= width <= 1120px) {
+    .bike-build__workspace[data-summary="false"] .bike-build__controls {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 850px) {
+    .bike-build__workspace { grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+    .bike-build__preview { min-height: 0; }
+    .bike-build__stage { padding-block: 18px; }
+    .bike-build__summary-slot { grid-template-rows: 1fr; transition: grid-template-rows 280ms ease; }
+    .bike-build__workspace[data-summary="false"] {
+        .bike-build__summary-slot { grid-template-rows: 0fr; }
+        .bike-build__summary { transform: none; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bike-build__stage img,
+    .bike-build__summary,
+    .bike-build__summary-toggle svg,
+    .bike-build__summary-slot,
+    .bike-build__step-marker span,
+    .bike-build__workspace { transition: none; }
+}
+
+.bike-build__start-title {
+    margin: var(--space-16) var(--build-gutter) var(--space-24);
+    font-size: clamp(24px, 3vw, 38px);
+}
+
+.bike-build__options .bike-build__bike-card {
+    align-items: flex-start;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    gap: var(--space-8);
+
+    strong { display: block; line-height: 1.35; }
+}
+
+.bike-build__photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(180px, calc((100% - 24px) / 3))), 1fr));
+    width: min(100%, 936px);
+    gap: var(--space-12);
+}
+
+.bike-build__option-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--color-background-light);
+
+    img { width: 100%; height: 100%; object-fit: contain; }
+}
+
+.bike-build__category-card img { object-fit: cover; }
+.bike-build__part-options[data-part="tire"] img { transform-origin: center bottom; }
+
+.bike-build__part-options {
+    display: grid;
+    width: 100%;
+    gap: var(--space-12);
+}
+
+.bike-build__part-card { position: relative; }
+
+.bike-build .bike-build__part-default {
+    justify-self: start;
+    min-height: 40px;
+    padding: 0 var(--space-12);
+    text-decoration: underline;
+
+    &[aria-pressed="true"] { color: var(--build-red); font-weight: 700; }
+}
+
+.bike-build__gear {
+    width: 100%;
+
+    li {
+        min-width: 0;
+        overflow: hidden;
+        padding: 15px;
+        border: var(--border-width) solid var(--color-border-light);
+        border-radius: 6px;
+        background: var(--color-background);
+    }
+
+    strong { display: block; line-height: 1.35; }
+}
+
+.bike-build__gear-media { position: relative; }
+
+.bike-build .bike-build__gear-detail {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: var(--space-8) 10px;
+    border-radius: 4px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-size: 13px;
+}
+
+@media (hover: hover) {
+    .bike-build__gear-detail { opacity: 0; }
+    .bike-build__gear li:hover .bike-build__gear-detail,
+    .bike-build__gear li:focus-within .bike-build__gear-detail { opacity: 1; }
+}
+
+.bike-build__gear-body {
+    display: grid;
+    align-content: space-between;
+    gap: 10px;
+    padding-top: var(--space-8);
+}
+
+.bike-build .bike-build__gear-add,
+.bike-build .bike-build__finish {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    min-height: 40px;
+    padding: var(--space-8) var(--space-16);
+    border-radius: 5px;
+    font-weight: 700;
+}
+
+.bike-build .bike-build__gear-add { border: var(--border-width) solid var(--color-border); color: var(--color-text); }
+.bike-build .bike-build__gear-add:hover { border-color: var(--color-text); }
+.bike-build .bike-build__finish { background: var(--build-red); color: var(--color-on-dark); }
+.bike-build .bike-build__finish:hover { background: #830000; }
+
+.bike-build__gear-dialog {
+    width: min(680px, calc(100% - 32px));
+    margin: auto;
+    padding: 20px;
+    border: 0;
+    border-radius: 8px;
+
+    &::backdrop { background: #0008; }
+    form { display: flex; justify-content: flex-end; }
+    img { display: block; width: 100%; height: auto; margin-top: var(--space-16); }
+}
+
+.bike-build__stage[data-view="3d"] {
+    position: relative;
+    min-height: clamp(19rem, 43vw, 38rem);
+    padding: 0;
+    place-items: center;
+}
+
+.bike-build__stage-3d {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+
+    &:active { cursor: grabbing; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+}
+
+.bike-build__mode-note {
+    margin: var(--space-4) 0 var(--space-8);
+    color: #353535;
+    font-size: .78rem;
+    text-align: center;
+}
+
+.bike-build--detail {
+    --build-surface: var(--color-background-light);
+    --build-paper: var(--color-background);
+    --build-line: var(--color-border-light);
+    padding: var(--space-16) 0 clamp(var(--space-48), 6.25vw, var(--space-120));
+    background: var(--build-paper);
+    color: var(--color-text);
+
+    .bike-build__workspace {
+        --summary-width: clamp(290px, 23vw, 440px);
+        gap: clamp(14px, 1.25vw, var(--space-24));
+        margin-bottom: var(--space-16);
+    }
+
+    .bike-build__preview {
+        min-height: clamp(500px, 37.2vw, 715px);
+        padding: clamp(20px, 2.5vw, var(--space-48));
+        padding-bottom: var(--space-24);
+        border-radius: 8px;
+        background: var(--build-surface);
+
+        header { color: inherit; pointer-events: none; }
+        header span { padding: 0; background: none; color: var(--build-red); }
+        h1 {
+            margin-top: var(--space-8);
+            color: inherit;
+            font-size: clamp(26px, 2vw, 38px);
+            font-style: italic;
+            font-weight: 900;
+            letter-spacing: -.035em;
+            line-height: 1.12;
+        }
+    }
+
+    .bike-build__preview .bike-build__help {
+        top: clamp(20px, 2.1vw, 40px);
+        right: clamp(16px, 2.5vw, 48px);
+        display: inline-flex;
+        gap: var(--space-8);
+        width: auto;
+        min-height: 36px;
+        padding: 0 13px;
+        aspect-ratio: auto;
+        border-color: var(--build-line);
+        border-radius: 99px;
+        background: var(--build-paper);
+        color: inherit;
+        font-size: 13px;
+        font-weight: 700;
+
+        &[aria-expanded="true"], &:hover { background: var(--color-text); color: var(--color-on-dark); }
+        svg { width: 16px; }
+    }
+
+    .bike-build__help-panel {
+        top: clamp(64px, 5vw, 96px);
+        right: clamp(16px, 2.5vw, 48px);
+        max-height: calc(100% - 110px);
+        border-color: #383838;
+        border-radius: 8px;
+        background: var(--color-text);
+        color: var(--color-on-dark);
+
+        p { color: var(--color-border); }
+        li > span { background: #3d3d3d; }
+        a { border-color: var(--color-text-secondary); }
+    }
+
+    .bike-build__stage {
+        position: relative;
+        min-height: clamp(290px, 27vw, 530px);
+        padding: 0;
+        place-items: center;
+    }
+
+    .bike-build__stage-photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        aspect-ratio: auto;
+
+        img {
+            inset: 0;
+            width: 100%;
+            max-height: none;
+            height: 100%;
+            translate: none;
+        }
+    }
+
+    .bike-build__controls {
+        justify-content: center;
+        width: fit-content;
+        max-width: 100%;
+        min-height: 48px;
+        padding: 0 6px;
+        border-color: var(--build-line);
+
+        button {
+            display: inline-flex;
+            width: auto;
+            min-width: 0;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 5px clamp(7px, .65vw, 13px);
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        button + button { border-left: var(--border-width) solid var(--build-line); }
+        svg { width: 17px; flex: none; }
+    }
+
+    .bike-build__summary {
+        padding: var(--space-16) clamp(14px, 1.45vw, 28px) 22px;
+        border-color: var(--build-line);
+        border-radius: 8px;
+        background: var(--build-paper);
+
+        h2 { margin: 0 auto 0 0; font-family: var(--font-display); font-size: clamp(18px, 1.4vw, 26px); font-style: italic; }
+        dl { margin: var(--space-16) -10px; }
+    }
+
+    .bike-build__summary-top {
+        align-items: center;
+        gap: var(--space-8);
+        height: 36px;
+
+        button { color: var(--color-text-secondary); font-size: 12px; }
+    }
+
+    .bike-build__summary-row {
+        display: grid;
+        grid-template-columns: minmax(72px, 34%) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-8);
+        min-height: clamp(34px, 2.4vw, 46px);
+        padding: 6px 10px;
+        border: 0;
+        border-radius: 4px;
+
+        dd { display: block; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+        button { position: static; transform: none; }
+        &[data-current="true"] { background: var(--build-surface); box-shadow: none; }
+        &[data-current="true"] dt { color: var(--build-red); }
+        &[data-current="true"] dd { color: inherit; }
+    }
+
+    .bike-build__total {
+        strong { font-style: italic; font-weight: 900; }
+    }
+
+    .bike-build__purchase {
+        button { min-height: 44px; border-radius: 4px; }
+        .bike-build__buy { background: var(--build-red); color: var(--color-on-dark); }
+    }
+
+    .bike-build__steps {
+        gap: clamp(7px, .85vw, var(--space-16));
+        padding-block: var(--space-8);
+        border-color: var(--build-line);
+
+        button { gap: 9px; font-size: 12px; }
+        small { display: block; margin-top: 2px; color: #686868; font-weight: 500; letter-spacing: 0; }
+        button + button::before { margin-right: 2px; }
+    }
+
+    .bike-build__step-marker {
+        width: 28px;
+        height: 28px;
+
+        span { border-radius: 4px; transform: none; }
+    }
+
+    .bike-build__options {
+        display: block;
+        block-size: auto;
+        overflow: visible;
+        padding: var(--space-16) var(--build-gutter) 26px;
+        background: var(--build-surface);
+    }
+
+    .bike-build__options-heading {
+        display: flex;
+        min-height: 37px;
+        align-items: center;
+        gap: var(--space-12);
+        margin-bottom: var(--space-8);
+        padding-right: 76px;
+
+        h2 { font-size: 18px; font-style: italic; }
+        > span { color: #676767; font-size: 13px; }
+    }
+
+    .bike-build__options-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+
+        > button { min-height: 32px; padding: var(--space-4) var(--space-12); border-radius: 4px; font-size: 12px; }
+        :is(.bike-build__part-default, .bike-build__previous) { border: var(--border-width) solid var(--build-line); background: var(--build-paper); text-decoration: none; }
+        .bike-build__finish { background: var(--color-text); }
+        .bike-build__finish:enabled:hover { background: var(--build-red); }
+        .bike-build__finish:disabled { opacity: .55; }
+    }
+
+    .bike-build__option-carousel { position: relative; }
+
+    .bike-build__option-rail {
+        display: flex;
+        gap: var(--space-12);
+        min-height: 112px;
+        overflow-x: auto;
+        padding: 3px 2px 10px;
+        scroll-snap-type: x proximity;
+    }
+
+    .bike-build__option-arrows {
+        position: absolute;
+        inset: -43px 0 auto auto;
+        display: flex;
+        gap: 6px;
+
+        button {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            border: var(--border-width) solid var(--build-line);
+            border-radius: 50%;
+            background: var(--build-paper);
+        }
+
+        button:disabled { opacity: .4; }
+        button:enabled:hover { border-color: var(--color-text); }
+    }
+
+    .bike-build__photo-grid {
+        display: flex;
+        width: max-content;
+        gap: var(--space-12);
+    }
+
+    .bike-build__part-options,
+    .bike-build__gear { width: max-content; }
+
+    .bike-build__option-rail :is(.bike-build__option, .bike-build__color, li) {
+        position: relative;
+        flex: none;
+        width: clamp(185px, 15.2vw, 292px);
+        min-height: 99px;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 10px 14px;
+        border: var(--border-width) solid transparent;
+        border-radius: 9px;
+        background: var(--build-paper);
+        scroll-snap-align: start;
+        font-size: 13px;
+
+        &:hover, &:focus-within { border-color: #b8b8b8; }
+        &[aria-pressed="true"] {
+            border-color: var(--build-red);
+        }
+    }
+
+    .bike-build__option-rail .bike-build__bike-card { flex-direction: row; }
+    .bike-build__option-rail .bike-build__category-card { font-size: 17px; }
+    .bike-build__option-rail .bike-build__size { width: clamp(104px, 10.5vw, 200px); font-size: 20px; }
+    .bike-build__option-rail .bike-build__color { width: clamp(230px, 18.8vw, 360px); }
+    .bike-build__color small { max-width: none; margin-top: var(--space-4); color: var(--color-text-secondary); }
+    .bike-build__swatch { width: clamp(44px, 3.3vw, 64px); border-radius: 9px; }
+
+    .bike-build__option-photo {
+        flex: none;
+        width: clamp(50px, 4vw, 76px);
+        aspect-ratio: 1;
+        background: transparent;
+    }
+
+    .bike-build__color-check { top: 8px; right: 8px; width: 18px; height: 18px; }
+    :is(.bike-build__color, .bike-build__size, .bike-build__bike-card)[aria-pressed="true"] { padding-right: 25px; }
+
+    .bike-build__gear li { display: flex; gap: 9px; }
+    .bike-build__gear li[data-in-cart="true"] { border-color: var(--build-red); }
+    .bike-build__gear-body { flex: 1; min-width: 0; gap: var(--space-4); padding: 0; }
+    .bike-build__gear-add { justify-self: start; padding: 3px var(--space-8); min-height: 26px; font-size: 12px; }
+    .bike-build__gear-detail { inset: auto auto 0 0; padding: var(--space-4); white-space: nowrap; font-size: 11px; }
+
+    .bike-build__gear-status {
+        position: fixed;
+        z-index: 30;
+        bottom: max(24px, env(safe-area-inset-bottom));
+        inset-inline: 16px;
+        display: grid;
+        justify-items: center;
+        pointer-events: none;
+
+        p {
+            padding: 11px 18px;
+            border-radius: 8px;
+            background: var(--color-text);
+            color: var(--color-on-dark);
+            font-size: 14px;
+        }
+    }
+
+    .bike-build__summary-gear-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 3px;
+
+        button { grid-area: 1 / 2; }
+    }
+
+    .bike-build__summary-gear {
+        grid-column: 1 / -1;
+
+        ul { display: grid; gap: var(--space-4); margin: 0; }
+        li {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .bike-build__workspace[data-summary="false"] {
+        .bike-build__summary { padding-top: var(--space-4); }
+        .bike-build__summary-content { visibility: hidden; }
+        .bike-build__summary-toggle { justify-content: space-between; color: var(--color-text); }
+    }
+}
+
+@media (min-width: 851px) {
+    .bike-build--detail .bike-build__workspace[data-summary="false"] { column-gap: 0; }
+}
+
+@media (max-width: 850px) {
+    .bike-build--detail {
+        .bike-build__preview { min-height: 0; }
+        .bike-build__stage { min-height: clamp(240px, 56vw, 430px); }
+        .bike-build__options-heading { flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
+        .bike-build__options-actions { flex-basis: 100%; }
+
+        .bike-build__workspace[data-summary="false"] .bike-build__summary-clip {
+            height: var(--summary-tab-height);
+        }
+    }
+}
+
+@media (hover: hover) {
+    .bike-build--detail .bike-build__option-carousel[data-overflow="true"] {
+        .bike-build__option-arrows {
+            inset: 50% -9px auto;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        &:hover .bike-build__option-arrows,
+        &:focus-within .bike-build__option-arrows {
+            opacity: 1;
+
+            button:enabled { pointer-events: auto; }
+        }
+    }
+}
