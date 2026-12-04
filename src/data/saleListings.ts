@@ -37,6 +37,7 @@ export const officialSaleListings: readonly Product[] = listings.map(
 // Equipment can suit multiple riding disciplines.
 export const saleEquipmentDisciplines: Readonly<Partial<Record<string, readonly string[]>>> = {
     "1000297900": ["mountain"],
+    "1000297914": ["mountain"],
     "1000208618": ["road", "gravel"],
     "1000150973": ["road", "gravel", "mountain"],
     "1000135009": ["road"],
