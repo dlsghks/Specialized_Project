@@ -32,6 +32,8 @@ export const AppRoutes = () => {
     return (
         <Routes>
             <Route path="bike-finder" element={<BikeFinder />} />
+            <Route path="login" element={<Login />} />
+            <Route path="signup" element={<Signup />} />
             <Route element={<Layout />}>
                 <Route index element={<Home />} />
                 <Route path="products" element={<Products />} />
@@ -54,8 +56,6 @@ export const AppRoutes = () => {
                 <Route path="cart" element={<Cart />} />
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="order-complete" element={<OrderComplete />} />
-                <Route path="login" element={<Login />} />
-                <Route path="signup" element={<Signup />} />
                 <Route path="mypage" element={<MyPage />} />
                 <Route path="mypage/withdrawn" element={<AccountWithdrawn />} />
                 <Route path="mypage/orders/:id" element={<OrderDetail />} />

@@ -3,6 +3,7 @@ import type { User } from "firebase/auth";
 import { ArrowRight, Camera, ChevronRight, Pencil, UserRound } from "lucide-react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { PhoneInput } from "../components/forms/PhoneInput";
+import { formatContactPhone } from "../utils/contactPhone";
 import { AccountDialog } from "../components/account/AccountDialog";
 import { accountFields, accountSections } from "../data/accountSections";
 import { clearAccountLists, readAccountList, saveAccountEntry, writeAccountList, type AccountEntry, type AccountList } from "../data/accountActivity";
@@ -24,7 +25,7 @@ type Action = { title: string; label?: string; text: string; run: () => void | P
 type Editor = { title: string; list: AccountList; fields: readonly string[]; entry?: AccountEntry; fixedId?: string };
 
 function Empty({ message, to, label }: { message: string; to?: string; label?: string }) {
-    return <div className="my-account__empty"><p>{message}</p>{to && <Link className="my-account__button" to={to} state={to === "/bike-finder" ? { returnViaHistory: true } : undefined}>{label} <ArrowRight size={14} /></Link>}</div>;
+    return <div className="my-account__empty"><p>{message}</p>{to && <Link className="my-account__button" to={to}>{label} <ArrowRight size={14} /></Link>}</div>;
 }
 
 function Photo({ image, title }: { image?: string; title: string }) {
@@ -133,7 +134,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         event.preventDefault();
         if (!editor || pending) return;
         const form = new FormData(event.currentTarget);
-        const fields = Object.fromEntries(editor.fields.map((field) => [field, String(form.get(field) ?? "").trim()]));
+        const fields = Object.fromEntries(editor.fields.map((field) => [field, field === "연락처" ? formatContactPhone(String(form.get(field) ?? "")) : String(form.get(field) ?? "").trim()]));
         if (!fields[editor.fields[0]]) { setError("첫 번째 항목을 입력해 주세요."); return; }
         setPending(true);
         setError("");
@@ -203,7 +204,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
             </div>
             <div className="my-account__dashboard">
                 <section><h2>자전거 파인더 추천</h2>{finder ? featured(finder, "finder", "추천 결과 다시 보기") :
-                    <Empty message="추천받은 자전거가 없어요." to="/bike-finder" label="자전거 찾기" />}</section>
+                    <Empty message="추천받은 자전거가 없어요." to="/bike-finder?from=account" label="자전거 찾기" />}</section>
                 <section><h2>최근 저장한 3D 조합 <Link className="my-account__button" to={path("builds")}>전체 보기 <ArrowRight size={14} /></Link></h2>
                     {builds[0] ? featured(builds[0], "builds", "구성 불러오기") : <Empty message="저장한 조합이 없어요." to="/customize" label="커스터마이징 시작" />}</section>
             </div>
@@ -310,7 +311,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
             <div className="my-account__toolbar"><button className="my-account__button" type="button" onClick={() => edit(title, name, fields)}>{title}</button></div>
             {name === "payments" && <p className="my-account__muted">포트폴리오용 결제 수단 표시입니다. 카드 전체 번호와 보안코드는 입력하지 않습니다.</p>}
             {entries.length ? <div className="my-account__details">{entries.map((entry, index) => <article key={entry.id} className="my-account__info">
-                <h3>{entry.title} {index === 0 && <span className="my-account__status">기본</span>}</h3><FieldList fields={entry.fields} />
+                <h3>{entry.title} {index === 0 && <span className="my-account__status">기본</span>}</h3><FieldList fields={entry.fields?.연락처 !== undefined ? { ...entry.fields, 연락처: formatContactPhone(entry.fields.연락처) } : entry.fields} />
                 <div className="my-account__actions">
                     {index > 0 && <button className="my-account__button" type="button" onClick={() => { saveAccountEntry(uid, name, entry); report("기본 항목으로 설정했어요."); }}>기본으로 설정</button>}
                     <button className="my-account__button" type="button" onClick={() => edit(title.replace("추가", "수정"), name, fields, entry)}>수정</button>
@@ -386,14 +387,14 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         case "activity": content = activity(); break;
         case "gear": content = gearPage(); break;
         case "serials": content = gearPage(true); break;
-        case "finder": content = finder ? <>{featured(finder, "result", "상품 자세히 보기")}<div className="my-account__actions"><Link className="my-account__button" to="/bike-finder" state={{ returnViaHistory: true }}>다시 시작</Link>
-            {finder.productId && <button className="my-account__button my-account__button--dark" type="button" onClick={() => void addEntry(finder)}>장바구니 담기</button>}</div></> : <Empty message="저장된 추천 결과가 없어요." to="/bike-finder" label="자전거 찾기" />; break;
+        case "finder": content = finder ? <>{featured(finder, "result", "상품 자세히 보기")}<div className="my-account__actions"><Link className="my-account__button" to="/bike-finder?from=account-finder">다시 시작</Link>
+            {finder.productId && <button className="my-account__button my-account__button--dark" type="button" onClick={() => void addEntry(finder)}>장바구니 담기</button>}</div></> : <Empty message="저장된 추천 결과가 없어요." to="/bike-finder?from=account-finder" label="자전거 찾기" />; break;
         case "fitting": content = fitting(); break;
         case "addresses": content = settings("addresses", "배송 주소 추가", accountFields.address); break;
         case "payments": content = settings("payments", "결제 수단 추가", accountFields.payment); break;
         case "recent": content = recent.length ? photoGrid(recent) : <Empty message="최근 본 상품이 없어요." to="/products" label="상품 둘러보기" />; break;
         case "profile": content = <div className="my-account__details"><article className="my-account__info">{avatarButton()}<h3>기본 정보</h3>
-            <FieldList fields={{ 이메일: user.email ?? "", 이름: displayName, 연락처: profile?.fields?.연락처 ?? "", 생년월일: profile?.fields?.생년월일 ?? "" }} />
+            <FieldList fields={{ 이메일: user.email ?? "", 이름: displayName, 연락처: formatContactPhone(profile?.fields?.연락처 ?? ""), 생년월일: profile?.fields?.생년월일 ?? "" }} />
             <button type="button" className="my-account__button my-account__button--dark" onClick={() => edit("프로필 수정", "profile", accountFields.profile,
                 { ...profile, id: "profile", title: displayName, fields: { ...profile?.fields, 이름: displayName } }, "profile")}>프로필 수정</button>
         </article><article className="my-account__info"><h3>회원 탈퇴</h3><p>탈퇴하면 이 계정으로 더 이상 로그인할 수 없어요.</p>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { studioPhotoProps } from "./removePhotoBackground";
 import { fitEquipmentImage, isEquipmentImage } from "../../data/catalogEquipmentFraming";
@@ -7,6 +8,7 @@ import type { Product } from "../../data/productTypes";
 
 type ProductCardProps = {
     product: Product;
+    listDesign: boolean;
     compared: boolean;
     compareDisabled: boolean;
     onCompare: (id: string, checked: boolean) => void;
@@ -23,11 +25,13 @@ function cardImageUrl(source: string, width: number) {
     return image.href;
 }
 
-export function ProductCard({ product, compared, compareDisabled, onCompare }: ProductCardProps) {
+export function ProductCard({ product, listDesign, compared, compareDisabled, onCompare }: ProductCardProps) {
     const { id, name, detail, category, price, image } = product;
     const page = product.page;
     const defaultVariant = page?.colors?.find(({ name }) => name === page.defaultColor) ?? page?.colors?.[0];
-    const primaryPhoto = defaultVariant?.gallery?.[0] ?? page?.gallery?.[0];
+    const [chosenColor, setChosenColor] = useState<string>();
+    const variant = page?.colors?.find(({ name }) => name === chosenColor) ?? defaultVariant;
+    const primaryPhoto = variant?.gallery?.[0] ?? defaultVariant?.gallery?.[0] ?? page?.gallery?.[0];
     const cardSource = primaryPhoto?.image ?? image;
     const cdnImage = cardSource?.startsWith("https://resources.specialized.com/") ? cardSource : undefined;
     const src = cdnImage ? cardImageUrl(cdnImage, 960) : cardSource;
@@ -36,10 +40,18 @@ export function ProductCard({ product, compared, compareDisabled, onCompare }: P
     const url = `/products/${id}`;
     const fitEquipment = isEquipmentImage(category);
 
+    const compareChoice = <label className="catalog__compare-choice" data-selected={compared}>
+        {compared && !listDesign ? "비교 중" : "비교"}
+        <input type="checkbox" aria-label={`${name} 비교 선택`} checked={compared} disabled={compareDisabled}
+            onChange={(event) => onCompare(id, event.target.checked)} />
+    </label>;
+    const discount = product.listPrice && price !== null && product.listPrice > price ? product.listPrice : null;
+    const displayPrice = formatProductPrice(price, page?.priceFrom);
+
     return (
-        <li>
+        <li className={listDesign ? "catalog__tile" : undefined}>
             <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src} data-equipment={fitEquipment || undefined}>
-                {src ? <img src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={fitEquipment && cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
+                {src ? <img key={src} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={fitEquipment && cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
                     onLoad={(event) => {
                         if (fitEquipment) fitEquipmentImage(event.currentTarget, category, id);
                         else if (primaryPhoto?.preserveForeground) studioPhotoProps(primaryPhoto).onLoad(event);
@@ -58,15 +70,26 @@ export function ProductCard({ product, compared, compareDisabled, onCompare }: P
                         currentTarget.src = fallback;
                     }} /> : <>제품 이미지<span aria-hidden="true">● ● ●</span></>}
             </Link>
-            <div className="catalog__card-heading">
-                <h2><Link to={url}>{name}</Link></h2>
-                <label className="catalog__compare-choice" data-selected={compared}>
-                    {compared ? "비교 중" : "비교"}
-                    <input type="checkbox" aria-label={`${name} 비교 선택`} checked={compared} disabled={compareDisabled}
-                        onChange={(event) => onCompare(id, event.target.checked)} />
-                </label>
-            </div>
-            <p>{detail ?? category} · {formatProductPrice(price, product.page?.priceFrom)}{product.listPrice && price !== null && product.listPrice > price && <> <del>{formatProductPrice(product.listPrice)}</del></>}</p>
+            {listDesign ? <>
+                <div className="catalog__tile-overlay">
+                    <span>{page?.badge || product.grade || undefined}</span>
+                    {compareChoice}
+                </div>
+                <div className="catalog__tile-content">
+                    {page?.colors && page.colors.length > 0 && <div className="catalog__tile-colors" aria-label="상품 색상">
+                        {page.colors.map((color) => <button key={color.name} type="button" aria-label={color.name}
+                            title={color.name} aria-pressed={color === variant} style={{ background: color.swatch }}
+                            onClick={() => setChosenColor(color.name)} />)}
+                    </div>}
+                    <h2><Link to={url}>{name}</Link></h2>
+                    <p>{page?.subtitle ?? detail ?? category}</p>
+                    <div className="catalog__tile-price"><small>판매가</small><strong>{displayPrice}</strong>
+                        {discount && <del>{formatProductPrice(discount)}</del>}</div>
+                </div>
+            </> : <>
+                <div className="catalog__card-heading"><h2><Link to={url}>{name}</Link></h2>{compareChoice}</div>
+                <p>{detail ?? category} · {displayPrice}{discount && <> <del>{formatProductPrice(discount)}</del></>}</p>
+            </>}
         </li>
     );
 }
