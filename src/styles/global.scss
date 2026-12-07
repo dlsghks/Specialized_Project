@@ -7,7 +7,7 @@
 }
 
 html {
-    --site-header-height: 60px;
+    --site-header-height: clamp(60px, 3.65vw, 70px);
     scroll-padding-top: var(--site-header-height);
     scrollbar-gutter: stable;
 }
@@ -104,7 +104,6 @@ img {
 }
 
 .layout--home[data-over-hero] > .site-header {
-    height: clamp(var(--site-header-height), 3.65vw, 70px);
     background: transparent;
 
     &::after {
