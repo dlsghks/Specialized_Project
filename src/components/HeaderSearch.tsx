@@ -1,7 +1,7 @@
 import { ArrowRight, Search, X } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { formatProductPrice } from "../data/products";
+import { ProductCard } from "./products/ProductCard";
 import { findProducts, popularSearches } from "../data/productSearch";
 import "../styles/components/HeaderSearch.scss";
 
@@ -17,7 +17,14 @@ function readHistory(): string[] {
     }
 }
 
-export function HeaderSearch({ icon }: { icon: string }) {
+type HeaderSearchProps = {
+    icon: string;
+    /** 검색 팝업 헤더에서 돋보기 자리 앞·뒤에 그대로 보여줄 헤더 버튼 */
+    menuButton: ReactNode;
+    accountLinks: ReactNode;
+};
+
+export function HeaderSearch({ icon, menuButton, accountLinks }: HeaderSearchProps) {
     const dialog = useRef<HTMLDialogElement>(null);
     const input = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
@@ -72,20 +79,27 @@ export function HeaderSearch({ icon }: { icon: string }) {
                 const { top, bottom } = event.currentTarget.getBoundingClientRect();
                 if (event.clientY < top || event.clientY > bottom) close();
             }}>
-                <div className="site-search__bar">
-                    <Link to="/" onClick={close}><img src="/images/specialized-logo.svg" alt="스페셜라이즈드 홈" /></Link>
-                    <button type="button" aria-label="검색 닫기" onClick={close}><X size={24} aria-hidden="true" /></button>
+                {/* 헤더와 같은 배치로, 돋보기만 닫기(×)로 바꾼다. 헤더 버튼을 누르면 검색을 먼저 닫는다. */}
+                <div className="site-search__bar site-header" onClickCapture={(event) => {
+                    if ((event.target as Element).closest("a, button")) close();
+                }}>
+                    {menuButton}
+                    <Link to="/" className="logo"><img src="/images/specialized-logo.svg" alt="스페셜라이즈드 홈" width={193} height={20} /></Link>
+                    <div className="header-menu">
+                        <button className="header-icon site-search__close" type="button" aria-label="검색 닫기"><X size={30} strokeWidth={1.44} aria-hidden="true" /></button>
+                        {accountLinks}
+                    </div>
                 </div>
                 <div className="site-search__body">
                     <form className="site-search__form" role="search" onSubmit={search}>
                         <div className="site-search__field">
-                            <button type="submit" aria-label="검색 실행"><Search size={24} aria-hidden="true" /></button>
+                            <button type="submit" aria-label="검색 실행"><Search size={30} strokeWidth={1.8} aria-hidden="true" /></button>
                             <input ref={input} type="search" aria-label="상품 검색어" placeholder="자전거, 장비, 모델명으로 찾기 (예: Tarmac, 헬멧)"
                                 value={query} autoComplete="off" maxLength={120} onChange={(event) => setQuery(event.target.value)} />
                             {query && <button type="button" aria-label="검색어 지우기" onClick={() => {
                                 setQuery("");
                                 input.current?.focus();
-                            }}><X size={18} aria-hidden="true" /></button>}
+                            }}><X size={20} aria-hidden="true" /></button>}
                         </div>
                     </form>
                     {!result ? <div className="site-search__keywords">
@@ -127,19 +141,13 @@ export function HeaderSearch({ icon }: { icon: string }) {
                                 <button className="site-search__all" type="button" onClick={() => openResults(term)}>전체 결과 보기 <ArrowRight size={16} aria-hidden="true" /></button>
                             </div>
                             {result.products.length === 0 ? <p>검색어와 일치하는 상품이 없어요.</p> :
-                                <ul className="site-search__products">{result.products.slice(0, 4).map((product) => (
-                                    <li key={product.id}>
-                                        <Link to={`/products/${product.id}`} onClick={() => { record(term); close(); }}>
-                                            <div className="site-search__photo">{product.image && <img src={product.image} alt="" />}</div>
-                                            <div className="site-search__product-copy">
-                                                <strong>{product.name}</strong>
-                                                <small>{product.category}</small>
-                                                <div className="site-search__price"><small>판매가</small><b>{formatProductPrice(product.price, product.page?.priceFrom)}</b>
-                                                    {product.listPrice && <del>{formatProductPrice(product.listPrice)}</del>}
-                                                </div>
-                                            </div>
-                                        </Link>
-                                    </li>
+                                // 상품 목록과 같은 카드. 상세로 가는 링크를 누르면 검색어를 기록하고 팝업을 닫는다.
+                                <ul className="site-search__products" onClickCapture={(event) => {
+                                    if (!(event.target as Element).closest("a")) return;
+                                    record(term);
+                                    close();
+                                }}>{result.products.slice(0, 4).map((product) => (
+                                    <ProductCard key={product.id} product={product} />
                                 ))}</ul>}
                         </section>
                     </div>}

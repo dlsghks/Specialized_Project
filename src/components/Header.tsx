@@ -35,16 +35,30 @@ export const Header = () => {
         void animation.finished.then(finish, finish);
     };
 
+    // 검색 팝업 헤더에도 같은 메뉴·장바구니·마이페이지 버튼을 그대로 보여준다.
+    const menuButton = (
+        <button className="header-icon" type="button" aria-label="메뉴"
+            aria-controls="site-navigation" aria-expanded={menuOpen}
+            aria-haspopup="dialog" onClick={() => {
+                menu.current?.showModal();
+                setMenuOpen(true);
+            }}>
+            <img src={`${iconDirectory}menu.png`} alt="" width={24} height={24} />
+        </button>
+    );
+    const accountLinks = <>
+        <Link className="header-icon header-cart" to="/cart" aria-label={`장바구니 ${cartCount}개`} onClick={closeMenu}>
+            <img src={`${iconDirectory}cart.png`} alt="" width={24} height={24} />
+            {cartCount > 0 && <span className="header-cart__count" aria-hidden="true">{cartCount > 9 ? "9+" : cartCount}</span>}
+        </Link>
+        <Link className="header-icon" to="/mypage" aria-label="마이페이지" onClick={closeMenu}>
+            <img src={`${iconDirectory}user.png`} alt="" width={24} height={24} />
+        </Link>
+    </>;
+
     return (
         <header className="site-header">
-            <button className="header-icon" type="button" aria-label="메뉴"
-                aria-controls="site-navigation" aria-expanded={menuOpen}
-                aria-haspopup="dialog" onClick={() => {
-                    menu.current?.showModal();
-                    setMenuOpen(true);
-                }}>
-                <img src={`${iconDirectory}menu.png`} alt="" width={24} height={24} />
-            </button>
+            {menuButton}
 
             <Link to="/" className="logo" onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -70,14 +84,8 @@ export const Header = () => {
             </dialog>
 
             <div className="header-menu">
-                <HeaderSearch icon={`${iconDirectory}search.png`} />
-                <Link className="header-icon header-cart" to="/cart" aria-label={`장바구니 ${cartCount}개`} onClick={closeMenu}>
-                    <img src={`${iconDirectory}cart.png`} alt="" width={24} height={24} />
-                    {cartCount > 0 && <span className="header-cart__count" aria-hidden="true">{cartCount > 9 ? "9+" : cartCount}</span>}
-                </Link>
-                <Link className="header-icon" to="/mypage" aria-label="마이페이지" onClick={closeMenu}>
-                    <img src={`${iconDirectory}user.png`} alt="" width={24} height={24} />
-                </Link>
+                <HeaderSearch icon={`${iconDirectory}search.png`} menuButton={menuButton} accountLinks={accountLinks} />
+                {accountLinks}
             </div>
         </header>
     );

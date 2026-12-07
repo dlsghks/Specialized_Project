@@ -1,3 +1,10 @@
+@use "sass:math";
+
+// 1920px 시안 값($max)을 화면 너비에 비례해 줄이고 $min 아래로는 줄이지 않는다.
+@function fluid($min, $max) {
+    @return clamp(#{$min}, #{math.div($max, 1920px) * 100vw}, #{$max});
+}
+
 html:has(.site-search[open]) { overflow: hidden; }
 
 .site-search {
@@ -14,39 +21,45 @@ html:has(.site-search[open]) { overflow: hidden; }
     overflow: auto;
     overscroll-behavior: contain;
 
-    &::backdrop { background: rgb(0 0 0 / 84%); }
+    &::backdrop { background: rgb(34 34 34 / 64%); }
     :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
-    &__bar {
+    // 사이트 헤더(.site-header) 배치를 그대로 쓰되, 팝업 안에서는 고정 위치를 풀고 검은 배경을 쓴다.
+    &__bar.site-header {
         position: relative;
-        display: grid;
-        place-items: center;
-        height: var(--site-header-height);
+        inset: auto;
+        z-index: auto;
         background: #000;
-        color: #fff;
-        img { display: block; width: clamp(105px, 16vw, 193px); }
-        button { position: absolute; right: var(--grid-margin); }
+    }
+    &__close {
+        color: var(--color-background);
+        svg { flex: none; overflow: visible; }
     }
 
-    &__bar button, &__field button {
-        display: grid;
-        place-items: center;
-        flex: none;
-        width: 44px;
-        height: 44px;
-        border: 0;
-        background: transparent;
-        color: inherit;
-    }
-
-    &__body { width: min(100%, var(--layout-width)); margin-inline: auto; padding: var(--space-24) var(--grid-margin) var(--space-40); }
-    &__form { border-bottom: 1px solid var(--color-border-light); padding-bottom: var(--space-12); }
+    &__body { width: min(100%, var(--layout-width)); margin-inline: auto; padding: fluid(24px, 40px) var(--grid-margin); }
+    &__form { border-bottom: 1px solid rgb(111 111 111 / 24%); padding-bottom: fluid(12px, 20px); }
     &__field, &__keywords { width: min(100%, 1160px); margin-inline: auto; }
     &__field {
         display: flex;
         align-items: center;
         gap: var(--space-8);
-        min-height: 68px;
+        min-height: fluid(52px, 68px);
+        padding: var(--space-8) var(--space-4);
+        border-radius: 5px;
+
+        button {
+            display: grid;
+            place-items: center;
+            flex: none;
+            border: 0;
+            background: transparent;
+            color: var(--color-text);
+        }
+        button[type="submit"] { width: fluid(40px, 52px); height: fluid(40px, 52px); border-radius: 4px; }
+        button[type="submit"] svg { width: fluid(22px, 30px); height: fluid(22px, 30px); }
+        // 지우기(×)는 필드 오른쪽 끝에서 24px 안쪽에 10px 크기로 보이도록 둔다.
+        button[type="button"] { width: 44px; height: 44px; margin-right: 7px; color: #8f8f8f; }
+
         input {
             width: 100%;
             min-width: 0;
@@ -54,13 +67,16 @@ html:has(.site-search[open]) { overflow: hidden; }
             border: 0;
             outline: 0;
             background: transparent;
-            color: inherit;
-            font: inherit;
+            color: var(--color-text);
+            font-family: var(--font-body);
+            font-size: fluid(16px, 20px);
+            font-weight: 400;
+            line-height: 1.5;
             &::-webkit-search-cancel-button { display: none; }
         }
     }
 
-    h2 { font-size: .9375rem; font-weight: 700; }
+    &__keywords h2 { font-size: .9375rem; font-weight: 700; }
     &__keywords { display: grid; gap: var(--space-32); margin-top: var(--space-32); }
     &__section-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); }
     &__clear-history { padding: 0; border: 0; background: transparent; color: var(--color-text-secondary); font-size: .8125rem; }
@@ -92,65 +108,83 @@ html:has(.site-search[open]) { overflow: hidden; }
         button + button { display: grid; place-items: center; padding-inline: var(--space-4) var(--space-8); }
     }
 
+    // 검색어 입력 중 · Button/Large(Noto Sans KR Bold 16/20 · 1px) 제목
     &__matches {
         display: flex;
-        gap: var(--space-24);
-        margin-top: var(--space-32);
+        align-items: flex-start;
+        gap: fluid(16px, 24px);
+        margin-top: fluid(24px, 36px);
+        :is(.site-search__suggestions, .site-search__section-heading) > h2 { font-size: fluid(14px, 16px); font-weight: 700; line-height: 1.25; letter-spacing: fluid(.6px, 1px); }
     }
 
     &__suggestions {
-        flex: 0 0 14%;
-        padding-right: var(--space-16);
-        border-right: 1px solid var(--color-border-light);
-        ul { margin-top: var(--space-8); }
-        button { border: 0; background: transparent; padding: var(--space-8) 0; text-align: left; font-weight: 600; }
+        position: relative;
+        display: flex;
+        flex: 0 0 fluid(180px, 272px);
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        // 추천어와 상품 사이 구분선 (높이 300px)
+        &::after {
+            position: absolute;
+            top: 0;
+            right: 3px;
+            width: 1px;
+            height: 300px;
+            background: rgb(111 111 111 / 25%);
+            content: "";
+        }
+        h2 { color: var(--color-text-secondary); }
+        ul { display: flex; flex-direction: column; gap: 1px; padding-right: fluid(16px, 24px); }
+        button {
+            display: flex;
+            align-items: center;
+            min-height: fluid(34px, 42px);
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--color-text);
+            font-size: fluid(14px, 16px);
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: fluid(.6px, 1px);
+            text-align: left;
+        }
         button:hover { color: var(--color-primary); }
     }
 
-    &__preview { flex: 1; min-width: 0; }
-    &__correction { font-size: .875rem; color: var(--color-primary); margin-bottom: var(--space-12); }
+    &__preview { display: flex; flex: 1; flex-direction: column; gap: var(--space-16); min-width: 0; }
+    &__preview > &__section-heading { gap: var(--space-12); min-height: fluid(40px, 48px); }
+    &__correction { font-size: .875rem; color: var(--color-primary); }
     &__all {
+        box-sizing: border-box;
         display: inline-flex;
+        flex: none;
         align-items: center;
-        gap: var(--space-8);
-        padding: var(--space-8) var(--space-12);
-        border: 1px solid var(--color-border);
+        gap: fluid(6px, 10px);
+        height: fluid(40px, 48px);
+        padding: 0 fluid(14px, 24px);
+        border: 1px solid var(--color-text);
+        border-radius: 5px;
         background: transparent;
-        font-size: .875rem;
+        color: var(--color-text);
+        font-family: var(--font-body);
+        font-size: fluid(13px, 14px);
         font-weight: 700;
+        line-height: 1.29;
+        letter-spacing: fluid(.5px, .9px);
         white-space: nowrap;
-        &:hover { border-color: var(--color-text); }
+        transition: background-color .2s, color .2s;
+        svg { flex: none; width: 16px; height: 16px; transition: transform .2s; }
+        &:hover { background: var(--color-text); color: var(--color-on-dark); }
+        &:hover svg { transform: translateX(3px); }
     }
 
+    // 상품 카드는 상품 목록과 같은 ProductCard(styles/components/products/ProductCard.scss)를 쓴다.
     &__products {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--space-16);
-        margin-top: var(--space-16);
-        li { display: flex; min-width: 0; }
-        a { width: 100%; border: 1px solid var(--color-border-light); background: #fff; }
-        a:hover { border-color: var(--color-text-secondary); }
-    }
-    &__photo {
-        display: grid;
-        place-items: center;
-        aspect-ratio: 1.16;
-        background: #eee;
-        overflow: hidden;
-        img { width: 92%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-    }
-    &__product-copy {
-        display: grid;
-        gap: var(--space-4);
-        padding: var(--space-16);
-        small { color: var(--color-text-secondary); }
-    }
-    &__price {
-        margin-top: var(--space-8);
-        padding-top: var(--space-8);
-        border-top: 1px solid var(--color-border-light);
-        small { display: block; }
-        del { margin-left: var(--space-8); color: var(--color-text-secondary); font-size: .75rem; }
+        gap: fluid(12px, 20px);
     }
 }
 
@@ -161,12 +195,11 @@ html:has(.site-search[open]) { overflow: hidden; }
 @media (max-width: 620px) {
     .site-search__matches { flex-direction: column; }
     .site-search__suggestions {
-        padding-right: 0;
-        border-right: 0;
-        ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-12); }
+        flex: none;
+        &::after { display: none; }
+        ul { flex-flow: row wrap; gap: 0 var(--space-12); padding-right: 0; }
         button { font-size: .875rem; }
     }
     .site-search__body { padding-top: var(--space-12); }
-    .site-search__field { min-height: 52px; gap: var(--space-4); }
-    .site-search__product-copy { padding: var(--space-8); font-size: .875rem; }
+    .site-search__field { gap: var(--space-4); }
 }
