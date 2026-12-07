@@ -1,0 +1,137 @@
+// 라이더 커뮤니티 공통 글자 스타일
+
+// Button/Medium: Noto Sans KR Bold · 14/18 · 0.9px
+@mixin button-medium {
+    font-family: var(--font-body);
+    font-size: var(--type-button-medium);
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    line-height: calc(18 / 14);
+}
+
+// Body/Small: Noto Sans KR Regular · 14/22 · 0.05px
+@mixin body-small {
+    font-family: var(--font-body);
+    font-size: var(--type-body-small);
+    font-weight: 400;
+    letter-spacing: 0.05px;
+    line-height: calc(22 / 14);
+}
+
+// Body/Medium: Noto Sans KR Regular · 16/26
+@mixin body-medium {
+    font-family: var(--font-body);
+    font-size: var(--type-body-medium);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: calc(26 / 16);
+}
+
+// Body EN/Small: Barlow Regular · 14/22 · 0.2px (디자인 토큰 --type-body-en-small)
+@mixin body-en-small {
+    font-family: var(--font-display);
+    font-size: var(--type-body-en-small);
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    line-height: calc(22 / 14);
+}
+
+// Caption/Large: Noto Sans KR Regular · 12/18 · 0.2px
+@mixin caption-large {
+    font-family: var(--font-body);
+    font-size: var(--type-caption-large);
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    line-height: 1.5;
+}
+
+// Label/Medium: Barlow Bold · 14/20 · 1.1px (디자인 토큰 --type-label-medium)
+@mixin label-medium {
+    font-family: var(--font-display);
+    font-size: var(--type-label-medium);
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    line-height: calc(20 / 14);
+}
+
+// Button/Small: Noto Sans KR Bold · 12/16 · 0.8px
+@mixin button-small {
+    font-family: var(--font-body);
+    font-size: var(--type-button-small);
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    line-height: calc(16 / 12);
+}
+
+// Button/Large: Noto Sans KR Bold · 16/20 · 1px
+@mixin button-large {
+    font-family: var(--font-body);
+    font-size: var(--type-button-large);
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.25;
+}
+
+// Heading EN/H6: Barlow Bold · 20/26 · 0.2px (디자인 토큰 --type-heading-en-h6)
+@mixin heading-en-h6 {
+    font-family: var(--font-display);
+    font-size: var(--type-heading-en-h6);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.3;
+}
+
+// Heading/H1: Noto Sans KR Bold · 56/70 · -0.8px (디자인 토큰 --type-heading-1)
+@mixin heading-h1 {
+    font-family: var(--font-body);
+    font-size: var(--type-heading-1);
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    line-height: 1.25;
+}
+
+// Heading/H3: Noto Sans KR Bold · 40/44 · -0.4px (디자인 토큰 --type-heading-3)
+@mixin heading-h3 {
+    font-family: var(--font-body);
+    font-size: var(--type-heading-3);
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    line-height: 1.1;
+}
+
+// Heading/H4: Noto Sans KR Bold · 32/38 · -0.2px (디자인 토큰 --type-heading-4)
+@mixin heading-h4 {
+    font-family: var(--font-body);
+    font-size: var(--type-heading-4);
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: calc(38 / 32);
+}
+
+// Heading/H6: Noto Sans KR Bold · 20/26 · 0.1px (한글 값, 영문은 Heading EN/H6)
+@mixin heading-h6 {
+    font-family: var(--font-body);
+    font-size: var(--type-heading-6);
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    line-height: 1.3;
+}
+
+// Display Italic/XSmall: Barlow Black Italic · 38/38 · -0.6px (디자인 토큰 --type-display-xsmall)
+@mixin display-italic-xsmall {
+    font-family: var(--font-display);
+    font-size: var(--type-display-xsmall);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+    line-height: 1;
+}
+
+// Caption/Small: Noto Sans KR Medium · 12/16 · 0.3px (디자인 토큰 --type-caption-small)
+@mixin caption-small {
+    font-family: var(--font-body);
+    font-size: var(--type-caption-small);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    line-height: calc(16 / 12);
+}

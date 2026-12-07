@@ -42,6 +42,8 @@ export const radialStory = {
     ],
     products: [
         {
+            // 상품 데이터: src/data/radialTires.ts
+            productId: "1000297914",
             name: "Butcher Grid Gravity Radial",
             placement: "앞 타이어 추천",
             summary: "깊은 트레드로 거친 지면을 잡아 주는 앞 타이어",
@@ -49,6 +51,7 @@ export const radialStory = {
             url: officialCommunity + "butcher-grid-gravity-radial-t9-tlr/p/1000297914",
         },
         {
+            productId: "1000297900",
             name: "Eliminator Grid Gravity Radial",
             placement: "뒤 타이어 추천",
             summary: "구름 저항과 접지력의 균형을 잡은 뒤 타이어",

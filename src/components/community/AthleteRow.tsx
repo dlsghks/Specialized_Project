@@ -8,7 +8,7 @@ import { athleteImage, type Athlete, type AthleteGroup } from "../../data/commun
 
 const breakpoints = {
     640: { slidesPerView: 3 },
-    980: { slidesPerView: 4 },
+    980: { slidesPerView: 4, spaceBetween: 32 },
 };
 
 export function AthleteCard({ athlete, tabIndex }: { athlete: Athlete; tabIndex?: number }) {
@@ -17,9 +17,7 @@ export function AthleteCard({ athlete, tabIndex }: { athlete: Athlete; tabIndex?
             <div className="community-athlete__photo">
                 <img src={athleteImage(athlete.id)} {...communityPhotoSources(`athletes/${athlete.id}.webp`, "(max-width: 640px) 50vw, (max-width: 979px) 33vw, 25vw", [640, 960, 1440])} alt="" loading="lazy" draggable={false} />
                 <div className="community-athlete__overlay" aria-hidden="true">
-                    <span>{athlete.team}</span>
-                    <strong>{athlete.name}</strong>
-                    <span className="community-athlete__cta">프로필 보기</span>
+                    <span className="community-athlete__cta">프로필 보기<ChevronRight size={12} strokeWidth={1.5} absoluteStrokeWidth /></span>
                 </div>
             </div>
             <div className="community-card-meta">
@@ -31,7 +29,7 @@ export function AthleteCard({ athlete, tabIndex }: { athlete: Athlete; tabIndex?
     );
 }
 
-export function AthleteRow({ group, filtered }: { group: AthleteGroup; filtered: boolean }) {
+export function AthleteRow({ group }: { group: AthleteGroup }) {
     const slider = useRef<SwiperClass | null>(null);
     const [view, setView] = useState({ index: 0, visible: 4 });
     const total = group.athletes.length;
@@ -58,17 +56,15 @@ export function AthleteRow({ group, filtered }: { group: AthleteGroup; filtered:
                     <h2 id={headingId}>{group.label} <strong>{total}</strong></h2>
                     <p>{group.description}</p>
                 </div>
-                {overflowing ? (
+                {overflowing && (
                     <div className="community-athletes__arrows">
                         <button type="button" disabled={first === 0} onClick={() => move(-1)} aria-label={`${group.label} 이전 선수`}>
-                            <ChevronLeft aria-hidden="true" />
+                            <ChevronLeft size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" />
                         </button>
                         <button type="button" disabled={last === total} onClick={() => move(1)} aria-label={`${group.label} 다음 선수`}>
-                            <ChevronRight aria-hidden="true" />
+                            <ChevronRight size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" />
                         </button>
                     </div>
-                ) : !filtered && (
-                    <Link className="community-row-heading__link" to={`?tab=athletes&discipline=${group.id}`} aria-label={`${group.label} 선수 전체 보기`}>전체 보기</Link>
                 )}
             </header>
             <Swiper className="community-athletes__slider" slidesPerView={2} breakpoints={breakpoints} spaceBetween={14} grabCursor watchSlidesProgress
@@ -81,14 +77,6 @@ export function AthleteRow({ group, filtered }: { group: AthleteGroup; filtered:
                     </SwiperSlide>
                 ))}
             </Swiper>
-            {overflowing && (
-                <div className="community-athletes__progress">
-                    <p aria-live="polite">{group.label} 선수 {first + 1}–{last} / {total}</p>
-                    <span aria-hidden="true">
-                        <i style={{ width: `${(last - first) / total * 100}%`, left: `${first / total * 100}%` }} />
-                    </span>
-                </div>
-            )}
         </section>
     );
 }

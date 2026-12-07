@@ -2,11 +2,12 @@ import { communityPhotoSources } from "../data/communityPhotos";
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { AthleteRow } from "../components/community/AthleteRow";
-import { CommunityOverview } from "../components/community/CommunityOverview";
+import { CommunityOverview, OverviewHeading } from "../components/community/CommunityOverview";
 import { RiderReviews } from "../components/community/RiderReviews";
 import { StoreReviews } from "../components/community/StoreReviews";
 import { StoryListing } from "../components/community/StoryListing";
-import { athleteGroups, communityGuides, communityImages, officialCommunity } from "../data/community";
+import { SortSelect } from "../components/community/SortSelect";
+import { athleteGroups, communityGuides, communityImages } from "../data/community";
 import { communityStories, storyTags } from "../data/communityStories";
 import "../styles/pages/Community.scss";
 import "../styles/components/community/StoreReviews.scss";
@@ -44,11 +45,7 @@ const athleteCount = athleteGroups.reduce((count, group) => count + group.athlet
 function CommunityGuides() {
     return (
         <section className="community-guides" aria-labelledby="community-guides-title">
-            <header className="community-row-heading">
-                <h2 id="community-guides-title">다른 스토리 · 가이드</h2>
-                <Link className="community-row-heading__link" to="?tab=stories"
-                    onClick={() => document.getElementById("community-menu")?.scrollIntoView()}>전체 보기</Link>
-            </header>
+            <OverviewHeading id="community-guides-title" title="다른 스토리 · 가이드" to="?tab=stories" />
             <div className="community-guides__grid">
                 {communityGuides.map((guide) => (
                     <Link className="community-guide" to={`/community/${guide.id}`} key={guide.id}>
@@ -61,19 +58,22 @@ function CommunityGuides() {
                     </Link>
                 ))}
             </div>
-            <a className="community-guides__more" href={officialCommunity + "stories"}>스토리 더 보기</a>
         </section>
     );
 }
 
 export function Community() {
-    const [params] = useSearchParams();
+    const [params, setParams] = useSearchParams();
     const { hash } = useLocation();
     const requestedTab = params.get("tab");
     const tab = requestedTab === "athletes" || requestedTab === "stories" || requestedTab === "store-reviews" || requestedTab === "rider-reviews" ? requestedTab : "all";
     const hero = communityHeroes[tab];
     const discipline = tab === "athletes" ? athleteGroups.find((group) => group.id === params.get("discipline")) : undefined;
-    const visibleGroups = discipline ? [discipline] : athleteGroups;
+    // 선수 정렬: 기본순(기존 순서) · 이름순 — 종목 필터와 함께 주소에 유지
+    const athleteSort = tab === "athletes" && params.get("sort") === "name" ? "name" : "default";
+    const athleteQuery = (id?: string, sort = athleteSort) => `?tab=athletes${id ? `&discipline=${id}` : ""}${sort === "name" ? "&sort=name" : ""}`;
+    const visibleGroups = (discipline ? [discipline] : athleteGroups).map((group) => athleteSort === "name"
+        ? { ...group, athletes: [...group.athletes].sort((a, b) => a.name.localeCompare(b.name)) } : group);
     const storyTag = storyTags.find(({ id }) => id === params.get("tag"))?.id;
     const oldestFirst = params.get("sort") === "oldest";
     const stories = storyTag ? communityStories.filter(({ tags }) => tags.includes(storyTag)) : communityStories;
@@ -102,7 +102,6 @@ export function Community() {
             <header className="community-hero" data-tab={tab}>
                 <img key={hero.image} src={communityImages + hero.image} {...communityPhotoSources(hero.image, "100vw", [960, 1600, 2560])} alt="" fetchPriority="high" />
                 <div className="community-hero__copy community-width">
-                    <span>RIDER COMMUNITY</span>
                     <h1>{hero.title}</h1>
                     <p>{hero.description}</p>
                 </div>
@@ -115,7 +114,7 @@ export function Community() {
                         <Link to="?tab=rider-reviews" aria-current={tab === "rider-reviews" ? "page" : undefined}>자전거 사용후기</Link>
                         <Link to="?tab=store-reviews" aria-current={tab === "store-reviews" ? "page" : undefined}>매장 체험 후기</Link>
                         <Link to="?tab=stories" aria-current={tab === "stories" ? "page" : undefined}>스토리 · 가이드</Link>
-                        <Link to="?tab=athletes" aria-current={tab === "athletes" ? "page" : undefined}>선수</Link>
+                        <Link to={athleteQuery()} aria-current={tab === "athletes" ? "page" : undefined}>선수</Link>
                     </nav>
                 </div>
             </div>
@@ -127,12 +126,15 @@ export function Community() {
                 {tab === "athletes" && (
                     <section className="review-list community-athlete-list" aria-labelledby="athlete-list-title">
                         <header className="review-list__heading"><h2 id="athlete-list-title">선수</h2><p>스페셜라이즈드와 함께 달리는 선수들을 만나보세요.</p></header>
+                        <div className="review-list__toolbar">
                         <div className="review-list__filters"><div role="group" aria-label="선수 종목">
                             <Link to="?tab=athletes" aria-current={!discipline ? "page" : undefined}>전체</Link>
-                            {athleteGroups.map(group => <Link key={group.id} to={`?tab=athletes&discipline=${group.id}`} aria-current={discipline?.id === group.id ? "page" : undefined}>{group.label}</Link>)}
-                        </div><span aria-live="polite">선수 {discipline?.athletes.length ?? athleteCount}명</span></div>
+                            {athleteGroups.map(group => <Link key={group.id} to={athleteQuery(group.id)} aria-current={discipline?.id === group.id ? "page" : undefined}>{group.label}</Link>)}
+                        </div><div className="review-list__meta"><span className="review-list__count" aria-live="polite">선수 {discipline?.athletes.length ?? athleteCount}명</span>
+                            <SortSelect label="선수 정렬" value={athleteSort} options={[{ value: "default", label: "기본순" }, { value: "name", label: "이름순" }]} onChange={(sort) => setParams(athleteQuery(discipline?.id, sort).slice(1))} />
+                        </div></div></div>
                         <div className="community-roster">
-                        {visibleGroups.map((group) => <AthleteRow key={group.id} group={group} filtered={Boolean(discipline)} />)}
+                        {visibleGroups.map((group) => <AthleteRow key={`${group.id}-${athleteSort}`} group={group} />)}
                         </div>
                     </section>
                 )}

@@ -1,11 +1,11 @@
-import { riderReviewPath, riderReviews } from "../../data/riderReviews";
+import { riderReviewImage, riderReviewPath, riderReviews } from "../../data/riderReviews";
+import { getStoreReviews, storeReviewPath } from "../../data/storeReviews";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { athleteGroups, athleteImage, communityGuides, communityImages, officialCommunity } from "../../data/community";
 import { communityStories } from "../../data/communityStories";
 import "../../styles/components/community/CommunityOverview.scss";
 
-const imageRoot = `${import.meta.env.BASE_URL}images/`;
 const featureStories = [
     { id: "best-road-bikes", label: "스토리 · 가이드" },
     { id: "demo-11-creator-story", label: "스토리 · 가이드" },
@@ -19,30 +19,46 @@ const athletes = athleteGroups.flatMap((group) => group.athletes);
 const featuredAthletes = ["remco-evenepoel", "lorena-wiebes", "loic-bruni", "haley-batten"]
     .flatMap((id) => athletes.filter((athlete) => athlete.id === id));
 
-const reviewGroups = [
+// 매장 후기는 브라우저에 작성한 후기를 포함하므로 렌더링할 때 읽는다.
+const getReviewGroups = () => [
     {
         id: "community-purchase-reviews",
         title: "자전거 사용후기",
         cards: riderReviews.slice(0, 2).map((review) => ({
-            title: review.title, summary: review.model, image: review.image, to: riderReviewPath(review.id),
+            title: review.title, summary: review.model, image: riderReviewImage(review.image), to: riderReviewPath(review.id), rating: review.rating,
         })),
     },
     {
         id: "community-store-reviews",
         title: "매장 체험 후기",
-        cards: [
-            { title: "가까운 매장 찾기", summary: "지역이나 매장명으로 매장을 검색할 수 있어요.", image: "community/overview/dealer-interior.webp", to: "/dealers" },
-            { title: "매장 방문 전 확인하기", summary: "지도에서 매장 위치와 연락처를 확인해 보세요.", image: "community/overview/dealer-exterior.webp", to: "/dealers" },
-        ],
+        cards: getStoreReviews().slice(0, 2).map((review) => ({
+            title: review.title, summary: review.store, image: riderReviewImage(review.image), to: storeReviewPath(review.id), rating: review.rating,
+        })),
     },
 ];
 
-type PreviewCard = { title: string; image: string; to: string; summary?: string; date?: string | null };
+type PreviewCard = { title: string; image: string; to: string; summary?: string; date?: string | null; rating?: number };
 
-function OverviewCard({ title, image, to, summary, date }: PreviewCard) {
+const starPath = "M8.55859 0L10.5792 6.21885H17.1181L11.828 10.0623L13.8487 16.2812L8.55859 12.4377L3.26853 16.2812L5.28915 10.0623L-0.000914574 6.21885H6.53797L8.55859 0Z";
+
+function OverviewStars({ rating }: { rating: number }) {
+    return (
+        <div className="community-overview__rating" role="img" aria-label={`5점 만점에 ${rating}점`}>
+            <span className="community-overview__stars" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, index) => (
+                    <svg key={index} viewBox="0 0 18 17" data-filled={index < rating || undefined}><path d={starPath} /></svg>
+                ))}
+            </span>
+            <span aria-hidden="true">{rating.toFixed(1)}</span>
+        </div>
+    );
+}
+
+function OverviewCard({ title, image, to, summary, date, rating }: PreviewCard) {
     return (
         <Link className="community-overview__card" to={to}>
             <div className="community-overview__photo"><img src={image} alt="" loading="lazy" /></div>
+            {rating !== undefined && <OverviewStars rating={rating} />}
             <h3>{title}</h3>
             {summary && <p>{summary}</p>}
             {date && <time dateTime={date}>{date.replaceAll("-", ".")}</time>}
@@ -50,9 +66,10 @@ function OverviewCard({ title, image, to, summary, date }: PreviewCard) {
     );
 }
 
-function OverviewHeading({ id, title, to }: { id: string; title: string; to?: string }) {
+// 섹션 제목 + 아웃라인 전체 보기 버튼 (선수 탭 하단 다른 스토리 · 가이드에서도 사용)
+export function OverviewHeading({ id, title, to }: { id: string; title: string; to?: string }) {
     const label = `전체 보기: ${title}`;
-    const arrow = <ArrowRight size={17} aria-hidden="true" />;
+    const arrow = <ArrowRight size={16} aria-hidden="true" />;
     return (
         <header className="community-overview__heading">
             <h2 id={id}>{title}</h2>
@@ -68,6 +85,7 @@ function OverviewHeading({ id, title, to }: { id: string; title: string; to?: st
 }
 
 export function CommunityOverview() {
+    const reviewGroups = getReviewGroups();
     return (
         <div className="community-overview">
             <section className="community-overview__features" aria-label="추천 콘텐츠">
@@ -91,10 +109,9 @@ export function CommunityOverview() {
                         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`}>
                             <div className="community-overview__review-heading">
                                 <h3 id={`${group.id}-title`}>{group.title}</h3>
-                                <Link to={group.id === "community-store-reviews" ? "?tab=store-reviews" : "?tab=rider-reviews"}>전체 보기</Link>
                             </div>
                             <div className="community-overview__review-cards">
-                                {group.cards.map((card) => <OverviewCard key={card.title} {...card} image={imageRoot + card.image} />)}
+                                {group.cards.map((card) => <OverviewCard key={card.to} {...card} />)}
                             </div>
                         </section>
                     ))}
@@ -111,7 +128,7 @@ export function CommunityOverview() {
                 </div>
             </section>
 
-            <section aria-labelledby="overview-athletes-title">
+            <section className="community-overview__athlete-band" aria-labelledby="overview-athletes-title">
                 <OverviewHeading id="overview-athletes-title" title="스페셜라이즈드 선수" to="?tab=athletes" />
                 <div className="community-overview__athletes">
                     {featuredAthletes.map((athlete) => (

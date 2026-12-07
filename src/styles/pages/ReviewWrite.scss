@@ -1,15 +1,397 @@
-.review-write{--review-red:var(--color-primary);max-width:var(--layout-width);margin:auto;padding:clamp(var(--space-32),5vw,6rem) var(--grid-margin) 6rem;color:var(--color-text);background:var(--color-background);font-size:clamp(.83rem,.85vw,1rem);button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}em{font-style:normal;color:var(--color-primary)}small{font-size:.8em;color:var(--color-text-secondary);font-weight:400}h3{font-size:1em;margin:var(--space-24) 0 .8rem}input,select,textarea{min-width:0;border:var(--border-width) solid var(--color-border);background:transparent;color:var(--color-text);padding:.8rem}button:not(.review-primary){border:var(--border-width) solid var(--color-border);background:var(--color-background);color:var(--color-text);padding:.55rem .9rem;font-weight:700}button[aria-pressed=true]:not(.review-write__stars button){border-color:var(--color-text);background:var(--color-text);color:white}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}}
-.review-write__heading{padding-bottom:var(--space-32);border-bottom:var(--border-width) solid var(--color-text);margin-bottom:clamp(var(--space-32),4.5vw,var(--space-80));h1{font-size:clamp(2rem,2.6vw,3.2rem);letter-spacing:-.04em;margin-bottom:.65rem}p{line-height:1.6;color:var(--color-text-secondary)}}
-.review-write__layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:clamp(var(--space-24),4vw,var(--space-80));align-items:start}.review-write__main{min-width:0;section{padding:0 0 2.8rem;margin-bottom:2.8rem;border-bottom:var(--border-width) solid var(--color-border)}section:last-child{border:0;margin:0}}
-.review-write__section{display:flex;justify-content:space-between;align-items:center;gap:var(--space-16);margin-bottom:var(--space-24);h2{font-size:1.25em;display:flex;align-items:center;gap:.6rem;letter-spacing:-.02em}h2 b{color:var(--color-primary);font-size:.65em}}
-.review-write__selected{border:var(--border-width) solid #444;border-radius:5px;padding:1.2rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:var(--space-24);align-items:center;margin-bottom:var(--space-24);img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--color-background-light)}small{display:block;margin:.6rem 0}h3{font-size:1.25em;margin:.4rem 0 var(--space-16)}p{color:var(--color-text-secondary);overflow-wrap:anywhere}}.review-write__badge{background:var(--color-text);color:white;padding:.4rem .6rem;font-size:.8em}.review-write__plain{border:0!important;background:none!important;padding:0!important;font-size:.8em!important}
-.review-write__choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;button{display:flex;align-items:center;text-align:left;gap:.6rem;border-radius:3px;min-width:0;padding:.6rem!important;min-height:4rem}button[aria-pressed=true]{background:transparent!important;color:var(--color-text)!important}img{width:22%;aspect-ratio:1;object-fit:contain;background:var(--color-background-light)}span{flex:1;min-width:0;overflow-wrap:anywhere}small{display:block;margin-top:var(--space-4)}i{width:.8rem;aspect-ratio:1;border:var(--border-width) solid var(--color-border);border-radius:50%;flex:none}button[aria-pressed=true] i{background:var(--color-text);border-color:var(--color-text)}}
-.review-write__picker{display:flex;gap:var(--space-8);flex-wrap:wrap;margin-top:var(--space-16);input,select{max-width:100%;flex:1}}
-.review-write__stars{display:flex;gap:.35rem;align-items:center;margin:var(--space-8) 0;button{background:transparent!important;border:0!important;padding:0!important;font-size:2.3rem;color:#c8c8c8!important;line-height:1}button[data-filled=true]{color:var(--color-primary)!important}b{margin-left:.7rem}}
-.review-write__score{display:grid;grid-template-columns:minmax(5rem,1fr) minmax(0,3fr);gap:var(--space-16);align-items:center;max-width:38rem;margin:.6rem 0;>div{display:flex;gap:.3rem}button{flex:1;min-width:0;padding:0!important;height:.8rem;border:0!important;background:#d9d9d9!important;position:relative}button::after{content:"";position:absolute;inset:-5px 0}button[data-filled=true]{background:var(--color-text)!important}&.is-store button{height:auto;min-height:2.5rem;padding:.3rem!important;border:var(--border-width) solid var(--color-border)!important;background:white!important;font-size:.8em}&.is-store button[data-filled=true]{background:var(--color-text)!important;color:white!important}}
-.review-write__field{display:block;font-weight:700;margin:var(--space-24) 0 .7rem;>div{position:relative;margin-top:.65rem}input,textarea{display:block;width:100%;padding-right:4.5rem;font-weight:400;border-radius:2px}textarea{resize:vertical;min-height:12rem;padding:var(--space-16) var(--space-16) var(--space-32)}small{position:absolute;right:1rem;bottom:.65rem}}
-.review-write__tips{background:var(--color-background-light);padding:1.2rem;margin:var(--space-16) 0 var(--space-24);p{color:var(--color-text-secondary);line-height:2;font-size:.85em;margin-top:var(--space-8)}}.review-write__tags button{margin:0 .4rem .4rem 0}
-.review-write__photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem;margin-bottom:var(--space-16);>div,.review-write__add{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden}.review-write__add{border:var(--border-width) dashed var(--color-border)!important;background:transparent!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;b{font-size:1.6rem}}img{width:100%;height:100%;object-fit:cover}span{position:absolute;top:.5rem;left:.5rem;background:var(--color-text);color:white;padding:.2rem .4rem;font-size:.7em}.remove{position:absolute;right:.4rem;top:.4rem;border-radius:50%;padding:0!important;width:1.5rem;height:1.5rem;background:#222b!important;color:white!important;border:0!important}.replace,.make-main{position:absolute;left:50%;transform:translateX(-50%);font-size:.75em!important;opacity:0;white-space:nowrap}.replace{top:42%}.make-main{bottom:.5rem}div:hover :is(.replace,.make-main),div:focus-within :is(.replace,.make-main){opacity:1}}
-.review-write__summary{position:sticky;top:6rem;min-width:0;border:var(--border-width) solid var(--color-border);border-radius:4px;padding:clamp(var(--space-16),1.7vw,var(--space-32));background:var(--color-background);h2{font-size:1.3em;margin-bottom:var(--space-16)}dl{padding:var(--space-16) 0;border-block:var(--border-width) solid var(--color-border-light);margin-bottom:1.2rem}dl>div{display:flex;justify-content:space-between;gap:var(--space-16);margin:var(--space-12) 0}dt{color:var(--color-text-secondary);flex:none}dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}progress{display:block;width:100%;height:.3rem;accent-color:var(--color-primary);border:0;margin-bottom:var(--space-16)}ul li{display:flex;align-items:center;gap:var(--space-8);color:var(--color-text-secondary);margin:.65rem 0}li[data-ready=true]{color:var(--color-text)}li small{margin-left:auto;color:var(--color-primary)}.review-write__section{margin-bottom:.7rem}}
-.review-write__summary-product{display:flex;align-items:center;gap:var(--space-16);img{width:22%;aspect-ratio:4/3;object-fit:contain;background:var(--color-background-light)}small,strong{display:block}}.review-write__notice{padding:.8rem;background:var(--color-background-light);border-left:2px solid var(--color-primary);margin:var(--space-16) 0;font-size:.85em}.review-write__submit{display:grid;grid-template-columns:1fr 2.2fr;gap:var(--space-8);margin:var(--space-16) 0;>a{display:grid;place-items:center;border:var(--border-width) solid var(--color-border);font-weight:700;padding:.6rem}.review-primary{padding:.7rem .4rem}}.review-write__error{color:var(--color-primary);margin:var(--space-8) 0}
-@media(max-width:900px){.review-write__layout{grid-template-columns:1fr}.review-write__summary{position:static}.review-write__choices{grid-template-columns:1fr}.review-write__selected{grid-template-columns:1fr 2fr;>button{grid-column:1/-1}}.review-write__photos{grid-template-columns:repeat(3,minmax(0,1fr))}.review-write__section{align-items:flex-start;small{text-align:right}}.review-write__photos .replace,.review-write__photos .make-main{opacity:1}}
+@use "../components/community/type";
+
+// 후기 작성 페이지 (자전거 사용후기 · 매장 방문 후기 공용, 1920 기준: 폼 1200 · 간격 80 · 요약 560)
+.review-write {
+    --write-line: #c4c4c4;
+    --write-muted: #6f6f6f;
+    max-width: var(--layout-width);
+    margin: auto;
+    padding: clamp(var(--space-32), 5vw, 6rem) var(--grid-margin) 6rem;
+    background: var(--color-background);
+    color: var(--color-text);
+
+    // 기본 초기화는 우선순위 0으로 두어 각 버튼 스타일이 이기도록 함
+    :where(button, input, select, textarea) { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    em { color: var(--color-primary); font-style: normal; }
+    :is(button, a, input, textarea, select):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+
+// 공통 버튼: 아웃라인 (높이 44 · 반경 4)
+@mixin outline-button {
+    @include type.button-medium;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 var(--space-16);
+    border: 1px solid var(--write-line);
+    border-radius: 4px;
+    background: var(--color-background);
+    color: var(--color-text);
+    white-space: nowrap;
+}
+
+// 페이지 상단: 제목 H2 + 안내 Body/Large, 40 아래 구분선
+.review-write__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-bottom: 40px;
+    margin-bottom: clamp(var(--space-48), 4.58vw, 88px);
+    border-bottom: 1px solid var(--color-text);
+
+    h1 { font-size: clamp(32px, 2.5vw, 48px); font-weight: 700; letter-spacing: -0.6px; line-height: calc(52 / 48); }
+    p { color: var(--write-muted); font-size: clamp(16px, 1.04vw, 20px); line-height: 1.5; }
+}
+
+.review-write__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1200fr) minmax(0, 560fr);
+    align-items: start;
+    gap: clamp(var(--space-24), 4.17vw, var(--space-80));
+}
+
+// 작성 폼: 블록 사이 구분선, 위아래 56
+.review-write__main {
+    min-width: 0;
+
+    > section + section { margin-top: 56px; padding-top: 56px; border-top: var(--border-width) solid var(--write-line); }
+    // 블록 안 도움말 Caption/Large
+    section > small { @include type.caption-large; display: block; margin-top: var(--space-12); color: var(--write-muted); }
+}
+
+// 블록 제목: 번호(빨강 Label/Medium) + 제목 H5 · 오른쪽 안내 Body/Small
+.review-write__section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    margin-bottom: var(--space-32);
+
+    h2 { display: flex; align-items: center; gap: var(--space-12); color: var(--color-text); font-size: 24px; font-weight: 500; line-height: 1.25; }
+    h2 b { @include type.label-medium; color: var(--color-primary); }
+    > small { @include type.body-small; color: var(--write-muted); }
+}
+.review-write__main section:last-child > .review-write__section:first-child { margin-bottom: var(--space-24); }
+
+// 선택한 자전거: 이미지 280×210 + 정보 + 버튼
+.review-write__selected {
+    display: flex;
+    align-items: center;
+    gap: clamp(var(--space-16), 2.08vw, 40px);
+    margin-bottom: var(--space-32);
+    padding: var(--space-24) var(--space-32) var(--space-24) var(--space-24);
+    border: 1px solid var(--color-text);
+    border-radius: 6px;
+
+    img { flex: none; width: min(280px, 28%); aspect-ratio: 4 / 3; border-radius: 4px; background: var(--color-background-light); object-fit: contain; }
+    > div { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-12); min-width: 0; }
+    // 브랜드 Label/Small · 모델명 Heading EN Italic/H5
+    small { color: var(--write-muted); font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; line-height: calc(16 / 12); }
+    h3 { font-family: var(--font-display); font-size: 24px; font-style: italic; font-weight: 700; line-height: 1.25; }
+    p { @include type.body-small; padding-top: var(--space-12); color: var(--write-muted); overflow-wrap: anywhere; }
+    label { @include type.body-small; display: flex; align-items: center; gap: var(--space-8); color: var(--write-muted); }
+    input { height: 44px; padding: 0 var(--space-12); border: var(--border-width) solid var(--write-line); border-radius: 4px; }
+    > button { @include outline-button; flex: none; }
+}
+// 태그: 분류(블랙) · 구매 인증(아웃라인), 간격 8
+.review-write__badges { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.review-write__badge { @include type.button-small; padding: var(--space-8) var(--space-12); border: var(--border-width) solid #000; border-radius: 2px; background: #000; color: var(--color-background); }
+.review-write__badge.is-outline { border-color: var(--write-line); background: var(--color-background); color: var(--color-text); }
+// 매장 사진은 꽉 채움
+.review-write[data-kind="store"] :is(.review-write__selected, .review-write__choices, .review-write__summary-product) img { object-fit: cover; }
+// 방문일 입력
+.review-write__purchase input { @include type.body-small; height: 32px; padding: 0 var(--space-8); }
+
+// 매장 방문 후기 · 매장 선택 블록
+.review-write[data-kind="store"] {
+    // 매장명 Heading/H5 (Noto Sans KR Medium 24/30), 정보 항목 간격 48
+    .review-write__selected h3 { font-family: var(--font-body); font-style: normal; font-weight: 500; line-height: calc(30 / 24); }
+    // 정보 항목: 칸 너비에 맞춰 고르게 나눔 (글자가 짧아도 왼쪽으로 몰리지 않음), 최소 간격 16
+    .review-write__purchase { align-self: stretch; justify-content: space-between; column-gap: var(--space-16); }
+    // 방문일: 값(Heading EN/H6)을 누르면 달력이 열림
+    .review-write__visit { position: relative; cursor: pointer; }
+    .review-write__visit:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .review-write__visit input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+
+    // 최근 방문한 매장 카드: 이미지 없이 패딩 20/16/20/20 · 매장명 Button/Medium · 보조 정보 Caption/Large
+    .review-write__choices button { padding: 20px var(--space-16) 20px 20px; }
+    .review-write__choices strong { @include type.button-medium; }
+
+    // 항목별 만족도: 항목명 200 (Body/Medium) + 4단계 칩, 줄 간격 12
+    .review-write__score {
+        display: flex;
+        gap: var(--space-24);
+        margin-bottom: var(--space-12);
+
+        > span { @include type.body-medium; flex: none; width: 200px; color: var(--color-text); }
+        > div { gap: var(--space-8); }
+        button { @include type.button-medium; flex: none; height: 42px; padding: 0 var(--space-16); border: var(--border-width) solid #ccc; background: var(--color-background); color: #1c1c1c; }
+        button::after { content: none; }
+        button[aria-pressed="true"] { border-color: var(--color-ui); background: var(--color-ui); color: var(--color-background); }
+    }
+    .review-write__score + small { margin-top: 0; }
+
+    // 별점: 별 간격 8, 별·점수·설명 간격 16
+    .review-write__stars { gap: var(--space-8); }
+    .review-write__stars :is(b, small) { margin-left: var(--space-8); }
+}
+// 구매 정보: 라벨 Body/Small #8C8C8C · 값 Heading EN/H6, 항목 간격 48
+.review-write__purchase {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12) clamp(var(--space-24), 2.5vw, var(--space-48));
+    padding-top: var(--space-12);
+
+    > div { display: flex; flex-direction: column; gap: 3px; }
+    dt { @include type.body-small; color: #8c8c8c; }
+    dd { @include type.heading-en-h6; margin: 0; color: var(--color-text); }
+}
+
+// 내 구매 자전거: 제목 Button/Medium · 직접 입력 링크
+.review-write__section:has(> .review-write__plain) {
+    margin-bottom: var(--space-16);
+
+    strong { @include type.button-medium; }
+}
+.review-write__plain { @include type.button-medium; padding: 0; border: 0; background: none; color: var(--write-muted); }
+
+// 자전거 옵션 카드: 썸네일 72 + 모델명 Label/Medium · 구매일 Caption/Large + 선택 표시 원형 20
+.review-write__choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-16);
+
+    button { display: flex; align-items: center; gap: var(--space-16); min-width: 0; padding: var(--space-12) var(--space-16) var(--space-12) var(--space-12); border: var(--border-width) solid var(--write-line); border-radius: 6px; background: var(--color-background); text-align: left; }
+    button[aria-pressed="true"] { border-color: var(--color-text); }
+    img { flex: none; width: 72px; aspect-ratio: 1; border-radius: 4px; background: var(--color-background-light); object-fit: contain; }
+    span { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-width: 0; overflow-wrap: anywhere; }
+    strong { @include type.label-medium; }
+    small { @include type.caption-large; color: var(--write-muted); }
+    i { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--write-line); border-radius: 50%; }
+    button[aria-pressed="true"] i { border-color: var(--color-text); background: var(--color-text); }
+}
+
+.review-write__picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-top: var(--space-16);
+
+    :is(input, select) { @include type.body-small; flex: 1; max-width: 100%; height: 44px; padding: 0 var(--space-12); border: var(--border-width) solid var(--write-line); border-radius: 4px; background: var(--color-background); }
+    button { @include outline-button; }
+}
+
+// 필드 라벨: Button/Large + 필수 표시
+.review-write__main section > strong,
+.review-write__main section > h3,
+.review-write__field,
+.review-write__tags h3 { @include type.button-large; display: block; color: var(--color-text); }
+.review-write__main section > h3 { margin-top: var(--space-32); margin-bottom: var(--space-12); }
+
+// 전체 만족도: 별 36 (간격 6) + 점수 Heading EN/H6 + 설명 Body/Small
+.review-write__stars {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: var(--space-12);
+
+    button { padding: 0; border: 0; background: none; color: var(--write-line); font-size: 36px; line-height: 1; }
+    button[data-filled="true"] { color: var(--color-primary); }
+    b { @include type.heading-en-h6; margin-left: 10px; }
+    small { @include type.body-small; margin-left: 10px; color: var(--write-muted); }
+}
+
+// 항목별 평가: 항목명 120 + 막대 454 (간격 6 · 높이 8), 줄 간격 16
+.review-write__score {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 454px);
+    align-items: center;
+    margin-bottom: var(--space-16);
+
+    > span { @include type.body-small; color: #555; }
+    > div { display: flex; gap: 6px; }
+    button { position: relative; flex: 1; min-width: 0; height: 8px; padding: 0; border: 0; background: #ddd; }
+    button::after { position: absolute; inset: -6px 0; content: ""; }
+    button[data-filled="true"] { background: #000; }
+}
+
+// 입력창: 한 줄 56 / 여러 줄 280, 반경 4
+.review-write__field {
+    margin-top: var(--space-32);
+
+    > div { position: relative; margin-top: var(--space-12); }
+    :is(input, textarea) { @include type.body-medium; display: block; width: 100%; border: var(--border-width) solid var(--write-line); border-radius: 4px; background: var(--color-background); }
+    :is(input, textarea)::placeholder { color: var(--write-muted); }
+    input { height: 56px; padding: 0 72px 0 20px; }
+    textarea { height: 280px; min-height: 140px; padding: 20px 20px var(--space-40); resize: vertical; }
+    small { @include type.caption-large; position: absolute; right: 20px; bottom: 16px; color: var(--write-muted); }
+    input + small { top: 50%; bottom: auto; transform: translateY(-50%); }
+}
+
+// 작성 가이드: 회색 박스 (패딩 24 · 간격 12)
+.review-write__tips {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin-top: var(--space-12);
+    padding: var(--space-24);
+    border-radius: 4px;
+    background: var(--color-background-light);
+
+    strong { @include type.button-medium; }
+    p { @include type.body-small; color: var(--write-muted); line-height: 2.2; }
+}
+
+// 주행 환경 칩: 높이 42 (선택 #222 · 기본 테두리 #ccc)
+.review-write__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-top: var(--space-32);
+
+    h3 { flex-basis: 100%; margin-bottom: var(--space-4); }
+    h3 small { @include type.caption-large; margin-left: var(--space-4); color: var(--write-muted); }
+    button { @include type.button-medium; height: 42px; padding: 0 var(--space-16); border: var(--border-width) solid #ccc; background: var(--color-background); color: #1c1c1c; }
+    button[aria-pressed="true"] { border-color: var(--color-ui); background: var(--color-ui); color: var(--color-background); }
+}
+
+// 사진 등록: 타일 224 (간격 16), 첫 사진 대표
+.review-write__photos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 224px));
+    gap: var(--space-16);
+
+    > div, .review-write__add { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 6px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    // 대표: 블랙 태그
+    span { @include type.button-small; position: absolute; top: 12px; left: 12px; padding: var(--space-8) var(--space-12); border-radius: 2px; background: #000; color: var(--color-background); }
+    // 삭제: 28 원형
+    .remove { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--color-ui); color: var(--color-background); font-size: 16px; line-height: 1; }
+    // 교체 상태: #222 60% 덮개 + Light 버튼
+    > div::after { position: absolute; inset: 0; background: rgb(34 34 34 / .6); content: ""; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+    .replace { @include type.button-medium; position: absolute; left: 50%; z-index: 1; height: 44px; padding: 0 var(--space-16); border: 0; border-radius: 4px; background: var(--color-background); color: var(--color-text); opacity: 0; transform: translateX(-50%); white-space: nowrap; }
+    .replace { top: calc(50% - 22px); }
+    // 교체: 누르면 대표 사진으로 바뀜 (대표 사진에는 덮개·버튼 없음)
+    > div:has(.replace):is(:hover, :focus-within)::after, > div:is(:hover, :focus-within) .replace { opacity: 1; }
+}
+.review-write__add {
+    @include type.button-medium;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    border: 1px dashed var(--write-line);
+    background: var(--color-background);
+    color: var(--color-text);
+
+    b { font-size: 28px; font-weight: 400; line-height: 1; }
+    small { @include type.caption-large; color: var(--write-muted); }
+}
+
+// 작성 요약: 테두리 박스 (패딩 32 · 간격 24)
+.review-write__summary {
+    position: sticky;
+    top: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+    min-width: 0;
+    padding: clamp(var(--space-16), 1.67vw, var(--space-32));
+    border: 1px solid var(--write-line);
+    border-radius: 6px;
+    background: var(--color-background);
+
+    // 제목 Heading/H6
+    h2 { font-size: 20px; font-weight: 700; letter-spacing: 0.1px; line-height: 1.3; }
+    // 작성 항목 (간격 14), 위아래 구분선
+    dl { display: flex; flex-direction: column; gap: 14px; padding-block: var(--space-24); border-block: var(--border-width) solid var(--write-line); }
+    dl > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+    dt { @include type.body-small; flex: none; color: var(--write-muted); }
+    dd { @include type.body-small; display: flex; align-items: center; gap: var(--space-8); min-width: 0; margin: 0; color: var(--color-text); overflow-wrap: anywhere; text-align: right; }
+    dd[data-empty="true"] { color: var(--color-primary); }
+    dd > span { color: var(--color-primary); font-size: 18px; letter-spacing: 0; line-height: 1; }
+    dd > b { @include type.label-medium; }
+    > small { @include type.caption-large; color: var(--write-muted); }
+}
+.review-write__summary-product {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+
+    img { flex: none; width: 96px; height: 72px; border-radius: 4px; background: var(--color-background-light); object-fit: contain; }
+    > div { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+    small { color: var(--write-muted); font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; line-height: calc(16 / 12); }
+    strong { @include type.label-medium; }
+}
+
+// 필수 항목: 제목 · 완료 수, 진행 막대 4, 체크 목록 (간격 10)
+.review-write__required {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    > div { display: flex; justify-content: space-between; }
+    strong { @include type.button-medium; }
+    > div > b { @include type.label-medium; }
+    progress { display: block; width: 100%; height: 4px; border: 0; border-radius: 2px; background: var(--color-background-light); appearance: none; }
+    progress::-webkit-progress-bar { border-radius: 2px; background: var(--color-background-light); }
+    progress::-webkit-progress-value { border-radius: 2px; background: var(--color-primary); }
+    progress::-moz-progress-bar { border-radius: 2px; background: var(--color-primary); }
+    ul { display: flex; flex-direction: column; gap: 10px; }
+    li { @include type.body-small; display: flex; align-items: center; gap: var(--space-8); color: var(--write-muted); }
+    // icon/check 16: 완료 #222 · 미완료 #C4C4C4
+    li > svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--write-line); stroke-width: 1.96; stroke-linecap: round; stroke-linejoin: round; }
+    li[data-ready="true"] { color: var(--color-text); }
+    li[data-ready="true"] > svg { stroke: var(--color-text); }
+    li small { @include type.caption-large; margin-left: auto; color: var(--color-primary); }
+}
+
+// 안내: 회색 박스 + 왼쪽 빨간 선 2
+.review-write__notice {
+    @include type.body-small;
+    display: flex;
+    gap: var(--space-8);
+    padding: 14px var(--space-16);
+    border-radius: 4px;
+    background: var(--color-background-light);
+    color: var(--color-text);
+
+    &::before { flex: none; width: 2px; background: var(--color-primary); content: ""; }
+    a { font-weight: 700; text-decoration: underline; }
+}
+.review-write > .review-write__notice { margin-bottom: var(--space-32); }
+
+// 작성 취소(아웃라인) · 후기 등록하기(빨강)
+.review-write__submit {
+    display: grid;
+    grid-template-columns: minmax(0, 145fr) minmax(0, 337fr);
+    gap: var(--space-12);
+
+    > a { @include outline-button; }
+    .review-primary { @include type.button-medium; height: 44px; padding: 0 var(--space-16); border: 0; border-radius: 4px; background: var(--color-primary); color: var(--color-background); }
+}
+.review-write__error { @include type.body-small; color: var(--color-primary); }
+
+@media (max-width: 900px) {
+    .review-write__layout { grid-template-columns: 1fr; }
+    .review-write__summary { position: static; }
+    .review-write__choices { grid-template-columns: 1fr; }
+    .review-write__selected { flex-wrap: wrap; }
+    .review-write__selected > button { flex-basis: 100%; }
+    .review-write__photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .review-write__photos .replace { opacity: 1; }
+    .review-write__section { align-items: flex-start; }
+    .review-write__section > small { text-align: right; }
+    .review-write[data-kind="store"] .review-write__score { flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+    .review-write[data-kind="store"] .review-write__score > div { flex-wrap: wrap; }
+    .review-write__purchase dd { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 520px) {
+    .review-write__score { grid-template-columns: 96px minmax(0, 1fr); }
+    .review-write__selected img { width: 100%; }
+}
