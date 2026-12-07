@@ -1,4 +1,4 @@
-import { bikePhoto, customizeBikes } from "../pages/customizeBikes";
+import { bikePhoto, customizeBikes } from "./customize/customizeBikes";
 import type { Product, ProductDetailData, ProductSize } from "./productTypes";
 
 export const showcaseProductIds = {

@@ -9,7 +9,7 @@ import { athleteImage, officialCommunity, type Athlete, type AthleteGroup } from
 import { athleteProfiles, demiProfile, detailPhoto } from "../../data/communityDetails";
 import { communityStories, storySearch, storyTags } from "../../data/communityStories";
 import { formatProductPrice, products } from "../../data/products";
-import { colors, tarmacProduct } from "../../pages/productTarmac";
+import { colors, tarmacProduct } from "../../data/catalog/productTarmac";
 import { AthleteCard } from "./AthleteRow";
 import { DetailNavigation, DetailShare } from "./CommunityDetailActions";
 

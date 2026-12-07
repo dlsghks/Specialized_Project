@@ -1,6 +1,6 @@
 import { getAccountUser } from "./accountActivity";
 import { useMemo, useSyncExternalStore } from "react";
-import { gearImage, readLegacyGearCart, type GearItem } from "../pages/gearCart";
+import { gearImage, readLegacyGearCart, type GearItem } from "./commerce/gearCart";
 
 export type CartItem = {
     id: string;

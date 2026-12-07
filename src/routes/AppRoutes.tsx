@@ -2,31 +2,31 @@ import { lazy, Suspense } from "react";
 import { Outlet, Routes, Route } from "react-router-dom";
 import { Layout } from "../layouts/Layout";
 
-import { Home } from "../pages/Home";
-import { BikeFinder } from "../pages/BikeFinder";
-import { Products } from "../pages/Products";
-import { ProductDetail } from "../pages/ProductDetail";
-import { Customize, CustomizeStart } from "../pages/Customize";
-import { Compare } from "../pages/Compare";
-import { Cart } from "../pages/Cart";
-import { Checkout } from "../pages/Checkout";
-import { OrderComplete } from "../pages/OrderComplete";
-import { Login } from "../pages/Login";
-import { Signup } from "../pages/Signup";
-import { AccountWithdrawn, MyPage } from "../pages/MyPage";
-import { OrderDetail } from "../pages/OrderDetail";
-import { Support } from "../pages/Support";
-import { Dealers } from "../pages/Dealers";
-import { TestRideReservation } from "../pages/TestRideReservation";
-import { CustomizeIntro } from "../pages/CustomizeIntro";
-import { FooterPage } from "../pages/FooterPage";
-import { NotFound } from "../pages/NotFound";
+import { Home } from "../pages/home/Home";
+import { BikeFinder } from "../pages/bike-finder/BikeFinder";
+import { Products } from "../pages/catalog/Products";
+import { ProductDetail } from "../pages/catalog/ProductDetail";
+import { Customize, CustomizeStart } from "../pages/customize/Customize";
+import { Compare } from "../pages/catalog/Compare";
+import { Cart } from "../pages/commerce/Cart";
+import { Checkout } from "../pages/commerce/Checkout";
+import { OrderComplete } from "../pages/commerce/OrderComplete";
+import { Login } from "../pages/account/Login";
+import { Signup } from "../pages/account/Signup";
+import { AccountWithdrawn, MyPage } from "../pages/account/MyPage";
+import { OrderDetail } from "../pages/commerce/OrderDetail";
+import { Support } from "../pages/support/Support";
+import { Dealers } from "../pages/dealers/Dealers";
+import { TestRideReservation } from "../pages/dealers/TestRideReservation";
+import { CustomizeIntro } from "../pages/customize/CustomizeIntro";
+import { FooterPage } from "../pages/support/FooterPage";
+import { NotFound } from "../pages/errors/NotFound";
 
-const Community = lazy(async () => ({ default: (await import("../pages/Community")).Community }));
-const RiderReviewDetail = lazy(async () => ({ default: (await import("../pages/RiderReviewDetail")).RiderReviewDetail }));
-const ReviewWrite = lazy(async () => ({ default: (await import("../pages/ReviewWrite")).ReviewWrite }));
-const StoreReviewDetail = lazy(async () => ({ default: (await import("../pages/StoreReviewDetail")).StoreReviewDetail }));
-const CommunityDetail = lazy(async () => ({ default: (await import("../pages/CommunityDetail")).CommunityDetail }));
+const Community = lazy(async () => ({ default: (await import("../pages/community/Community")).Community }));
+const RiderReviewDetail = lazy(async () => ({ default: (await import("../pages/community/RiderReviewDetail")).RiderReviewDetail }));
+const ReviewWrite = lazy(async () => ({ default: (await import("../pages/community/ReviewWrite")).ReviewWrite }));
+const StoreReviewDetail = lazy(async () => ({ default: (await import("../pages/community/StoreReviewDetail")).StoreReviewDetail }));
+const CommunityDetail = lazy(async () => ({ default: (await import("../pages/community/CommunityDetail")).CommunityDetail }));
 
 export const AppRoutes = () => {
     return (

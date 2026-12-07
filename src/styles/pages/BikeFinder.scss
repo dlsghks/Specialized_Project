@@ -4,9 +4,19 @@
     min-height: 100svh;
     display: flex;
     flex-direction: column;
+    --finder-dim: var(--color-text);
     padding-inline: var(--finder-gutter);
-    background: #1b1b1b center / cover no-repeat;
-    color: var(--color-on-dark);
+    // 시안: 이미지 + 단색 오버레이(45%) + 세로 그라데이션 오버레이
+    background:
+        linear-gradient(180deg,
+            color-mix(in srgb, var(--finder-dim) 75%, transparent) 0%,
+            color-mix(in srgb, var(--finder-dim) 10%, transparent) 30%,
+            color-mix(in srgb, var(--finder-dim) 20%, transparent) 60%,
+            color-mix(in srgb, var(--finder-dim) 90%, transparent) 100%),
+        linear-gradient(color-mix(in srgb, var(--finder-dim) 45%, transparent) 0 0),
+        var(--finder-image, none) center / cover no-repeat,
+        var(--finder-dim);
+    color: var(--color-background);
 
     button {
         border: 0;
@@ -19,29 +29,31 @@
         outline-offset: 3px;
     }
 
+    // Heading/H2 · Noto Sans KR Bold 48/52 · -0.6px
     h1 {
-        margin: .6rem 0 var(--space-8);
+        margin: var(--space-16) 0;
         text-align: center;
-        font-size: clamp(1.75rem, 2.65vw, 3.3rem);
-        line-height: 1.2;
-        letter-spacing: -.05em;
+        font-size: var(--type-heading-2);
+        line-height: 1.0833;
+        letter-spacing: -0.6px;
         word-break: keep-all;
 
         &:focus { outline: none; }
     }
+}
 
-    progress {
-        display: block;
-        width: 100%;
-        height: 2px;
-        border: 0;
-        appearance: none;
-        background: #ffffff48;
-        color: var(--finder-red);
+// 진행 단계 · 3px 세그먼트, 완료 primary / 대기 20%
+.bike-finder__progress {
+    display: flex;
+    gap: var(--space-8);
+    margin-top: var(--space-16);
 
-        &::-webkit-progress-bar { background: #ffffff48; }
-        &::-webkit-progress-value { background: var(--finder-red); }
-        &::-moz-progress-bar { background: var(--finder-red); }
+    span {
+        flex: 1;
+        height: 3px;
+        background: color-mix(in srgb, var(--color-background) 20%, transparent);
+
+        &[data-done="true"] { background: var(--finder-red); }
     }
 }
 
@@ -54,16 +66,26 @@
     gap: var(--space-12);
 }
 
+// 헤더 · 서비스명 Label/Medium · Barlow Bold 14/20 · 0.8px
 .bike-finder__top {
-    min-height: clamp(3.5rem, 5vw, 6rem);
-    font-size: .8rem;
-    font-weight: 800;
-    letter-spacing: .07em;
+    min-height: var(--space-48);
+    margin-top: var(--space-32);
+    font-family: var(--font-display);
+    font-size: var(--type-label-medium);
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 0.8px;
 
-    div { display: flex; align-items: center; gap: .4rem; }
-    img { width: .8rem; height: .8rem; object-fit: contain; }
-    a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
-    a:hover { background: #ffffff18; }
+    div { display: flex; align-items: center; gap: var(--space-12); }
+    a { display: grid; place-items: center; width: 38px; height: 34px; }
+    a:hover { background: color-mix(in srgb, var(--color-background) 10%, transparent); }
+}
+
+.bike-finder__point {
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: 50%; // 시안: 원형 포인트
+    background: var(--color-primary);
 }
 
 .bike-finder__content {
@@ -76,51 +98,53 @@
     padding-block: clamp(var(--space-32), 4.5vw, var(--space-80));
 }
 
+// 하단 내비 · Button/Large · Noto Sans KR Bold 16/20 · 1px
 .bike-finder__navigation {
-    // Keep the reset control clear of the fixed AI assistant launcher.
-    padding-inline-end: var(--space-64);
-    font-size: .85rem;
+    margin-bottom: var(--space-40);
+    font-size: var(--type-button-large);
     font-weight: 700;
-    padding-block: .7rem;
+    line-height: 20px;
+    letter-spacing: 1px;
 
-    button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; }
+    button { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 2.75rem; }
     button:hover { text-decoration: underline; }
-    button:disabled { opacity: .45; cursor: default; text-decoration: none; }
+    button:disabled { opacity: .4; cursor: default; text-decoration: none; }
+    button:last-child svg { transform: scaleX(-1); }
 }
 
+// 단계 · 로고 마크 + Button/Medium · Noto Sans KR Bold 14/18 · 0.9px
 .bike-finder__step {
-    color: var(--color-background-light);
-    text-align: center;
-    font-size: .8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-12);
+    font-size: var(--type-button-medium);
     font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 0.9px;
 
-    &::before {
-        display: inline-block;
-        width: .42rem;
-        height: .42rem;
-        margin-right: .45rem;
-        background: var(--color-primary);
-        border-radius: 50%;
-        vertical-align: .12rem;
-        content: "";
-    }
+    img { width: 22px; height: 22px; object-fit: contain; }
 }
 
+// Body/Large · Noto Sans KR Regular 20/30
 .bike-finder__description {
-    color: var(--color-background-light);
+    color: var(--color-border);
     text-align: center;
+    font-size: var(--type-body-large);
     line-height: 1.5;
-    margin-bottom: clamp(1.15rem, 2.5vw, 2.8rem);
+    margin-bottom: var(--space-48);
+    word-break: keep-all;
 }
 
+// 선택 항목 · 기본(#222 + blur) / 선택(primary)
 .bike-finder__choices {
     display: grid;
-    gap: clamp(.55rem, .75vw, .9rem);
-    width: min(100%, 48rem);
+    gap: var(--space-12);
+    width: min(100%, 760px);
     margin-inline: auto;
 
     &--budget {
-        width: min(100%, 75rem);
+        width: min(100%, 1200px); // 시안: 392px × 3 + gap 12
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
@@ -129,47 +153,51 @@
     button {
         display: flex;
         align-items: center;
-        gap: .8rem;
+        gap: var(--space-24);
         width: 100%;
         height: 100%;
-        min-height: clamp(3.15rem, 5vw, 6.25rem);
-        padding: .65rem clamp(.7rem, 1.25vw, var(--space-24));
-        border: var(--border-width) solid #ffffff22;
-        background: #1b1b1bee;
+        min-height: 100px;
+        padding: var(--space-24);
+        border-radius: var(--space-4);
+        background: var(--color-text);
+        backdrop-filter: blur(12px);
         text-align: start;
 
-        &:hover, &[aria-pressed="true"] {
-            background: var(--finder-red);
-            border-color: var(--finder-red);
-        }
+        &:hover, &[aria-pressed="true"] { background: var(--finder-red); }
     }
 }
 
+// 알파벳 · Label/Large · Barlow Medium 16/22 · 0.8px
 .bike-finder__choice-icon {
     display: grid;
     place-items: center;
-    width: clamp(1.35rem, 2.2vw, 2.4rem);
-    aspect-ratio: 1;
+    width: var(--space-40);
+    height: var(--space-40);
     flex: none;
-    border: var(--border-width) solid #ffffff91;
+    border: var(--border-width) solid var(--color-background);
     border-radius: 50%;
-
-    &::after { content: "›"; color: var(--color-on-dark); }
+    font-family: var(--font-display);
+    font-size: var(--type-label-large);
+    font-weight: 500;
+    line-height: 22px;
+    letter-spacing: 0.8px;
+    // 시각 중앙 보정: Barlow 대문자가 1px 아래에 앉고(아래 2px), 자간 0.8px가 글자 뒤에만 붙어 왼쪽으로 밀림(왼쪽 0.8px)
+    padding: 0 0 2px 0.8px;
 }
 
-.bike-finder__choices button:is(:hover, [aria-pressed="true"]) .bike-finder__choice-icon {
-    background: white;
-    border-color: white;
-
-    &::after { color: var(--finder-red); }
+.bike-finder__choices button:is(:hover, [aria-pressed="true"]) {
+    .bike-finder__choice-icon { background: var(--color-background); color: var(--finder-red); }
+    small { color: var(--color-background); }
 }
 
 .bike-finder__choice-label {
     display: grid;
     gap: var(--space-4);
-    line-height: 1.25;
 
-    small { color: var(--color-background-light); }
+    // Heading/H6 · Noto Sans KR Bold 20/26 · 0.1px
+    strong { font-size: var(--type-heading-6); line-height: 1.3; letter-spacing: 0.1px; }
+    // Body/Small · Noto Sans KR Regular 14/22 · 0.05px
+    small { color: var(--color-border); font-size: var(--type-body-small); line-height: 22px; letter-spacing: 0.05px; }
 }
 
 .bike-finder__tags,
@@ -239,6 +267,114 @@
 
 .bike-finder__more { justify-content: center; margin-top: clamp(var(--space-16), 2.6vw, 2.75rem); }
 
+// 추천 결과 시안 · 사이즈/비교/시승 화면과 클래스를 공유하므로 결과 화면에만 적용
+.bike-finder[data-step="result"] {
+    .bike-finder__content { width: min(100%, 1440px); }
+    h1 { width: min(100%, 960px); margin-inline: auto; }
+
+    // 답변 칩 · Caption/Small · Noto Sans KR Medium 12/16 · 0.3px
+    .bike-finder__tags {
+        gap: var(--space-8);
+        margin: 0 0 var(--space-48);
+
+        li {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-4);
+            padding: var(--space-8) var(--space-16);
+            border-radius: 100px;
+            background: var(--color-background);
+            color: var(--color-text);
+            font-size: var(--type-caption-small);
+            font-weight: 500;
+            line-height: 16px;
+            letter-spacing: 0.3px;
+        }
+    }
+
+    .bike-finder__result {
+        width: 100%;
+        gap: var(--space-80);
+
+        &[data-photo="true"] { grid-template-columns: minmax(0, 760px) minmax(0, 600px); justify-content: center; }
+        h2 {
+            margin: var(--space-8) 0;
+            font-family: var(--font-display);
+            font-size: var(--type-display-italic-small);
+            font-style: italic;
+            font-weight: 900;
+            line-height: 66px; // 시안 56/66
+            letter-spacing: -0.8px;
+        }
+        // Body/Medium · Noto Sans KR Regular 16/26
+        p { margin: 0 0 var(--space-8); font-size: var(--type-body-medium); line-height: 26px; color: color-mix(in srgb, var(--color-background) 85%, transparent); }
+    }
+
+    .bike-finder__photo {
+        aspect-ratio: 760 / 480;
+        border-radius: var(--space-4);
+        // 상품 사진 배경(#f1f1f1)과 같은 색으로 맞춰 경계 제거 · f5f5f5 80% + e2e2e2 20% = f1f1f1
+        background: color-mix(in srgb, var(--color-background-light) 80%, var(--color-border-light));
+    }
+
+    // Button/Medium · Noto Sans KR Bold 14/18 · 0.9px
+    .bike-finder__eyebrow {
+        color: var(--color-border);
+        font-size: var(--type-button-medium);
+        line-height: 18px;
+        letter-spacing: 0.9px;
+    }
+
+    // 아동용 상품 사진은 자전거가 사진 가장자리까지 꽉 차게 잘려 있어 시안처럼 안쪽 여백을 둠
+    .bike-finder__result[data-kids="true"] .bike-finder__photo { padding: var(--space-24) var(--space-48); }
+
+    .bike-finder__result .bike-finder__spec { margin-bottom: var(--space-24); color: var(--color-border); }
+
+    // Heading/H4 · Noto Sans KR Bold 32/38 · -0.2px
+    .bike-finder__price {
+        margin-block: var(--space-24) 0;
+        font-size: var(--type-heading-4);
+        line-height: 38px;
+        letter-spacing: -0.2px;
+    }
+
+    // 버튼 · Button/Large · Noto Sans KR Bold 16/20 · 1px · 높이 56
+    .bike-finder__actions,
+    .bike-finder__more {
+        gap: var(--space-12);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 56px;
+            padding: var(--space-16) var(--space-32);
+            border: var(--border-width) solid var(--color-background);
+            border-radius: var(--space-4);
+            font-size: var(--type-button-large);
+            font-weight: 700;
+            line-height: 20px;
+            letter-spacing: 1px;
+        }
+        a:hover { background: color-mix(in srgb, var(--color-background) 12%, transparent); }
+    }
+
+    .bike-finder__actions {
+        margin-top: var(--space-32);
+
+        > :first-child { border-color: var(--finder-red); background: var(--finder-red); }
+        > :first-child:hover { background: color-mix(in srgb, var(--finder-red) 80%, var(--color-text)); }
+    }
+
+    .bike-finder__more {
+        align-items: center;
+        gap: var(--space-24);
+        margin-top: var(--space-48);
+
+        p { color: color-mix(in srgb, var(--color-background) 85%, transparent); font-size: var(--type-body-medium); line-height: 26px; }
+    }
+}
+
 .bike-finder__form {
     width: min(100%, 36rem);
     margin: var(--space-24) auto;
@@ -255,11 +391,14 @@
     input { margin-top: .35rem; }
 }
 
+// 푸터 · 구분선 + Caption/Large · Noto Sans KR Regular 12/18 · 0.2px
 .bike-finder__footer {
-    padding-block: .9rem;
-    border-top: var(--border-width) solid #ffffff65;
-    color: var(--color-background-light);
-    font-size: .75rem;
+    padding-block: var(--space-16) var(--space-40);
+    border-top: var(--border-width) solid var(--color-background);
+    color: var(--color-border);
+    font-size: var(--type-caption-large);
+    line-height: 18px;
+    letter-spacing: 0.2px;
 }
 
 @media (max-width: 680px) {

@@ -3,7 +3,7 @@ import {
     SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from "three";
 import type { BufferGeometry } from "three";
-import { customizeParts, type PartKind } from "../../pages/customizeParts";
+import { customizeParts, type PartKind } from "../../data/customize/customizeParts";
 
 type Point = [number, number, number];
 type Material = MeshStandardMaterial;
