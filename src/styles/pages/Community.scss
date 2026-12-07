@@ -11,13 +11,8 @@
 }
 
 .community-width {
-    width: var(--content-width);
-    margin-inline: auto;
-}
-
-// Keep the community tab insets proportional on wide screens and at least the mobile grid margin.
-.community-page .community-width {
     width: calc(100% - 2 * max(var(--grid-margin), 100% / 48));
+    margin-inline: auto;
 }
 
 .community-hero {
