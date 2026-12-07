@@ -104,14 +104,46 @@
 
     details { border-radius: inherit; overflow: hidden; }
     summary { padding-inline-end: 48px; }
-    .my-account__row { padding-block: var(--space-24); }
-    .my-account__row > .my-account__order-actions {
-        flex: 0 0 9rem;
+    .my-account__row {
+        display: grid;
+        grid-template-columns: 150px var(--space-40) 120px var(--space-32) minmax(0, 1fr) var(--space-32) 9rem;
+        grid-template-areas: "status . photo . info . actions";
+        gap: var(--space-16) 0;
+        padding-block: var(--space-32);
+    }
+    .my-account__status {
+        grid-area: status;
+        text-align: center;
+        font-size: 1.25rem;
+    }
+    .my-account__photo { grid-area: photo; border-radius: 6px; }
+    .my-account__order-info {
         display: grid;
         gap: var(--space-8);
-        margin-inline-start: auto;
+        grid-area: info;
+        overflow-wrap: anywhere;
+
+        strong { margin-block-start: var(--space-8); }
     }
+    .my-account__order-actions { grid-area: actions; display: grid; gap: var(--space-8); }
     .my-account__button { border-radius: 5px; }
+}
+
+@media (max-width: 1100px) {
+    .my-account__order .my-account__row {
+        grid-template-columns: 96px var(--space-40) 120px var(--space-32) minmax(0, 1fr);
+        grid-template-areas: "status . photo . info" ". . actions actions actions";
+    }
+    .my-account__order .my-account__order-actions { justify-self: end; width: min(100%, 9rem); }
+}
+
+@media (max-width: 640px) {
+    .my-account__order .my-account__row {
+        grid-template-columns: 88px var(--space-16) minmax(0, 1fr);
+        grid-template-areas: "status status status" "photo . info" "actions actions actions";
+        padding-block: var(--space-16);
+    }
+    .my-account__order .my-account__status { text-align: start; font-size: 1rem; }
 }
 
 .my-account__order-remove {
