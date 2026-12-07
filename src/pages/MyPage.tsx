@@ -8,6 +8,7 @@ import { AccountDialog } from "../components/account/AccountDialog";
 import { accountFields, accountSections } from "../data/accountSections";
 import { clearAccountLists, readAccountList, saveAccountEntry, writeAccountList, type AccountEntry, type AccountList } from "../data/accountActivity";
 import { addCartItem, amountInWon, useShop } from "../data/commerce";
+import { orderBikePhotoFraming } from "../data/orderBikePhotoFraming";
 import { exampleOrders, orderStatusLabels } from "../data/orderHistory";
 import { bikes, products, formatProductPrice } from "../data/products";
 import { productDetailPage } from "../data/verifiedProductOptions";
@@ -32,6 +33,23 @@ function Empty({ message, to, label }: { message: string; to?: string; label?: s
 function Photo({ image, title }: { image?: string; title: string }) {
     return <div className="my-account__photo">{image ? <img src={image} alt={title} loading="lazy" /> : <UserRound size={24} aria-hidden="true" />}</div>;
 }
+
+function OrderBikePhoto({ image, title }: { image?: string; title: string }) {
+    const base = import.meta.env.BASE_URL;
+    const framing = image?.startsWith(base) ? orderBikePhotoFraming[image.slice(base.length)] : undefined;
+    if (!image || !framing) return <Photo image={image} title={title} />;
+
+    const [width, left, top, right, bottom] = framing;
+    const scale = 84 / Math.max(right - left, bottom - top);
+    return <div className="my-account__photo my-account__photo--framed">
+        <img src={image} alt={title} loading="lazy" style={{
+            width: width * scale + "%",
+            left: 50 - (left + right) * scale / 2 + "%",
+            top: 50 - (top + bottom) * scale / 2 + "%",
+        }} />
+    </div>;
+}
+
 
 export function MyPage() {
     const [user, setUser] = useState<User | null>();
@@ -246,7 +264,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                         const isBike = bikes.some((bike) => bike.id === item.productId || bike.id === item.id);
                         const reviewQuery = new URLSearchParams({ purchase: order.id + ":" + item.id });
                         return <div className="my-account__row" key={item.id}>
-                            <span className="my-account__status">{orderStatusLabels[status]}</span><Photo image={item.image} title={item.name} />
+                            <span className="my-account__status">{orderStatusLabels[status]}</span><OrderBikePhoto image={item.image} title={item.name} />
                             <div><h3>{item.name}</h3><p>{[...(item.options ?? []), `수량 ${item.quantity}`].join(" · ")}</p><strong>{amountInWon(item.price * item.quantity)}</strong></div>
                             <div className="my-account__order-actions">
                                 {status === "배송 완료" && isBike && <Link className="my-account__button my-account__button--danger" to={`/community/reviews/write?${reviewQuery}`}>상품 리뷰 쓰기</Link>}
