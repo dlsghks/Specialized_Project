@@ -83,7 +83,7 @@ img {
     color: var(--color-on-dark);
 
     .logo img {
-        width: clamp(76px, 30vw, 193px);
+        width: clamp(76px, 30vw, 184px);
         height: auto;
     }
 
@@ -106,8 +106,6 @@ img {
 .layout--home[data-over-hero] > .site-header {
     height: clamp(var(--site-header-height), 3.65vw, 70px);
     background: transparent;
-
-    .logo img { width: clamp(76px, 30vw, 184px); }
 
     &::after {
         position: absolute;
