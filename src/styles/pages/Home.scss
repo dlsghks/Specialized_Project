@@ -47,7 +47,7 @@
     font-size: .83rem;
     font-weight: 700;
 
-    &:hover { border-color: var(--home-red); background: var(--home-red); color: var(--color-on-dark); }
+    &--outline:hover { border-color: var(--home-red); background: var(--home-red); color: var(--color-on-dark); }
 }
 
 .home-link--outline { background: transparent; color: var(--color-on-dark); }
@@ -291,7 +291,24 @@
     color: var(--home-red);
 
     svg { width: 57%; }
-    &:hover { background: var(--home-red); color: var(--color-on-dark); }
+
+}
+
+:is(.home-link:not(.home-link--outline), .home-carousel-button) {
+    background-image: linear-gradient(var(--home-red), var(--home-red));
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% 0;
+
+    &:is(:hover, :focus-visible) {
+        border-color: var(--home-red);
+        background-size: 100% 100%;
+        color: var(--color-on-dark);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: background-size 280ms ease-in-out, border-color 280ms ease-in-out, color 0s 140ms;
+    }
 }
 
 .home-carousel-button--previous { left: max(.5rem, var(--home-gutter)); }
