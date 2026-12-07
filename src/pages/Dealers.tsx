@@ -38,7 +38,7 @@ function loadMaps(): Promise<Maps> {
     return sdkPromise;
 }
 
-export function DealerFinder({ home = false }: { home?: boolean }) {
+export function DealerFinder({ home = false, onSelectStore }: { home?: boolean; onSelectStore?: (name: string) => void }) {
     const [query, setQuery] = useState("");
     const [places, setPlaces] = useState<Place[]>([]);
     const [selected, setSelected] = useState<Place | null>(null);
@@ -154,8 +154,8 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
     const search = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); lookup(query.trim()); };
 
     return (
-        <section className={home ? "dealer-finder" : "dealer-finder dealer-finder--page"} aria-labelledby={headingId}>
-            <header><Heading id={headingId}>{home ? "FIND A STORE & TEST RIDE" : "FIND A STORE"}</Heading><p>가까운 매장에서 직접 타 보고 결정하세요.</p></header>
+        <section className={home || onSelectStore ? "dealer-finder" : "dealer-finder dealer-finder--page"} aria-labelledby={headingId}>
+            <header><Heading id={headingId}>{onSelectStore ? "수령 매장 찾기" : home ? "FIND A STORE & TEST RIDE" : "FIND A STORE"}</Heading>{!onSelectStore && <p>가까운 매장에서 직접 타 보고 결정하세요.</p>}</header>
             <div className="dealer-finder__layout">
                 <div className="dealer-finder__panel">
                     <PanelHeading>대리점 찾기</PanelHeading>
@@ -172,7 +172,7 @@ export function DealerFinder({ home = false }: { home?: boolean }) {
                         <h3>{selected.place_name}</h3>
                         <dl><div><dt>주소</dt><dd>{selected.road_address_name || selected.address_name}</dd></div>{selected.phone && <div><dt>전화</dt><dd>{selected.phone}</dd></div>}</dl>
                         <a className="dealer-finder__action dealer-finder__action--red" href={"https://map.kakao.com/link/to/" + encodeURIComponent(selected.place_name) + "," + selected.y + "," + selected.x} target="_blank" rel="noreferrer">길 찾기 <ArrowRight size={16} /></a>
-                        <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: selected.place_name, address: selected.road_address_name || selected.address_name } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>
+                        {onSelectStore ? <button type="button" className="dealer-finder__action dealer-finder__action--red" onClick={() => onSelectStore(selected.place_name)}>이 매장 선택 <ArrowRight size={16} /></button> : <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: selected.place_name, address: selected.road_address_name || selected.address_name } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>}
                         <a href={selected.place_url} target="_blank" rel="noreferrer">카카오맵 상세보기</a>
                     </div>}
                     {!selected && places.length === 0 && <button className="dealer-finder__action" type="button" disabled={!ready} onClick={() => lookup("")}><Store size={16} /> 대리점 찾기 <ArrowRight size={16} /></button>}
