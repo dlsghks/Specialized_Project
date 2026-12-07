@@ -1,6 +1,7 @@
+import { CarouselArrow } from "../ui/CarouselArrow";
 import { communityPhotoSources } from "../../data/communityPhotos";
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
@@ -58,12 +59,8 @@ export function AthleteRow({ group }: { group: AthleteGroup }) {
                 </div>
                 {overflowing && (
                     <div className="community-athletes__arrows">
-                        <button type="button" disabled={first === 0} onClick={() => move(-1)} aria-label={`${group.label} 이전 선수`}>
-                            <ChevronLeft size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" />
-                        </button>
-                        <button type="button" disabled={last === total} onClick={() => move(1)} aria-label={`${group.label} 다음 선수`}>
-                            <ChevronRight size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" />
-                        </button>
+                        <CarouselArrow direction="previous" disabled={first === 0} onClick={() => move(-1)} label={`${group.label} 이전 선수`} icon={{ size: 18, strokeWidth: 2.44, absoluteStrokeWidth: true }} />
+                        <CarouselArrow direction="next" disabled={last === total} onClick={() => move(1)} label={`${group.label} 다음 선수`} icon={{ size: 18, strokeWidth: 2.44, absoluteStrokeWidth: true }} />
                     </div>
                 )}
             </header>

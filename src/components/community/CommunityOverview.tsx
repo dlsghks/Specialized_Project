@@ -1,3 +1,4 @@
+import { BrowseLink } from "../ui/BrowseLink";
 import { riderReviewImage, riderReviewPath, riderReviews } from "../../data/riderReviews";
 import { getStoreReviews, storeReviewPath } from "../../data/storeReviews";
 import { ArrowRight } from "lucide-react";
@@ -68,17 +69,14 @@ function OverviewCard({ title, image, to, summary, date, rating }: PreviewCard) 
 
 // 섹션 제목 + 아웃라인 전체 보기 버튼 (선수 탭 하단 다른 스토리 · 가이드에서도 사용)
 export function OverviewHeading({ id, title, to }: { id: string; title: string; to?: string }) {
-    const label = `전체 보기: ${title}`;
-    const arrow = <ArrowRight size={16} aria-hidden="true" />;
+    const accessibleLabel = `전체 보기: ${title}`;
     return (
         <header className="community-overview__heading">
             <h2 id={id}>{title}</h2>
             {to && (to.startsWith("https://") ? (
-                <a href={to} aria-label={label}>전체 보기 {arrow}</a>
+                <BrowseLink href={to} accessibleLabel={accessibleLabel} />
             ) : (
-                <Link to={`${to}#community-menu`} aria-label={label}>
-                    전체 보기 {arrow}
-                </Link>
+                <BrowseLink to={`${to}#community-menu`} accessibleLabel={accessibleLabel} />
             ))}
         </header>
     );

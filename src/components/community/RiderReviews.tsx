@@ -1,3 +1,4 @@
+import { Pagination } from "../ui/Pagination";
 import { useState } from "react";
 import { SortSelect } from "./SortSelect";
 import { Link } from "react-router-dom";
@@ -44,10 +45,6 @@ export function RiderReviews() {
             </div>
         </div>
         <RiderReviewCards reviews={visible.slice((page - 1) * 8, page * 8)} />
-        <nav className="store-pages" aria-label="후기 페이지">
-            <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} aria-label="이전 페이지">‹</button>
-            {Array.from({ length: count }, (_, i) => <button key={i} type="button" aria-current={page === i + 1 ? "page" : undefined} onClick={() => setPage(i + 1)}>{i + 1}</button>)}
-            <button type="button" disabled={page === count} onClick={() => setPage(page + 1)} aria-label="다음 페이지">›</button>
-        </nav>
+        <Pagination className="store-pages" label="후기 페이지" page={page} pageCount={count} onPageChange={setPage} controls="both" />
     </section>;
 }

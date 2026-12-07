@@ -1,7 +1,8 @@
+import { Breadcrumbs } from "../components/ui/Breadcrumbs";
+import { BrowseLink } from "../components/ui/BrowseLink";
 import { useHorizontalSwipe } from "../hooks/useHorizontalSwipe";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import type { User } from "firebase/auth";
 import { getStoreReviews, storeChoices, storeReviewList, storeReviewPath, type StoreReview } from "../data/storeReviews";
 import { StoreReviewCards } from "../components/community/StoreReviews";
@@ -65,9 +66,7 @@ function Detail({ review: r }: { review: StoreReview }) {
     const shared = { activity, save, user, requestLogin };
 
     return <article className="rider-review-detail store-review-detail">
-        <div className="community-width rider-review-detail__breadcrumbs">
-            <Link to="/">홈</Link> / <Link to="/community">라이더 커뮤니티</Link> / <Link to={storeReviewList}>매장 체험 후기</Link>
-        </div>
+        <Breadcrumbs className="community-width rider-review-detail__breadcrumbs" items={[{ label: "라이더 커뮤니티", to: "/community" }, { label: "매장 체험 후기", to: storeReviewList }]} />
         <div className="community-width rider-review-detail__content">
             <div className="rider-review-detail__lead">
                 <section className="rider-review-gallery" aria-label="매장 사진">
@@ -133,7 +132,7 @@ function Detail({ review: r }: { review: StoreReview }) {
                 {[all[index - 1], all[index + 1]].map((item, i) => item && <Link key={item.id} to={storeReviewPath(item.id)}><strong>{i === 0 ? "이전 후기" : "다음 후기"}</strong><span>{item.title} · {item.store}</span><time dateTime={item.date}>{item.date.slice(0, 10).replaceAll("-", ".")}</time></Link>)}
             </nav>
             <section className="rider-review-detail__related" aria-labelledby="related-store-reviews">
-                <header><h2 id="related-store-reviews">다른 매장 방문 후기</h2><Link className="community-view-all" to={`${storeReviewList}#community-menu`} aria-label="전체 보기: 매장 체험 후기">전체 보기 <ArrowRight size={16} aria-hidden="true" /></Link></header>
+                <header><h2 id="related-store-reviews">다른 매장 방문 후기</h2><BrowseLink to={`${storeReviewList}#community-menu`} accessibleLabel="전체 보기: 매장 체험 후기" /></header>
                 <StoreReviewCards reviews={related} />
             </section>
         </div>

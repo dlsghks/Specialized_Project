@@ -1,6 +1,8 @@
+import { BrowseLink } from "../ui/BrowseLink";
+import { CarouselArrow } from "../ui/CarouselArrow";
 import { useHorizontalSwipe } from "../../hooks/useHorizontalSwipe";
 import { useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import { athleteImage, officialCommunity, type Athlete, type AthleteGroup } from "../../data/community";
@@ -34,8 +36,8 @@ function AthleteRaceGallery({ gallery }: { gallery: readonly { image: string; al
             <header className="community-detail__heading">
                 <h2 id="race-gallery-title">레이스 갤러리</h2>
                 <div className="community-athletes__arrows">
-                    <button type="button" disabled={lead === 0} onClick={() => setLead(lead - 1)} aria-label="이전 레이스 사진"><ChevronLeft size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" /></button>
-                    <button type="button" disabled={lead === gallery.length - 1} onClick={() => setLead(lead + 1)} aria-label="다음 레이스 사진"><ChevronRight size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" /></button>
+                    <CarouselArrow direction="previous" disabled={lead === 0} onClick={() => setLead(lead - 1)} label="이전 레이스 사진" icon={{ size: 18, strokeWidth: 2.44, absoluteStrokeWidth: true }} />
+                    <CarouselArrow direction="next" disabled={lead === gallery.length - 1} onClick={() => setLead(lead + 1)} label="다음 레이스 사진" icon={{ size: 18, strokeWidth: 2.44, absoluteStrokeWidth: true }} />
                 </div>
             </header>
             <div className="athlete-detail__gallery" {...swipe}>
@@ -56,8 +58,8 @@ function DemiRaceKit() {
             <header className="community-detail__heading">
                 <div><h2 id="race-kit-title">로드 우승 장비</h2><p>데미 볼러링의 로드 레이스 장비를 살펴보세요.</p></div>
                 <div className="community-athletes__arrows">
-                    <button type="button" disabled={edges.start} onClick={() => slider.current?.slidePrev()} aria-label="이전 로드 장비"><ChevronLeft size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" /></button>
-                    <button type="button" disabled={edges.end} onClick={() => slider.current?.slideNext()} aria-label="다음 로드 장비"><ChevronRight size={18} strokeWidth={2.44} absoluteStrokeWidth aria-hidden="true" /></button>
+                    <CarouselArrow direction="previous" disabled={edges.start} onClick={() => slider.current?.slidePrev()} label="이전 로드 장비" icon={{ size: 18, strokeWidth: 2.44, absoluteStrokeWidth: true }} />
+                    <CarouselArrow direction="next" disabled={edges.end} onClick={() => slider.current?.slideNext()} label="다음 로드 장비" icon={{ size: 18, strokeWidth: 2.44, absoluteStrokeWidth: true }} />
                 </div>
             </header>
             <div className="athlete-detail__carousel-track">
@@ -195,7 +197,7 @@ export function AthleteProfile({ athlete, group }: { athlete: Athlete; group: At
                 <section className="athlete-detail__teammates" aria-labelledby="related-athletes-title">
                     <header className="community-detail__heading">
                         <h2 id="related-athletes-title">{group.label} 선수</h2>
-                        <Link className="athlete-detail__view-all" to={list}>전체 선수 보기 <ArrowRight size={16} aria-hidden="true" /></Link>
+                        <BrowseLink to={list} label="전체 선수 보기" />
                     </header>
                     <div className="community-guides__grid">
                         {group.athletes.filter(({ id }) => id !== athlete.id).slice(0, 4).map((entry) => <AthleteCard key={entry.id} athlete={entry} />)}
