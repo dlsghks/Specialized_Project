@@ -387,7 +387,9 @@
     margin-block: 0 clamp(24px, 2.5vw, 48px);
 
     p { margin-top: .6rem; color: var(--color-text-secondary); line-height: 1.45; }
-    .home-link { min-height: clamp(44px, 2.5vw, 48px); border-color: var(--color-text-secondary); }
+    .browse-link {
+        &:is(:hover, :focus-visible) { background: var(--home-red); border-color: var(--home-red); }
+    }
 }
 
 .home-components {

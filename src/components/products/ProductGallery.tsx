@@ -1,6 +1,7 @@
+import { CarouselArrow } from "../ui/CarouselArrow";
 import { useHorizontalSwipe } from "../../hooks/useHorizontalSwipe";
 import { useRef, useState, type PointerEvent } from "react";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { photoFramingStyle } from "../../data/photoFraming";
 import { studioPhotoProps } from "./removePhotoBackground";
 import type { ProductPhoto } from "../../data/productTypes";
@@ -117,8 +118,8 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
                     </button>
                     {hasMultipleViews && (
                         <>
-                            <button className="product-gallery__previous" type="button" aria-label="이전 이미지" onClick={() => moveGallery(-1)}><ChevronLeft aria-hidden="true" /></button>
-                            <button className="product-gallery__next" type="button" aria-label="다음 이미지" onClick={() => moveGallery(1)}><ChevronRight aria-hidden="true" /></button>
+                            <CarouselArrow direction="previous" className="product-gallery__previous" label="이전 이미지" onClick={() => moveGallery(-1)} />
+                            <CarouselArrow direction="next" className="product-gallery__next" label="다음 이미지" onClick={() => moveGallery(1)} />
                             <div className="product-gallery__controls" role="group" aria-label="갤러리 사진 선택">
                                 {gallery.map((photo, index) => (
                                     <button key={photo.label} type="button" aria-label={photo.label} aria-pressed={view === index} onClick={() => moveGallery(index - view)}>

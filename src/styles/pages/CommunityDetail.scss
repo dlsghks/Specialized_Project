@@ -1,5 +1,4 @@
 @use "../components/community/type";
-@use "../components/community/buttons";
 
 .community-detail {
     --detail-space: clamp(2.75rem, 5.5vw, 7rem);
@@ -18,8 +17,6 @@
         color: var(--color-text-secondary);
         font-size: clamp(.75rem, .78vw, .9rem);
 
-        // 다른 상세 페이지와 같이 " / "로 구분
-        > :not(:first-child)::before { content: "/"; margin-inline-end: .25em; color: inherit; }
         a:hover { text-decoration: underline; }
     }
 
@@ -158,9 +155,6 @@
         h2 { @include type.heading-h4; color: #000; }
         p { @include type.body-medium; margin-top: var(--space-16); color: #888; }
     }
-
-    // 라이더 커뮤니티 메인과 같은 전체 보기 버튼 (호버 시 검은 배경만, 밑줄 없음)
-    .community-detail__heading > a.athlete-detail__view-all { @include buttons.view-all; text-decoration: none; }
 
     // 히어로: 사진 1040 + 정보 패널 880 (검정, 위 150 · 좌우 80 · 아래 64), 높이 860
     &__hero {
@@ -568,8 +562,7 @@
     &__related .community-detail__heading { margin-block-end: var(--space-24); }
     // 라이더 커뮤니티 메인과 같은 전체 보기 버튼 (호버 시 검은 배경), 화면이 좁으면 높이·여백을 줄임
     .community-detail__heading h2 { min-width: 0; }
-    .community-detail__heading > a.story-detail__view-all {
-        @include buttons.view-all;
+    .community-detail__heading > .browse-link {
         height: clamp(40px, 2.5vw, var(--space-48));
         padding: 0 clamp(var(--space-16), 1.25vw, var(--space-24));
         gap: clamp(6px, .52vw, 10px);

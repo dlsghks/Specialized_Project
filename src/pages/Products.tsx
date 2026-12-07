@@ -1,3 +1,5 @@
+import { Pagination } from "../components/ui/Pagination";
+import { Breadcrumbs } from "../components/ui/Breadcrumbs";
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, SlidersHorizontal, X, Zap } from "lucide-react";
@@ -204,9 +206,10 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
     return (
         <section className="catalog" data-search={Boolean(query)} data-comparing={comparison.length > 0 && !comparisonCollapsed} aria-labelledby="catalog-title">
             <header className="catalog__heading">
-                <p className="catalog__breadcrumb"><Link to="/">홈</Link> / {listDesign && (category || model) ? <>
-                    <Link to={isEquipment ? "/products?type=equipment" : "/products"}>{isEquipment ? "장비" : "자전거"}</Link> / {category ?? model}
-                </> : title}</p>
+                <Breadcrumbs className="catalog__breadcrumb" items={listDesign && (category || model) ? [
+                    { label: isEquipment ? "장비" : "자전거", to: isEquipment ? "/products?type=equipment" : "/products" },
+                    { label: category ?? model ?? title },
+                ] : [{ label: title }]} />
                 <h1 id="catalog-title">{listDesign ? displayTitle : <>{title} <small>({filtered.length})</small></>}</h1>
                 {search?.correction && <p className="catalog__search-correction">‘{query}’ 대신 ‘{search.correction}’ 검색 결과를 보여드려요.</p>}
                 {isSale && <p>공식몰 11월 30일 기준. 최신 가격과 재고는 공식몰에서 확인할 수 있습니다.</p>}
@@ -290,14 +293,7 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                                 onCompare={toggleComparison} />
                         ))}
                     </ul>
-                    {pages > 1 && (
-                        <nav className="catalog__pagination" aria-label="상품 목록 페이지">
-                            {Array.from({ length: pages }, (_, index) => (
-                                <button key={index} type="button" aria-current={page === index + 1 ? "page" : undefined} onClick={() => setPage(index + 1)}>{index + 1}</button>
-                            ))}
-                            <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)}>다음 <span className="catalog-arrow" aria-hidden="true" /></button>
-                        </nav>
-                    )}
+                    <Pagination className="catalog__pagination" label="상품 목록 페이지" page={page} pageCount={pages} onPageChange={setPage} nextContent={<>다음 <span className="catalog-arrow" aria-hidden="true" /></>} />
                 </div>
             </div>
             {comparison.length > 0 && (

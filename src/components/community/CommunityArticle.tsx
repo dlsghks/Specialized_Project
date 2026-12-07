@@ -1,5 +1,6 @@
+import { BrowseLink } from "../ui/BrowseLink";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowRight, ArrowUpRight, Check, Minus, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Minus, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { communityGuides, communityImages, officialCommunity } from "../../data/community";
 import { detailPhoto, radialStory, storyBodySections } from "../../data/communityDetails";
@@ -140,7 +141,7 @@ function RadialArticle() {
             <section id="radial-products" className="story-detail__section community-width" aria-labelledby="radial-products-title">
                 <header className="community-detail__heading">
                     <h2 id="radial-products-title">이 스토리의 제품</h2>
-                    <a className="story-detail__view-all" href={officialCommunity + "shop/cycling-gear/bike-parts/bike-tires"}>전체 타이어 보기 <ArrowRight size={16} aria-hidden="true" /></a>
+                    <BrowseLink href={officialCommunity + "shop/cycling-gear/bike-parts/bike-tires"} label="전체 타이어 보기" />
                 </header>
                 <div className="story-detail__products">
                     {radialStory.products.map((item) => <StoryProductCard key={item.name} item={item} />)}
@@ -185,7 +186,7 @@ function RelatedStories({ entry }: { entry: Story }) {
         <section className="story-detail__section community-width story-detail__related" aria-labelledby="related-stories-title">
             <header className="community-detail__heading">
                 <h2 id="related-stories-title">다른 스토리 · 가이드</h2>
-                <Link className="story-detail__view-all" to="/community?tab=stories">전체 보기 <ArrowRight size={16} aria-hidden="true" /></Link>
+                <BrowseLink to="/community?tab=stories" accessibleLabel="전체 보기: 스토리 · 가이드" />
             </header>
             <div className="community-guides__grid">
                 {related.map((story) => (

@@ -1,5 +1,6 @@
+import { CarouselArrow } from "../components/ui/CarouselArrow";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
 import { getAccountUser, saveAccountEntry } from "../data/accountActivity";
@@ -188,8 +189,8 @@ function DetailOptions({ label, description, count, actions, children }: {
                     {children}
                 </div>
                 <div className="bike-build__option-arrows">
-                    <button type="button" aria-label="이전 옵션" disabled={edges.start} onClick={() => scrollOptions(-1)}><ChevronLeft size={16} /></button>
-                    <button type="button" aria-label="다음 옵션" disabled={edges.end} onClick={() => scrollOptions(1)}><ChevronRight size={16} /></button>
+                    <CarouselArrow direction="previous" label="이전 옵션" disabled={edges.start} onClick={() => scrollOptions(-1)} icon={{ size: 16 }} />
+                    <CarouselArrow direction="next" label="다음 옵션" disabled={edges.end} onClick={() => scrollOptions(1)} icon={{ size: 16 }} />
                 </div>
             </div>
         </section>

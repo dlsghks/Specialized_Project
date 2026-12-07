@@ -1,7 +1,7 @@
-@use "type";
+@use "community/type";
 
 // 버튼 · 전체보기: Button/Medium, 높이 48 아웃라인 + 16px 화살표 (메인 '전체' 탭 섹션 제목 옆)
-@mixin view-all {
+.browse-link {
     @include type.button-medium;
     display: inline-flex;
     flex: none;
@@ -12,9 +12,11 @@
     border: var(--border-width) solid currentColor;
     border-radius: 5px;
     color: var(--color-text);
+    background: transparent;
     white-space: nowrap;
+    text-decoration: none;
     transition: background-color .2s ease, color .2s ease;
 
     svg { flex: none; width: 16px; height: 16px; }
-    &:hover { background: var(--color-text); color: var(--color-background); }
+    &:is(:hover, :focus-visible) { background: var(--color-text); color: var(--color-background); }
 }
