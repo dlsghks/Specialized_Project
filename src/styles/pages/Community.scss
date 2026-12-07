@@ -15,6 +15,11 @@
     margin-inline: auto;
 }
 
+// Keep the overview inset proportional on wide screens and at least the mobile grid margin.
+.community-page[data-tab="all"] .community-width {
+    width: calc(100% - 2 * max(var(--grid-margin), 100% / 48));
+}
+
 .community-hero {
     position: relative;
     isolation: isolate;
