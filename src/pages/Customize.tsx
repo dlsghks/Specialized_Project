@@ -3,7 +3,7 @@ import { ArrowRight, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Ci
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../styles/pages/Customize.scss";
 import { getAccountUser, saveAccountEntry } from "../data/accountActivity";
-import { addCartItem, gearCartId, gearCartItem, removeCartItems, useShop } from "../data/commerce";
+import { addCartItem, calculateTotals, gearCartId, gearCartItem, removeCartItems, useShop } from "../data/commerce";
 import { studioPhotoProps } from "../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../data/photoFraming";
 
@@ -291,6 +291,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
 
     const selectedGear = gear.filter(({ image }) => cartItems.some(({ id }) => id === gearCartId(image)));
     const summaryGear = cartItems.filter(({ id }) => selectedGear.some(({ image }) => id === gearCartId(image)));
+    const buildTotal = price + calculateTotals(summaryGear).subtotal;
 
     useEffect(() => {
         if (!gearToast) return;
@@ -467,7 +468,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
                                         {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => changeStep(gearStep)}>변경</button>}
                                     </div>
                                 </dl>
-                                <div className="bike-build__total"><span>합산 가격</span><strong>₩ {build.size && build.color !== null ? price.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
+                                <div className="bike-build__total"><span>합산 가격</span><strong>₩ {build.size && build.color !== null ? buildTotal.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
                                 <div className="bike-build__purchase">
                                     <button type="button" disabled={!canAddBike || addingBike || bikeInCart}
                                         onClick={() => { void addBike(false); }}>{bikeInCart ? "장바구니에 담김" : "장바구니 담기"}</button>
