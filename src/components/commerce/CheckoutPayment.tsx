@@ -1,5 +1,6 @@
+import { OrderDialogClose } from "./OrderDialogClose";
 import { useEffect, useRef, useState } from "react";
-import { CreditCard, Plus, X } from "lucide-react";
+import { CreditCard, Plus } from "lucide-react";
 import { getAccountUser, readAccountList, saveAccountEntry, type AccountEntry } from "../../data/accountActivity";
 import type { PaymentMethod } from "../../data/commerce";
 
@@ -64,7 +65,7 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
         </section>
         <dialog className="order-dialog order-dialog--payment" ref={cardDialog} aria-label={verify ? "테스트 카드 등록 확인" : "테스트 카드 등록"}
             onKeyDown={(event) => { if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault(); }}>
-            <button className="order-icon-button order-dialog__close" type="button" aria-label="닫기" onClick={() => cardDialog.current?.close()}><X size={20} /></button>
+            <OrderDialogClose onClose={() => cardDialog.current?.close()} />
             <h2>{verify ? "카드 등록 확인" : "카드 등록"}</h2>
             {verify ? <p>{alias} · 끝 번호 {digits}를 테스트 결제 수단으로 등록합니다.</p> : <>
                 <p>테스트용 별칭과 끝 4자리만 입력해 주세요.</p>
@@ -79,7 +80,7 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
             </div>
         </dialog>
         <dialog className="order-dialog order-dialog--payment" ref={bankDialog} aria-label="출금 은행 선택">
-            <button className="order-icon-button order-dialog__close" type="button" aria-label="닫기" onClick={() => bankDialog.current?.close()}><X size={20} /></button>
+            <OrderDialogClose onClose={() => bankDialog.current?.close()} />
             <h2>출금 은행 선택</h2>
             <div className="order-payment__bank-list">{checkoutBanks.map((name) => <button className="order-button" type="button" aria-pressed={bank === name} key={name}
                 onClick={() => { onBankChange(name); bankDialog.current?.close(); }}>{name}</button>)}</div>

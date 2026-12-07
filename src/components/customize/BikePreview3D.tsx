@@ -7,7 +7,7 @@ import type { BufferGeometry, Material } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { bikeLayout, buildBike } from "./bikeGeometry";
 import type { BikeKind, PartVariants } from "./bikeGeometry";
-import type { PartKind } from "../../pages/customizeParts";
+import type { PartKind } from "../../data/customize/customizeParts";
 
 type Props = {
     kind: BikeKind;

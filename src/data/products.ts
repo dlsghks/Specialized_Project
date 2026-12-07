@@ -8,8 +8,8 @@ import { shivProducts } from "./shivProducts";
 import { showcaseProducts } from "./showcaseProducts";
 import { equipmentDetails } from "./equipmentDetails";
 import { radialTires } from "./radialTires";
-import { customizeParts, partImage, partSteps } from "../pages/customizeParts";
-import { frames, gradeLabels, grades, tarmacProduct } from "../pages/productTarmac";
+import { customizeParts, partImage, partSteps } from "./customize/customizeParts";
+import { frames, gradeLabels, grades, tarmacProduct } from "./catalog/productTarmac";
 import type { Product } from "./productTypes";
 
 const gearAssets = `${import.meta.env.BASE_URL}images/customize/gear/`;
