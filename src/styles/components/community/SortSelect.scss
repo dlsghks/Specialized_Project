@@ -1,0 +1,58 @@
+@use "type";
+
+.sort-select {
+    position: relative;
+    flex: none;
+
+    // 정렬 버튼: 라벨 + chevron-down 18px (gap 8)
+    > button {
+        @include type.button-medium;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-8);
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-text);
+        cursor: pointer;
+
+        svg { transition: transform .2s; }
+        &[aria-expanded="true"] svg { transform: rotate(180deg); }
+    }
+
+    // 정렬 드롭다운
+    > ul {
+        position: absolute;
+        top: calc(100% + var(--space-4));
+        right: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        width: 240px;
+        padding: var(--space-8);
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        background: var(--color-background);
+        box-shadow: 0 8px 24px rgb(0 0 0 / .08);
+    }
+
+    // 옵션: 기본 Body/Small, 선택 Button/Medium + 회색 배경 + 빨간 체크
+    li {
+        @include type.body-small;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 40px;
+        padding: 0 var(--space-12);
+        border-radius: 4px;
+        color: var(--color-text);
+        cursor: pointer;
+        outline-offset: -2px;
+
+        &:hover, &:focus-visible { background: rgb(196 196 196 / .24); }
+        &[aria-selected="true"] { @include type.button-medium; background: rgb(196 196 196 / .24); }
+        svg { flex: none; color: var(--color-primary); }
+    }
+}

@@ -1,3 +1,6 @@
+@use "../components/community/type";
+@use "../components/community/buttons";
+
 .community-detail {
     --detail-space: clamp(2.75rem, 5.5vw, 7rem);
     word-break: keep-all;
@@ -9,13 +12,14 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: var(--space-8);
+        gap: .25em;
         min-height: clamp(2.75rem, 3.7vw, 4.5rem);
         padding-block: .65rem;
         color: var(--color-text-secondary);
         font-size: clamp(.75rem, .78vw, .9rem);
 
-        > :not(:first-child)::before { content: "›"; margin-inline-end: var(--space-8); color: var(--color-text-secondary); }
+        // 다른 상세 페이지와 같이 " / "로 구분
+        > :not(:first-child)::before { content: "/"; margin-inline-end: .25em; color: inherit; }
         a:hover { text-decoration: underline; }
     }
 
@@ -137,7 +141,28 @@
     }
 }
 
+// 선수 상세 (1920 기준 시안 값, 작은 화면은 비율로 줄임)
 .athlete-detail {
+    --athlete-gap: clamp(64px, 6.25vw, 120px);
+    overflow-x: clip;
+
+    // 브레드크럼: Body/Small #888, 헤더 아래 24 · 히어로 위 32 (스토리 상세와 같음)
+    .community-detail__breadcrumbs { @include type.body-small; min-height: 0; padding-block: var(--space-24) var(--space-32); color: #888; }
+    .community-detail__section { margin-block-start: var(--athlete-gap); }
+
+    // 섹션 제목: Heading/H4 32/38 (+ 보조 제목 Body/Medium #888), 오른쪽에 화살표 · 전체보기
+    .community-detail__heading {
+        align-items: flex-start;
+        margin-block-end: clamp(var(--space-16), 1.25vw, var(--space-24));
+
+        h2 { @include type.heading-h4; color: #000; }
+        p { @include type.body-medium; margin-top: var(--space-16); color: #888; }
+    }
+
+    // 라이더 커뮤니티 메인과 같은 전체 보기 버튼 (호버 시 검은 배경만, 밑줄 없음)
+    .community-detail__heading > a.athlete-detail__view-all { @include buttons.view-all; text-decoration: none; }
+
+    // 히어로: 사진 1040 + 정보 패널 880 (검정, 위 150 · 좌우 80 · 아래 64), 높이 860
     &__hero {
         position: relative;
         display: grid;
@@ -145,9 +170,9 @@
         align-items: stretch;
         min-height: clamp(33rem, 39vw, 47rem);
         background: #000;
-        color: white;
+        color: var(--color-background);
 
-        &[data-featured] { min-height: clamp(34rem, 44.792vw, 58rem); }
+        &[data-featured] { min-height: clamp(34rem, 44.792vw, 860px); }
     }
 
     &__hero-photo {
@@ -163,184 +188,203 @@
         grid-column: 2;
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        align-items: flex-start;
         min-width: 0;
-        padding: clamp(var(--space-32), 4.1vw, 5.2rem);
+        // 시안 내용 높이 150 + 456 + 74 + 116 = 796 → 아래 64를 더해 860에 맞춤
+        padding: clamp(48px, 7.8125vw, 150px) clamp(var(--space-32), 4.17vw, 80px) clamp(40px, 3.33vw, 64px);
 
-        h1 { margin-top: .65rem; font-size: clamp(2.2rem, 4.45vw, 6.25rem); line-height: 1.04; letter-spacing: -.055em; overflow-wrap: anywhere; }
-        .community-detail__chips > a { color: var(--color-text); background: white; border-color: white; }
-        .community-detail__chips > span { border: var(--border-width) solid var(--color-text-secondary); }
-        > a { margin-top: 1.4rem; }
+        // 태그: 화이트 · 레드(주목할 선수), Button/Small, 8/12 · 반경 2, 간격 8
+        .community-detail__chips { gap: var(--space-8); }
+        .community-detail__chips > :is(a, span) { @include type.button-small; padding: var(--space-8) var(--space-12); border: 0; border-radius: 2px; }
+        .community-detail__chips > a { background: var(--color-background); color: #000; }
+        .community-detail__chips > a:hover { color: var(--color-primary); }
+        .community-detail__chips > span { background: var(--color-primary); color: var(--color-background); }
+
+        // 이름: Heading/H1 56/70
+        h1 { margin-top: var(--space-12); color: var(--color-background); font-size: clamp(36px, 2.92vw, 56px); font-weight: 700; letter-spacing: -0.8px; line-height: 1.25; overflow-wrap: anywhere; }
+        > a { margin-top: var(--space-40); }
     }
 
-    &__english-name { margin-top: var(--space-16); color: #aaa; font-size: clamp(.95rem, 1.25vw, 1.5rem); text-transform: uppercase; letter-spacing: .045em; font-weight: 800; }
-    &__affiliation { margin-top: clamp(.85rem, 1.45vw, 1.65rem); color: var(--color-border); font-size: clamp(.95rem, 1.3vw, 1.45rem); }
+    // 영문 이름: Heading EN/H6 #8C8C8C, 위 38
+    &__english-name { @include type.heading-en-h6; margin-top: clamp(20px, 1.98vw, 38px); color: #8c8c8c; text-transform: uppercase; }
+    // 국적 / 팀: 20/30, 위 32
+    &__affiliation { margin-top: clamp(var(--space-16), 1.67vw, var(--space-32)); color: var(--color-background); font-size: clamp(16px, 1.04vw, 20px); line-height: 1.5; }
 
-    &__facts, &__stats {
-        display: grid;
-        gap: clamp(.9rem, 1.45vw, 1.6rem);
-        border-top: var(--border-width) solid #333;
-        padding-block-start: clamp(1.2rem, 2.4vw, var(--space-48));
-        margin-block-start: clamp(1.2rem, 2.4vw, var(--space-48));
-
-        dt { font-size: clamp(.76rem, .85vw, .95rem); color: #aaa; }
-    }
-
+    // 기본 정보: 위 40, #222 구분선 → 48 → 2열(340) 정보 행, 행 간격 25
     &__facts {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 340px));
+        row-gap: 25px;
+        width: min(100%, 720px);
+        margin-top: 40px;
+        padding-top: clamp(var(--space-24), 2.5vw, var(--space-48));
+        border-top: 1px solid #222;
 
-        dd { margin-top: .45rem; font-size: clamp(.96rem, 1.22vw, 1.4rem); font-weight: 700; overflow-wrap: anywhere; }
-        dd a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+        div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        dt { @include type.body-small; color: #8c8c8c; }
+        dd { @include type.heading-en-h6; color: var(--color-background); overflow-wrap: anywhere; }
+        // 한글 값(국적 등)은 Heading/H6
+        dd.athlete-detail__fact-ko { @include type.heading-h6; }
+        dd a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 11px; }
         dd a:hover { text-decoration: underline; }
     }
 
+    // 주요 기록: 위 74, #222 구분선 → 28 → 3칸(230) 가운데 정렬, 수치 Display Italic/XSmall · 가운데 칸 빨강
     &__stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 230px));
+        width: min(100%, 720px);
+        margin-top: clamp(40px, 3.85vw, 74px);
+        padding-top: 28px;
+        border-top: 1px solid #222;
 
-        div { display: flex; flex-direction: column-reverse; gap: .45rem; }
-        dd { font-size: clamp(1.75rem, 2.65vw, 3.6rem); font-weight: 800; line-height: 1.05; }
+        div { display: flex; flex-direction: column-reverse; align-items: center; gap: 27px; text-align: center; }
+        dt { @include type.body-small; color: #8c8c8c; }
+        dd { @include type.display-italic-xsmall; color: var(--color-background); }
+        div:nth-child(2) dd { color: var(--color-primary); }
     }
 
-    &__story, &__feature-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.4rem, 3.8vw, var(--space-80)); }
-    &__story h2, &__feature-copy h2 { margin-top: .7rem; font-size: clamp(1.8rem, 2.8vw, 3.6rem); line-height: 1.25; letter-spacing: -.045em; }
-    &__story h2 { white-space: pre-line; }
-    &__bio { align-self: center; color: #4c4c4c; line-height: 1.7; font-size: clamp(.95rem, 1.05vw, 1.16rem); }
-    &__bio p + p { margin-top: .8rem; }
-    :is(&__bio, &__feature-copy) a { margin-top: 1.2rem; display: inline-flex; align-items: center; gap: .35rem; color: #333; font-size: .89rem; font-weight: 700; }
-    :is(&__bio, &__feature-copy) a:hover { text-decoration: underline; }
+    // 스토리 소개: 왼쪽 920 (STORY + H1 두 줄) · 오른쪽 920 (본문 20/30, 위 14 · 간격 16)
+    &__story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); }
+    &__story .community-detail__eyebrow { @include type.label-medium; color: var(--color-primary); }
+    &__story h2 { @include type.heading-h1; margin-top: 14px; color: #000; white-space: pre-line; }
+    &__bio { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); padding-top: 14px; }
+    &__bio p { color: #555; font-size: clamp(16px, 1.04vw, 20px); line-height: 1.5; }
+    &__bio p:first-child { color: var(--color-text); }
+    &__bio a { display: inline-flex; align-items: center; gap: .35rem; color: #333; font-size: .89rem; font-weight: 700; }
+    &__bio a:hover { text-decoration: underline; }
 
+    // 성적: Heading/H3 40/44 + 개수(Display Italic/XSmall 빨강, 간격 20), 아래 44
+    .community-detail__heading.athlete-detail__results-heading { margin-block-end: clamp(var(--space-24), 2.29vw, 44px); }
+    // 공통 섹션 제목(H4)보다 우선하도록 선택자를 맞춤
+    .community-detail__heading.athlete-detail__results-heading h2 { @include type.heading-h3; }
+    &__results-heading h2 strong { @include type.display-italic-xsmall; margin-left: var(--space-12); color: var(--color-primary); }
+
+    // 성적 행: 위 #DDD 선, 31/20 여백, 두 칸 사이 세로선(64) · 마지막 행 아래 선
     &__results {
+        --results-gap: clamp(var(--space-16), 2.08vw, 40px);
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: clamp(var(--space-16), 4.1vw, var(--space-80));
-        border-top: 2px solid var(--color-text);
+        border-bottom: 1px solid #ddd;
 
-        li { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 5.6rem; padding: var(--space-16) 0; border-bottom: var(--border-width) solid #dfdfdf; }
-        span { display: block; margin-bottom: var(--space-4); color: var(--community-accent); font-size: .85rem; font-weight: 800; }
-        h3 { font-size: clamp(.97rem, 1.26vw, 1.4rem); letter-spacing: -.03em; line-height: 1.25; }
-        b { padding: .35rem var(--space-8); background: var(--color-background-light); font-size: clamp(.74rem, .8vw, .93rem); white-space: nowrap; }
+        li { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); padding: 31px 0 20px; border-top: var(--border-width) solid #ddd; }
+        li:nth-child(odd) { padding-right: var(--results-gap); }
+        li:nth-child(even) { padding-left: var(--results-gap); }
+        li:nth-child(odd)::after { position: absolute; right: 0; bottom: 20px; height: 64px; border-left: var(--border-width) solid #ddd; content: ""; }
+        span { @include type.label-medium; display: block; margin-bottom: 7px; color: var(--color-primary); }
+        h3 { color: #000; font-size: clamp(17px, 1.04vw, 20px); font-weight: 700; letter-spacing: 0.1px; line-height: 1.3; }
+        b { @include type.button-small; flex: none; padding: 7px var(--space-12); border-radius: 2px; background: var(--color-background-light); color: var(--color-text); white-space: nowrap; }
     }
 
+    // 레이스 갤러리: 912 · 456 · 440, 높이 600, 간격 16, 반경 6
     &__gallery {
         display: grid;
-        grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 912fr) minmax(0, 456fr) minmax(0, 440fr);
         gap: clamp(var(--space-8), .83vw, var(--space-16));
-        height: clamp(19rem, 31.25vw, 40rem);
+        height: clamp(240px, 31.25vw, 600px);
 
-        img { width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--color-background-light); }
+        img { width: 100%; height: 100%; min-height: 0; border-radius: 6px; object-fit: cover; background: var(--color-background-light); }
         img[data-wide="true"]:not(:first-child) { object-position: 40% center; }
         img[data-wide="false"]:first-child { object-position: center 24%; }
     }
 
+    // 선수가 좋아하는 제품: 사진 960 + 인용 960 (좌우 96, 세로 가운데), 높이 760
     &__feature {
-        margin-block-start: clamp(3.5rem, 8vw, 10rem);
-        padding-block: clamp(2.25rem, 4.17vw, var(--space-80));
-        background: var(--color-background-light);
-    }
-
-    &__feature-copy { padding-block: clamp(var(--space-8), 3.45vw, 4.3rem); }
-    &__feature-copy h2 { margin-block-start: clamp(var(--space-16), 3.6vw, 4.7rem); }
-    &__feature-bike {
         display: grid;
-        justify-items: start;
-        min-width: 0;
-        padding: clamp(1.15rem, 2.5vw, var(--space-48));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: var(--athlete-gap);
         background: var(--color-background);
-
-        img { place-self: center; width: 80%; aspect-ratio: 1.65; object-fit: contain; }
-        h3 { margin-top: .7rem; font-size: clamp(1.25rem, 1.8vw, 2rem); }
-        p { margin-top: .35rem; color: var(--community-muted); font-size: .94rem; }
     }
 
-    &__feature-buy {
-        display: flex;
+    // 섹션 높이 760 고정 (세로 사진 원본 비율로 늘어나지 않게)
+    &__feature-photo { display: block; width: 100%; height: clamp(320px, 39.58vw, 760px); object-fit: cover; object-position: center 30%; }
+    &__feature-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: var(--space-48) clamp(var(--space-24), 5vw, 96px); }
+    // Caption/Small 12/16 빨강
+    &__feature-label { @include type.caption-small; color: var(--color-primary); }
+    &__feature-copy figure { max-width: 536px; margin-top: 20px; }
+    &__feature-copy blockquote { position: relative; }
+    // 여는 따옴표: Heading/H1 빨강, 인용문 왼쪽 위 바깥
+    &__feature-copy blockquote::before { position: absolute; top: -0.25em; left: -0.86em; color: var(--color-primary); content: "“"; font-size: clamp(36px, 2.92vw, 56px); font-weight: 700; line-height: 1.25; }
+    &__feature-copy blockquote p { @include type.heading-h3; color: var(--color-text); }
+    &__feature-copy figcaption { @include type.body-medium; margin-top: var(--space-24); color: var(--color-text-secondary); }
+    &__feature-buttons { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-top: var(--space-48); }
+
+    // 버튼: 높이 44 · 반경 4 · 좌우 16, Primary(빨강) · Outline
+    &__feature-button {
+        @include type.button-medium;
+        display: inline-flex;
         align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: .7rem;
-        width: 100%;
-        margin-top: 1.2rem;
+        gap: 6px;
+        height: 44px;
+        padding: 0 var(--space-16);
+        border: 1px solid var(--color-primary);
+        border-radius: 4px;
+        background: var(--color-primary);
+        color: var(--color-background);
+        transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+
+        &:hover { border-color: var(--color-ui); background: var(--color-ui); }
+        &--outline { border-color: var(--color-border); background: var(--color-background); color: var(--color-text); }
+        &--outline:hover { border-color: var(--color-ui); background: var(--color-background); }
     }
+
+    // 로드 우승 장비: 카드 400 (이미지 400×400 #F0F0F0), 간격 16, 오른쪽 화면 끝까지
+    &__carousel-track { position: relative; isolation: isolate; }
+    &__kit { margin-right: calc((100% - 100vw) / 2); }
+    // 1200 이상: 카드 폭 고정(1920 기준 400)으로 오른쪽 끝까지 이어짐
+    @media (min-width: 1200px) { &__kit .swiper-slide { width: clamp(240px, 20.83vw, 400px); } }
 
     &__kit-card {
         display: block;
 
-        > div { display: grid; place-items: center; aspect-ratio: 1; width: 100%; background: var(--color-background-light); }
-        img { width: 84%; height: 84%; object-fit: contain; mix-blend-mode: darken; }
-        h3 { margin-top: .65rem; font-size: clamp(.98rem, 1.28vw, 1.4rem); }
-        p { margin-top: var(--space-4); color: var(--community-muted); font-size: .9rem; }
-        strong { display: block; margin-top: .65rem; font-size: .85rem; }
-        &:hover h3 { color: var(--community-accent); }
+        > div { display: grid; place-items: center; aspect-ratio: 1; width: 100%; background: #f0f0f0; }
+        img { width: 82%; height: 82%; border-radius: 6px; object-fit: contain; mix-blend-mode: darken; }
+        h3 { @include type.heading-en-h6; margin-top: 20px; color: #000; }
+        p { @include type.body-small; margin-top: 6px; color: #555; }
+        strong { @include type.body-en-small; display: block; margin-top: 6px; color: var(--color-text); font-weight: 400; }
+        &:hover h3 { color: var(--color-primary); }
     }
 
-    &__carousel-track {
-        position: relative;
-        isolation: isolate;
-    }
+    // 태그 · 공유: 장비 아래 80, 아래 40
+    &__tail.community-detail__section { margin-block-start: clamp(var(--space-48), 4.17vw, var(--space-80)); padding-bottom: var(--athlete-gap); }
+    &__tail > .community-detail__meta { gap: var(--space-16); padding: 0 0 var(--space-40); }
+    &__tail .community-detail__chips { gap: var(--space-8); }
+    &__tail .community-detail__chips > span:first-child { @include type.button-medium; margin-right: 7px; padding: 0; color: #888; }
+    &__tail .community-detail__chips > a { @include type.button-small; padding: var(--space-8) var(--space-12); border: var(--border-width) solid var(--color-border); border-radius: 2px; background: var(--color-background); color: var(--color-text); }
+    &__tail .community-detail__chips > a:last-child { @include type.label-medium; }
+    &__tail .community-detail__chips > a:hover { border-color: var(--color-ui); color: var(--color-text); }
+    &__tail .community-detail__share > .community-detail__share-icon { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: var(--border-width) solid var(--color-border); border-radius: 18px; color: var(--color-text); cursor: pointer; }
 
-    &__carousel-arrows {
-        position: absolute;
-        z-index: 1;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        pointer-events: none;
-
-        button {
-            display: grid;
-            place-items: center;
-            width: 2.75rem;
-            height: 3.5rem;
-            appearance: none;
-            padding: 0;
-            border: 0;
-            border-radius: 0;
-            box-shadow: none;
-            background: transparent;
-            color: var(--color-text);
-            pointer-events: auto;
-        }
-
-        button:disabled { visibility: hidden; }
-        svg { width: 2rem; height: 2rem; }
-    }
-
-    &__carousel-track--gallery &__carousel-arrows button {
-        color: var(--color-on-dark);
-        filter: drop-shadow(0 1px 3px #000);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-        &__carousel-arrows { opacity: 0; transition: opacity 180ms ease; }
-        &__carousel-arrows button { pointer-events: none; }
-        &__carousel:is(:hover, :focus-within) &__carousel-arrows { opacity: 1; }
-        &__carousel:is(:hover, :focus-within) &__carousel-arrows button { pointer-events: auto; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        &__carousel-arrows { transition: none; }
-    }
-    &__tail { padding-bottom: clamp(var(--space-64), 8vw, 10rem); }
-
+    // 이전 · 다음 선수: 위 40, 아래 29, 선 없음
     &__neighbors {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        justify-content: space-between;
         gap: var(--space-16);
-        border-block: var(--border-width) solid var(--color-border-light);
-        padding-block: 1.6rem;
+        margin-top: 40px;
+        padding-bottom: 29px;
 
-        a { display: grid; align-content: start; gap: var(--space-4); overflow-wrap: anywhere; }
-        a:last-child { text-align: right; }
-        a:hover strong { color: var(--community-accent); }
-        span, small { color: var(--community-muted); font-size: .83rem; }
-        strong { font-size: clamp(1rem, 1.3vw, 1.5rem); }
+        a { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+        a:last-child { align-items: flex-end; margin-left: auto; text-align: right; }
+        a:hover strong { color: var(--color-primary); }
+        span { @include type.button-small; color: #888; }
+        strong { @include type.heading-en-h6; color: #000; }
+        small { @include type.body-en-small; color: #888; }
     }
 
-    &__teammates { margin-top: var(--detail-space); }
+    &__teammates { margin-top: var(--athlete-gap); }
 }
 
+// 스토리·가이드 상세
 .story-detail {
+    // 시안 세로 간격
+    --story-gap-l: clamp(var(--space-64), 6.25vw, 120px);
+    --story-gap-m: clamp(var(--space-48), 4.84vw, 93px);
+    --story-line: #ddd;
+
+    // 브레드크럼: Body/Small #888, 위 24 · 아래 32
+    .community-detail__breadcrumbs { @include type.body-small; min-height: 0; padding-block: var(--space-24) var(--space-32); color: #888; }
+
+    // 히어로: 760, 아래 그라데이션, 글 왼쪽 40 · 아래 36
     &__hero {
         position: relative;
         display: grid;
@@ -348,46 +392,68 @@
         min-height: clamp(24rem, 36vw, 49rem);
         isolation: isolate;
         background: #263126;
-        color: var(--color-on-dark);
+        color: var(--color-background);
 
-        &[data-featured] { min-height: clamp(24rem, 39.58vw, 52rem); }
+        &[data-featured] { min-height: clamp(24rem, 39.58vw, 760px); }
         > img, &::after { position: absolute; inset: 0; width: 100%; height: 100%; }
         > img { z-index: -2; object-fit: cover; }
-        &::after { content: ""; z-index: -1; background: linear-gradient(0deg, #000d 0%, #0007 28%, transparent 66%); }
-        h1 { margin-top: .65rem; font-size: clamp(2rem, 3.25vw, 4.3rem); line-height: 1.16; letter-spacing: -.055em; overflow-wrap: anywhere; }
-        p { margin-top: .7rem; color: var(--color-background-light); font-size: clamp(.95rem, 1.25vw, 1.5rem); line-height: 1.4; }
-        .community-detail__chips > :is(a, span) { background: var(--color-background); border-color: white; color: var(--color-text); }
-        .community-detail__chips > a:hover { color: var(--community-accent); }
+        &::after { content: ""; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .78) 100%); }
+        // 제목 Heading/H1 · 부제 Heading/H5
+        h1 { margin-top: 6px; color: var(--color-background); font-size: clamp(32px, 2.92vw, 56px); font-weight: 700; letter-spacing: -0.8px; line-height: 1.25; overflow-wrap: anywhere; }
+        p { margin-top: 18px; color: var(--color-background); font-size: clamp(18px, 1.25vw, 24px); font-weight: 500; line-height: 1.25; }
+        // 태그: 화이트 · Label/Medium, 간격 8
+        .community-detail__chips { gap: var(--space-8); }
+        .community-detail__chips > :is(a, span) { @include type.label-medium; padding: var(--space-8) var(--space-12); border: 0; border-radius: 2px; background: var(--color-background); color: #000; }
+        // 호버: 유형=블랙 (#000 배경 · #FDFDFD 글자)
+        .community-detail__chips > a { transition: background-color .2s, color .2s; }
+        .community-detail__chips > a:is(:hover, :focus-visible) { background: #000; color: var(--color-background); }
     }
 
-    &__hero-copy { padding-block: var(--space-32) clamp(1.55rem, 2.3vw, var(--space-48)); }
-    &__byline { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: 1.25rem; font-size: .85rem; color: var(--color-border-light); }
+    &__hero-copy { padding-block: var(--space-32) 36px; }
+    // 날짜 · 작성자 Body EN/Small #D9D9D9
+    &__byline { @include type.body-en-small; display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-24); color: #d9d9d9; }
     &__byline time::after { content: " ·"; margin-inline-start: .35rem; }
 
-    &__section { margin-block-start: var(--detail-space); }
-    &__article-width { width: min(calc(100% - 2.5rem), 77.5rem); margin-inline: auto; }
-    &__opening { display: grid; grid-template-columns: minmax(10.5rem, 18%) minmax(0, 1fr); gap: clamp(1.8rem, 8vw, 10rem); }
+    &__section { margin-block-start: var(--story-gap-l); }
+    &__article-width { width: min(calc(100% - 2.5rem), 1240px); margin-inline: auto; }
+    // 목차 300 + 간격 180 + 본문
+    &__opening { display: grid; grid-template-columns: minmax(10.5rem, 300px) minmax(0, 1fr); gap: clamp(var(--space-32), 9.375vw, 180px); }
+    .story-detail__hero + &__opening { margin-block-start: var(--story-gap-m); }
 
+    // 목차: 제목 Button/Medium, 항목 Body/Medium #888 · 현재 = 빨간 선 3 + Button/Medium
     &__side {
         align-self: start;
-        font-size: clamp(.83rem, .9vw, 1rem);
 
-        nav { display: grid; gap: .35rem; padding-bottom: 1.25rem; margin-bottom: .8rem; border-bottom: var(--border-width) solid var(--color-border-light); }
-        h2 { margin-bottom: .55rem; font-size: .95rem; }
-        a { padding: .45rem .65rem; border-left: 2px solid transparent; color: var(--color-text-secondary); }
-        a[aria-current], a:hover { border-color: var(--community-accent); font-weight: 700; color: var(--color-text); }
+        nav { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-bottom: 26px; margin-bottom: 26px; border-bottom: var(--border-width) solid var(--story-line); }
+        h2 { @include type.button-medium; margin-bottom: 3px; color: var(--color-text); }
+        a { @include type.body-medium; display: flex; align-items: center; min-height: 26px; padding-left: var(--space-16); border-left: 3px solid transparent; color: #888; }
+        a[aria-current], a:hover { @include type.button-medium; padding-left: 13px; border-color: var(--color-primary); color: var(--color-text); }
     }
 
+    // 공유하기: Body/Small #6F6F6F 아래 36 원형 버튼
+    &__share {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 13px;
+
+        > span { @include type.body-small; color: var(--color-text-secondary); }
+    }
+
+    // 본문: 번호 Label/Medium · 제목 Heading/H3 · 문단 Body/Large
     &__copy {
-        max-width: 55rem;
+        max-width: 947px;
         min-width: 0;
+        padding-top: 3px;
 
-        h2 { margin-top: .65rem; font-size: clamp(1.55rem, 2.15vw, 2.9rem); line-height: 1.2; letter-spacing: -.045em; }
-        p { margin-top: var(--space-12); color: #4c4c4c; font-size: clamp(.94rem, 1vw, 1.08rem); line-height: 1.72; }
-        h2 + p { margin-top: var(--space-16); }
+        .community-detail__eyebrow { @include type.label-medium; color: var(--color-primary); }
+        h2 { margin-top: 6px; color: #000; font-size: var(--type-heading-3); font-weight: 700; letter-spacing: -0.4px; line-height: 1.1; }
+        p { margin-top: var(--space-16); color: #555; font-size: clamp(17px, 1.04vw, 20px); line-height: 1.5; }
+        h2 + p { margin-top: 30px; color: var(--color-text); }
     }
 
-    &__article-width > &__copy { width: min(100%, 55rem); margin-inline: auto; }
+    // 02 · 03 본문은 목차 오른쪽 줄(왼쪽 520)에 맞춤
+    &__article-width > &__copy { width: min(100%, 970px); margin-left: min(180px, 9.375vw); }
     &__body {
         display: grid;
         justify-items: start;
@@ -395,117 +461,206 @@
         min-width: 0;
     }
 
+    // 핵심 기술 박스: #F5F5F5 + 왼쪽 검은 선 4, 글 왼쪽 32
     &__callout {
-        margin-top: clamp(var(--space-24), 2.3vw, 2.8rem);
-        padding: clamp(var(--space-16), 1.55vw, 1.8rem);
-        border-left: 4px solid #1e1e1e;
-        background: var(--color-background-light);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-width: 880px;
+        min-height: 132px;
+        margin-top: 42px;
+        padding: 20px var(--space-24) 20px 32px;
+        border-left: 4px solid #000;
+        background: #f5f5f5;
 
-        span { color: #565656; font-size: .79rem; font-weight: 700; }
-        h3 { margin-top: .4rem; font-size: clamp(1.15rem, 1.4vw, 1.7rem); }
-        p { margin-top: .15rem; }
+        span { color: #888; font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; line-height: calc(16 / 12); }
+        h3 { margin-top: 10px; color: #000; font-size: clamp(20px, 1.25vw, 24px); font-weight: 500; line-height: 1.25; }
+        p { @include type.body-medium; margin-top: 9px; color: #555; }
     }
+    &__callout + p { margin-top: 22px; }
 
+    // 통계 띠: #222, 위아래 104, 3칸 가운데 정렬 + 20% 구분선
     &__stats {
-        margin-block-start: var(--detail-space);
-        padding-block: clamp(2.2rem, 3.7vw, var(--space-80));
-        background: #050505;
-        color: var(--color-on-dark);
+        margin-block-start: var(--story-gap-l);
+        padding-block: clamp(var(--space-48), 5.42vw, 104px);
+        background: #222;
+        color: var(--color-background);
 
         dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        dl > div {
-            display: grid;
-            position: relative;
-            padding-inline: clamp(.65rem, 3vw, 3.75rem);
-            align-content: start;
-        }
-        dl > div + div { border-inline-start: var(--border-width) solid #333; }
-        dt { grid-row: 2; margin-block: .35rem; font-size: clamp(.78rem, 1.1vw, 1.3rem); font-weight: 700; }
+        dl > div { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-inline: var(--space-16); text-align: center; }
+        dl > div + div { border-inline-start: var(--border-width) solid rgb(253 253 253 / .2); }
+        dt { order: 2; margin-top: 20px; font-size: clamp(15px, 1.04vw, 20px); font-weight: 700; letter-spacing: 0.1px; line-height: 1.3; }
         dd { display: contents; }
-        strong { grid-row: 1; font-size: clamp(2rem, 4.8vw, 6rem); line-height: 1.08; letter-spacing: -.035em; }
-        span { grid-row: 3; color: var(--color-border); font-size: clamp(.75rem, .88vw, 1rem); }
+        // 수치 Display Italic/Large · 보조 설명 Body/Medium 64%
+        strong { order: 1; font-family: var(--font-display); font-size: clamp(40px, 4.58vw, 88px); font-style: italic; font-weight: 900; letter-spacing: 1.8px; line-height: calc(96 / 88); }
+        span { @include type.body-medium; order: 3; margin-top: var(--space-4); opacity: .64; }
     }
 
+    // 영상: 1240 · 반경 6, 원문 영상 썸네일 + 25% 덮개, 재생 버튼 88 (#FDFDFD · 반경 6, 검은 삼각형 32×36)
+    // 재생바: 영상 아래 끝 4px, #FDFDFD 바 위에 재생한 만큼 #A80000
     &__video {
-        margin-block: clamp(1.8rem, 4.8vw, 5.8rem) clamp(var(--space-32), 4.1vw, var(--space-80));
+        margin-block: clamp(var(--space-32), 3.33vw, var(--space-64)) clamp(var(--space-48), 5vw, 96px);
 
-        > div { position: relative; background: var(--color-text); }
-        video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-        button, a { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-        button { display: grid; place-items: center; width: clamp(3.6rem, 4.7vw, 5.7rem); aspect-ratio: 1; border: 0; border-radius: 50%; background: white; color: var(--color-text); }
-        button:hover { background: var(--color-background-light); }
-        figcaption { padding-top: .65rem; color: var(--community-muted); font-size: .83rem; }
+        > div { position: relative; overflow: hidden; border-radius: 6px; background: #000; }
+        > div::after { position: absolute; inset: 0; background: rgb(0 0 0 / .25); content: ""; pointer-events: none; }
+        > div[data-playing]::after { content: none; }
+        // 원문 영상이 정사각형이라 잘리지 않게 검은 배경 안에 전체를 보여줌
+        video { display: block; width: 100%; aspect-ratio: 1240 / 698; object-fit: contain; background: #000; }
+        > div[data-playing] video { cursor: pointer; }
+        button, a { position: absolute; top: 50%; left: 50%; z-index: 1; transform: translate(-50%, -50%); }
+        button { display: grid; place-items: center; width: clamp(56px, 4.58vw, 88px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; background: var(--color-background); color: #000; cursor: pointer; }
+        // 삼각형은 시안처럼 버튼 가운데에서 오른쪽으로 4px(88 기준) 치우침
+        button svg { width: calc(32 / 88 * 100%); margin-left: calc(8 / 88 * 100%); fill: currentColor; }
+        .story-detail__progress { position: absolute; right: 0; bottom: 0; left: 0; z-index: 1; width: 100%; height: 4px; margin: 0; background: linear-gradient(90deg, var(--color-primary) var(--progress, 0%), var(--color-background) 0); appearance: none; cursor: pointer; }
+        .story-detail__progress:disabled { cursor: default; }
+        .story-detail__progress::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+        .story-detail__progress::-webkit-slider-thumb { width: 0; height: 4px; border: 0; appearance: none; }
+        .story-detail__progress::-moz-range-track { height: 4px; background: transparent; }
+        .story-detail__progress::-moz-range-thumb { width: 0; height: 4px; border: 0; }
+        .story-detail__progress:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+        figcaption { @include type.body-small; padding-top: 22px; color: #888; letter-spacing: .05px; }
     }
 
+    // 03 · 비교 카드 428×320 (간격 24): 기본 #F5F5F5 · 강조 흰 배경 + 검은 테두리 2
     &__diagrams {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: clamp(.6rem, 1.3vw, var(--space-24));
-        margin-block: clamp(1.3rem, 2.7vw, 3.4rem) 1.35rem;
+        grid-template-columns: repeat(2, minmax(0, 428px));
+        gap: var(--space-24);
+        margin-block: 54px 36px;
 
-        figure { display: grid; align-content: start; padding: clamp(.65rem, 1.35vw, 1.6rem); background: var(--color-background-light); border: var(--border-width) solid var(--color-background-light); }
-        figure + figure { border-color: var(--color-text); background: var(--color-background); }
-        h3 { font-size: clamp(.95rem, 1.15vw, 1.3rem); }
-        p { margin-top: var(--space-4); font-size: .84rem; }
-        figure + figure p { color: var(--community-accent); font-weight: 700; }
+        figure { display: flex; flex-direction: column; align-items: flex-start; min-height: 320px; padding: 26px 28px 0; border: 2px solid var(--color-background-light); border-radius: 6px; background: var(--color-background-light); }
+        figure + figure { border-color: #000; background: var(--color-background); }
+        h3 { color: #000; font-size: 20px; font-weight: 700; letter-spacing: 0.1px; line-height: 1.3; }
+        p { @include type.body-small; margin-top: 6px; color: #888; }
+        figure + figure p { @include type.button-medium; color: var(--color-primary); }
+        h2 + p { margin-top: 6px; }
+        // 도식 150 · 테두리 #C4C4C4 반경 6
         figure > div {
-            aspect-ratio: 2.5;
-            margin-block: var(--space-16);
-            border: var(--border-width) dashed var(--color-border);
-            background: repeating-linear-gradient(132deg, #fff 0 12px, #888 12px 13px);
+            align-self: stretch;
+            height: 150px;
+            margin-top: 28px;
+            border: 1px solid #c4c4c4;
+            border-radius: 6px;
+            background: repeating-linear-gradient(132deg, var(--color-background) 0 12px, #000 12px 14px);
         }
-        figure + figure > div { background: repeating-linear-gradient(120deg, #fff 0 12px, #444 12px 14px); }
-        figcaption { color: var(--color-text-secondary); font-size: .83rem; }
+        figure + figure > div { background: repeating-linear-gradient(110deg, var(--color-background) 0 10px, #000 10px 13px); }
+        figcaption { @include type.caption-large; margin-top: 26px; color: #888; }
     }
 
+    // 기술 포인트: 28 원형 체크 + 제목 20/26 · 설명 Body/Medium #555, 간격 18
     &__checklist {
         display: grid;
-        gap: .95rem;
+        gap: 18px;
 
-        li { display: flex; align-items: flex-start; gap: .65rem; }
-        svg { flex: none; width: 1.7rem; height: 1.7rem; padding: .3rem; border-radius: 50%; background: var(--color-text); color: var(--color-on-dark); }
-        p { margin: .1rem 0 0; }
+        li { display: flex; align-items: flex-start; gap: var(--space-16); }
+        svg { flex: none; width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: #000; color: var(--color-background); stroke-width: 2.6; }
+        div { padding-top: 2px; }
+        strong { display: block; color: #000; font-size: clamp(17px, 1.04vw, 20px); font-weight: 700; letter-spacing: 0.1px; line-height: 1.3; }
+        p { @include type.body-medium; margin: var(--space-4) 0 0; color: #555; }
     }
 
+    // 섹션 제목 Heading/H4 + 전체 보기 아웃라인 버튼 48
+    .community-detail__heading {
+        margin-block-end: 28px;
+
+        h2 { color: var(--color-text); font-size: clamp(20px, 1.67vw, 32px); font-weight: 700; letter-spacing: -0.2px; line-height: calc(38 / 32); }
+    }
+    &__related .community-detail__heading { margin-block-end: var(--space-24); }
+    // 라이더 커뮤니티 메인과 같은 전체 보기 버튼 (호버 시 검은 배경), 화면이 좁으면 높이·여백을 줄임
+    .community-detail__heading h2 { min-width: 0; }
+    .community-detail__heading > a.story-detail__view-all {
+        @include buttons.view-all;
+        height: clamp(40px, 2.5vw, var(--space-48));
+        padding: 0 clamp(var(--space-16), 1.25vw, var(--space-24));
+        gap: clamp(6px, .52vw, 10px);
+        text-decoration: none;
+    }
+
+    // 이 스토리의 제품: 912×360 #F5F5F5, 왼쪽 64 · 이미지 272×276 · 간격 64
     &__products {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-16);
 
-        article { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); align-items: center; gap: clamp(.65rem, 1.3vw, 1.6rem); padding: clamp(var(--space-16), 2.5vw, var(--space-48)); background: var(--color-background-light); }
-        img { width: 100%; height: auto; mix-blend-mode: darken; }
-        h3 { margin-top: .65rem; font-size: clamp(1rem, 1.65vw, 1.95rem); line-height: 1.16; }
-        p { margin: .42rem 0 .6rem; color: var(--color-text-secondary); line-height: 1.42; }
-        strong { display: block; margin-bottom: .85rem; font-size: .85rem; }
+        article { display: flex; align-items: center; gap: clamp(var(--space-24), 3.33vw, var(--space-64)); min-height: 360px; padding: var(--space-32) var(--space-24) var(--space-32) clamp(var(--space-24), 3.33vw, var(--space-64)); background: var(--color-background-light); }
+        img { flex: none; width: min(272px, 40%); height: auto; aspect-ratio: 272 / 276; object-fit: contain; mix-blend-mode: darken; }
+        > article > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+        .community-detail__badge { @include type.button-small; padding: var(--space-8) var(--space-12); border-radius: 2px; background: #000; color: var(--color-background); }
+        // 제품명 Heading EN/H6 · 설명 Body/Medium #555
+        h3 { @include type.heading-en-h6; margin-top: var(--space-16); color: #000; }
+        p { @include type.body-medium; margin-top: 22px; color: #555; }
+        // 가격 Heading/H6 (Noto Sans KR Bold 20/26)
+        strong { display: block; margin-top: 14px; color: #000; font-size: 20px; font-weight: 700; letter-spacing: 0.1px; line-height: 1.3; }
+        // 버튼 그룹: 제품 보기(Dark) · 장바구니(Outline), 높이 44 · 반경 4 · 간격 12
+        .story-detail__product-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-top: 26px; }
+        :is(.community-detail__button, .story-detail__cart) { @include type.button-medium; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-16); border-radius: 4px; cursor: pointer; }
+        .community-detail__button { border: 0; background: var(--color-ui); color: var(--color-background); }
+        .community-detail__button:hover { background: var(--color-primary); }
+        .story-detail__cart { border: var(--border-width) solid var(--color-border); background: var(--color-background); color: var(--color-text); }
+        .story-detail__cart:hover, .story-detail__cart[aria-expanded="true"] { border-color: var(--color-ui); }
+        // 사이즈 선택 (장바구니를 누르면 열림)
+        .story-detail__sizes { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-12); }
+        .story-detail__sizes button { @include type.button-small; height: 36px; padding: 0 var(--space-12); border: var(--border-width) solid var(--color-border); border-radius: 4px; background: var(--color-background); color: var(--color-text); cursor: pointer; }
+        .story-detail__sizes button:hover { border-color: var(--color-ui); }
+        .story-detail__cart-status { @include type.body-small; margin-top: var(--space-12); color: #555; }
+        .story-detail__cart-status a { color: var(--color-text); font-weight: 700; text-decoration: underline; }
     }
 
+    // 자주 묻는 질문: 폭 1200, 빨간 강조선 24×2 + Heading/H4, 항목 위 검은 선
     &__faq {
-        width: min(calc(100% - 2.5rem), 75rem);
+        width: min(calc(100% - 2.5rem), 1200px);
         margin-inline: auto;
+        margin-block-start: clamp(var(--space-48), 5.21vw, 100px);
 
-        h2 { margin-bottom: var(--space-24); font-size: clamp(1.45rem, 1.85vw, 2.4rem); letter-spacing: -.045em; }
-        > div { border-top: 2px solid #333; }
-        details { border-bottom: var(--border-width) solid var(--color-border-light); }
+        h2 { margin-bottom: var(--space-32); color: #000; font-size: var(--type-heading-4); font-weight: 700; letter-spacing: -0.2px; line-height: calc(38 / 32); }
+        h2::before { display: block; width: 24px; height: 2px; margin-bottom: 18px; background: var(--color-primary); content: ""; }
+        > div { border-bottom: var(--border-width) solid #000; }
+        details { padding: var(--space-32) 0 26px; border-top: var(--border-width) solid #000; }
+        details[open] { padding-bottom: var(--space-8); }
         summary {
             display: grid;
             grid-template-columns: auto minmax(0, 1fr) auto;
             align-items: center;
-            gap: clamp(.6rem, 1.1vw, 1.2rem);
-            padding-block: 1.15rem;
+            gap: var(--space-24);
+            min-height: 30px;
+            color: #000;
             cursor: pointer;
+            font-size: clamp(17px, 1.04vw, 20px);
             font-weight: 700;
+            letter-spacing: 0.1px;
+            line-height: 1.3;
             list-style: none;
         }
         summary::-webkit-details-marker { display: none; }
-        summary span { color: var(--community-accent); }
-        summary:focus-visible { outline: 2px solid var(--community-accent); outline-offset: 3px; }
-        p { padding: 1.2rem var(--space-24); margin: 0 0 .6rem; background: var(--color-background-light); color: #444; line-height: 1.7; }
+        // Q: Heading EN/H6 빨강
+        summary span { @include type.heading-en-h6; color: var(--color-primary); }
+        summary svg { width: 20px; height: 20px; color: var(--color-text); }
+        summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+        // 답변: #F5F5F5, 왼쪽 36, 위아래 35
+        p { @include type.body-medium; margin: 22px 0 0; padding: 35px 36px; background: var(--color-background-light); color: #555; }
         details:not([open]) .story-detail__faq-minus, [open] .story-detail__faq-plus { display: none; }
     }
 
-    &__meta { margin-top: clamp(1.2rem, 2vw, var(--space-40)); }
-    &__related { padding-block-end: clamp(var(--space-48), 4.5vw, 5.75rem); }
-    &__more { display: flex; margin: 1.65rem auto 0; }
+    // 태그 · 공유: 폭 1200, 태그 라벨 Button/Medium #888 · 칩 아웃라인 Label/Medium
+    &__meta.community-detail__meta { width: min(calc(100% - 2.5rem), 1200px); margin-top: var(--space-48); padding-block: 0; }
+    &__meta .community-detail__chips { gap: 9px; }
+    &__meta .community-detail__chips > span:first-child { @include type.button-medium; margin-right: 6px; padding: 0; color: #888; }
+    &__meta .community-detail__chips > a,
+    &__meta .community-detail__chips > span + span { @include type.label-medium; padding: var(--space-8) var(--space-12); border: var(--border-width) solid var(--color-border); border-radius: 2px; background: var(--color-background); color: var(--color-text); }
+    &__meta .community-detail__chips > a:hover { border-color: var(--color-ui); color: var(--color-text); }
+    // 공유 · 링크 복사: 36 원형 · #C4C4C4 테두리 · 검은 공유 아이콘, 호버해도 색 변화 없음
+    .community-detail__share > .community-detail__share-icon { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: var(--border-width) solid var(--color-border); border-radius: 18px; color: #000; cursor: pointer; }
+
+    // 다른 스토리·가이드: 카드 간격 32, 카테고리 Caption/Large #555 · 제목 Button/Large · 날짜 Body EN/Small #888
+    &__related {
+        margin-block-start: clamp(var(--space-64), 5.94vw, 114px);
+        padding-block-end: var(--story-gap-l);
+
+        .community-guide__photo { margin-bottom: 20px; }
+        .community-card-meta span { @include type.caption-large; color: #555; }
+        .community-card-meta h3 { @include type.button-large; color: #000; }
+        .community-card-meta time { @include type.body-en-small; color: #888; }
+    }
 }
 
 @media (max-width: 810px) {
@@ -522,15 +677,23 @@
         }
 
         &__intro { grid-column: 1; padding: 1.6rem max(var(--space-16), 4vw) 2.2rem; }
-        &__story, &__feature-inner { grid-template-columns: minmax(0, 1fr); }
-        &__feature-copy { padding-block-start: 0; }
+        &__facts, &__stats { width: 100%; }
+        &__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        &__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        &__story, &__feature { grid-template-columns: minmax(0, 1fr); }
+        &__feature-photo { height: auto; aspect-ratio: 4 / 3; }
+        &__feature-copy { padding: var(--space-32) max(var(--space-16), 4vw) 0; }
+        // 좁은 화면은 따옴표를 인용문 위에 둠 (바깥으로 넘치지 않게)
+        &__feature-copy blockquote::before { position: static; display: block; line-height: 1; }
+        &__results { grid-template-columns: minmax(0, 1fr); }
+        &__results li:nth-child(n) { padding-inline: 0; }
+        &__results li::after { content: none; }
     }
 
     .story-detail {
         &__opening { grid-template-columns: minmax(0, 1fr); }
-        &__side nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        &__side h2 { grid-column: 1 / -1; }
         &__products { grid-template-columns: minmax(0, 1fr); }
+        &__article-width > &__copy { margin-left: 0; }
     }
 }
 
@@ -541,8 +704,6 @@
     }
 
     .athlete-detail {
-        &__results { grid-template-columns: minmax(0, 1fr); }
-        &__results li { min-height: 4.5rem; }
         &__gallery {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             grid-template-rows: minmax(12rem, 54vw) minmax(11rem, 44vw);
@@ -554,7 +715,10 @@
     .story-detail {
         &__article-width, &__faq { width: calc(100% - 2rem); }
         &__hero, &__hero[data-featured] { min-height: clamp(20rem, 87vw, 29rem); }
-        &__stats dl > div:first-child { padding-inline-start: 0; }
-        &__products article { grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); }
+        &__stats dl { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-32); }
+        &__stats dl > div + div { padding-top: var(--space-32); border-inline-start: 0; border-top: var(--border-width) solid rgb(253 253 253 / .2); }
+        &__diagrams { grid-template-columns: minmax(0, 1fr); }
+        &__products article { flex-direction: column; align-items: flex-start; min-height: 0; }
+        &__products img { width: min(272px, 70%); align-self: center; }
     }
 }

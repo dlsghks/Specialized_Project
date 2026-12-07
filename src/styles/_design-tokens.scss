@@ -7,7 +7,7 @@
     --color-ui: var(--color-text);
     --color-ui-secondary: var(--color-text-secondary);
     --color-border: #c4c4c4;
-    --color-border-light: #e3e3e3;
+    --color-border-light: #e2e2e2;
     --color-on-dark: #fff;
     --border-width: 1px;
 
@@ -35,11 +35,38 @@
     --font-display: "Barlow", var(--font-body);
     --type-body: 16px;
     --type-body-leading: 1.5;
-    --type-heading-1: clamp(32px, 3.5vw, 56px);
-    --type-heading-2: clamp(28px, 3vw, 48px);
-    --type-display-large: clamp(36px, 4.6vw, 88px);
-    --type-display-medium: clamp(32px, 3.75vw, 72px);
-    --type-display-small: clamp(28px, 3.1vw, 56px);
+    // 타이포그래피 (1920 기준 시안 · 영문 Barlow / 한글 Noto Sans KR). 크기만 토큰, 행간·자간은 주석 값
+    --type-display-large: clamp(36px, 4.6vw, 88px); // Display/Large · Barlow Black 88/96 · 0.9px
+    --type-display-medium: clamp(32px, 3.75vw, 72px); // Display/Medium · Barlow Black 72/80 · 0.7px
+    --type-display-small: clamp(28px, 3.1vw, 56px); // Display/Small · Barlow Black 56/64 · 0.6px
+    --type-display-italic-large: var(--type-display-large); // Display Italic/Large · Barlow Black Italic 88/96 · 1.8px
+    --type-display-italic-medium: var(--type-display-medium); // Display Italic/Medium · Barlow Black Italic 72/80 · 1.4px
+    --type-display-italic-small: var(--type-display-small); // Display Italic/Small · Barlow Black Italic 56/64 · 1.1px
+    --type-display-xsmall: clamp(28px, 1.98vw, 38px); // Display Italic/XSmall · Barlow Black Italic 38/38 · -0.6px
+    --type-heading-1: clamp(32px, 3.5vw, 56px); // Heading/H1 · Noto Sans KR Bold 56/70 · -0.8px
+    --type-heading-2: clamp(28px, 3vw, 48px); // Heading/H2 · Noto Sans KR Bold 48/52 · -0.6px
+    --type-heading-3: clamp(28px, 2.08vw, 40px); // Heading/H3 · Noto Sans KR Bold 40/44 · -0.4px
+    --type-heading-4: clamp(24px, 1.67vw, 32px); // Heading/H4 · Noto Sans KR Bold 32/38 · -0.2px
+    --type-heading-5: 24px; // Heading/H5 · Noto Sans KR Medium 24/30 · 0px
+    --type-heading-6: 20px; // Heading/H6 · Noto Sans KR Bold 20/26 · 0.1px
+    --type-heading-en-italic-4: var(--type-heading-4); // Heading EN Italic/H4 · Barlow Bold Italic 32/38 · 0px
+    --type-heading-en-italic-5: var(--type-heading-5); // Heading EN Italic/H5 · Barlow Bold Italic 24/30 · 0px
+    --type-heading-en-italic-6: 20px; // Heading EN Italic/H6 · Barlow Bold Italic 20/26 · 0.2px
+    --type-heading-en-h6: 20px; // Heading EN/H6 · Barlow Bold 20/26 · 0.2px
+    --type-body-large: 20px; // Body/Large · Noto Sans KR Regular 20/30 · 0px
+    --type-body-medium: var(--type-body); // Body/Medium · Noto Sans KR Regular 16/26 · 0px
+    --type-body-small: 14px; // Body/Small · Noto Sans KR Regular 14/22 · 0.05px
+    --type-body-en-large: 20px; // Body EN/Large · Barlow Regular 20/30 · 0px
+    --type-body-en-medium: 16px; // Body EN/Medium · Barlow Regular 16/26 · 0px
+    --type-body-en-small: 14px; // Body EN/Small · Barlow Regular 14/22 · 0.2px
+    --type-label-large: 16px; // Label/Large · Barlow Medium 16/22 · 1.3px
+    --type-label-medium: 14px; // Label/Medium · Barlow Bold 14/20 · 1.1px
+    --type-label-small: 12px; // Label/Small · Barlow Bold 12/16 · 1.2px
+    --type-button-large: 16px; // Button/Large · Noto Sans KR Bold 16/20 · 1px
+    --type-button-medium: 14px; // Button/Medium · Noto Sans KR Bold 14/18 · 0.9px
+    --type-button-small: 12px; // Button/Small · Noto Sans KR Bold 12/16 · 0.8px
+    --type-caption-large: 12px; // Caption/Large · Noto Sans KR Regular 12/18 · 0.2px
+    --type-caption-small: 12px; // Caption/Small · Noto Sans KR Medium 12/16 · 0.3px
 }
 
 @media (max-width: 1023px) {

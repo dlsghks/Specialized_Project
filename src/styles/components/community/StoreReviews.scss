@@ -1,28 +1,101 @@
-.store-reviews{padding-block:var(--space-16) var(--space-48)}.store-reviews__toolbar,.store-reviews__sort{display:flex;align-items:center;justify-content:space-between;gap:var(--space-16);flex-wrap:wrap}.store-reviews__sort{justify-content:flex-end;margin-bottom:1.6rem;font-size:.85rem;color:var(--color-text-secondary);select{border:0;background:transparent;font-weight:700}}.store-reviews__regions{display:flex;gap:var(--space-8);flex-wrap:wrap;button{padding:.65rem var(--space-16);border:var(--border-width) solid var(--color-border-light);background:var(--color-background);color:var(--color-text);font-weight:700;font-size:.83rem}& button[aria-pressed=true]{background:var(--color-text);color:white;border-color:var(--color-text)}}.review-primary{display:inline-flex;align-items:center;justify-content:center;background:var(--color-primary);color:white;border:var(--border-width) solid var(--color-primary);padding:var(--space-12) 1.2rem;font-size:.85rem;font-weight:700;border-radius:2px}.review-primary:disabled{opacity:.45;cursor:not-allowed}.store-reviews__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(var(--space-16),1.6vw,var(--space-32));row-gap:3.5rem;margin-top:1.8rem}.store-review{display:grid;gap:.35rem;color:var(--color-text);img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:5px;background:var(--color-background-light);margin-bottom:.6rem}span,time{font-size:.8rem;color:var(--color-text-secondary)}h3{font-size:1rem;line-height:1.45}&:hover h3{text-decoration:underline}}.store-pages{display:flex;justify-content:center;gap:var(--space-8);margin:var(--space-48) 0 0;button{background:none;border:0;min-width:2rem;min-height:2rem;color:var(--color-text-secondary)}button[aria-current]{font-weight:800;color:var(--color-text)}button:disabled{opacity:.3}}.store-empty{text-align:center;padding:var(--space-48)}@media(max-width:800px){.store-reviews__grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--space-32)}}
-/* Review photos retain their original detail; avoid additional zoom on hover. */
-.store-review img { object-fit: contain; background: var(--color-background-light); image-rendering: auto; }
+@use "type";
+@use "listCard" as list-card;
+.store-reviews{padding-block:var(--space-16) var(--space-48)}.store-reviews__toolbar,.store-reviews__sort{display:flex;align-items:center;justify-content:space-between;gap:var(--space-16);flex-wrap:wrap}.store-reviews__sort{justify-content:flex-end;margin-bottom:1.6rem;font-size:.85rem;color:var(--color-text-secondary);select{border:0;background:transparent;font-weight:700}}.store-reviews__regions{display:flex;gap:var(--space-8);flex-wrap:wrap;button{padding:.65rem var(--space-16);border:var(--border-width) solid var(--color-border-light);background:var(--color-background);color:var(--color-text);font-weight:700;font-size:.83rem}& button[aria-pressed=true]{background:var(--color-text);color:white;border-color:var(--color-text)}}.review-primary{display:inline-flex;align-items:center;justify-content:center;background:var(--color-primary);color:white;border:var(--border-width) solid var(--color-primary);padding:var(--space-12) 1.2rem;font-size:.85rem;font-weight:700;border-radius:2px}.review-primary:disabled{opacity:.45;cursor:not-allowed}.store-reviews__grid{margin-top:1.8rem}.store-pages{display:flex;justify-content:center;gap:var(--space-8);margin:var(--space-48) 0 0;button{background:none;border:0;min-width:2rem;min-height:2rem;color:var(--color-text-secondary)}button[aria-current]{font-weight:800;color:var(--color-text)}button:disabled{opacity:.3}}.store-empty{text-align:center;padding:var(--space-48)}@media(max-width:800px){.store-reviews__grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--space-32)}}
+/* 목록 공통 카드 (유형=매장 후기): 매장명은 한글 Body/Small */
+.store-reviews__grid { @include list-card.grid; li { min-width: 0; } }
+.store-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    color: var(--color-text);
 
-.review-write-action { display:flex; justify-content:flex-end; align-items:center; margin-top:var(--space-16); }
-.review-write-action .review-primary { min-width: 10.5rem; min-height: 2.75rem; box-sizing:border-box; }
-.rider-reviews > .review-write-action + .rider-reviews__grid, .store-reviews > .review-write-action + .store-reviews__grid { margin-top:var(--space-16); }
+    // 이미지 → 정보 20px (정보 간격 4px 포함)
+    .store-review__photo { @include list-card.photo; margin-bottom: var(--space-16); img { @include list-card.photo-img; } }
+    &:is(:hover, :focus-visible) img { transform: scale(1.04); }
+    > span { @include list-card.category-ko; }
+    h3 { @include list-card.title; }
+    time { @include list-card.date; }
+}
+@media (max-width: 800px) { .store-reviews__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Shared review list layout for both community tabs. */
-.community-page .review-list { padding-block: clamp(var(--space-24), 4vw, var(--space-64)) var(--space-64); }
-.review-list__heading h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); letter-spacing: -.04em; }
-.review-list__heading p { margin-top:var(--space-8); color:var(--color-text-secondary); }
-.review-list__filters { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-12); padding-block:var(--space-24) var(--space-16); border-bottom:var(--border-width) solid var(--color-border-light); }
-.review-list__filters > div { display:flex; flex-wrap:wrap; gap:.4rem; margin-right:auto; }
-.review-list__filters > span { font-size:.875rem; color:var(--color-text-secondary); }
-.review-list__filters :is(button,select) { min-height:2.5rem; padding:.35rem var(--space-12); border:var(--border-width) solid var(--color-border-light); background:var(--color-background); color:var(--color-text); font-size:.875rem; font-weight:400; }
-.review-list__filters button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-dark); }
-.review-list__filters select { min-width:8rem; }
-.review-list__filters button:hover:not([aria-pressed="true"]) { border-color:var(--color-primary); color:var(--color-primary); }
-@media(max-width:600px) { .review-list__filters > div { flex-basis:100%; } .review-list__filters > span { margin-left:auto; } }
 
-/* Story and athlete navigation follows the same review filter pattern. */
-.review-list__filters > div > a { display:inline-flex; align-items:center; justify-content:center; min-height:2.5rem; padding:.35rem var(--space-12); border:var(--border-width) solid var(--color-border-light); background:var(--color-background); color:var(--color-text); font-size:.875rem; font-weight:400; box-sizing:border-box; }
-.review-list__filters > div > a[aria-current="page"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-dark); }
-.review-list__filters > div > a:hover:not([aria-current="page"]) { border-color:var(--color-primary); color:var(--color-primary); }
-.review-list > .community-guides__grid, .review-list > .community-roster { margin-top:var(--space-16); }
+/* 개수 · 후기 작성 · 필터 (네 탭 공통 툴바) */
+// 상위 .community-content 상단 여백 32px + 16px = 탭과 툴바 사이 48px
+.community-page .review-list { padding-block: var(--space-16) var(--space-64); }
+
+// 시안에 제목 영역이 없어 화면에서는 숨기고, 섹션 이름(aria-labelledby)은 유지
+.review-list__heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.review-list__toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-block-end: var(--space-32);
+}
+.review-list > .review-list__toolbar + * { margin-top: 0; }
+
+.review-list__summary,
+.review-list__filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    min-height: 44px;
+}
+
+// 개수: Body/Small
+.review-list__summary > span, .review-list__count { @include type.body-small; color: var(--color-text-secondary); white-space: nowrap; }
+
+// 작성 버튼이 없는 탭(스토리 · 가이드, 선수): 필터 한 줄 + 오른쪽에 개수 · 정렬
+// 탭과 간격 46px: 상위 .community-content 상단 여백(Community.scss, 화면 폭에 따라 변함)을 빼서 항상 46px 유지
+.community-page :is(.community-stories, .community-athlete-list).review-list { padding-top: calc(46px - clamp(1.15rem, 1.85vw, var(--space-32))); }
+.community-athlete-list > .review-list__toolbar { margin-block-end: var(--space-64); } // 선수: 툴바와 첫 종목 사이 64px
+.review-list__meta { display: flex; flex: none; align-items: center; gap: var(--space-24); margin-left: auto; }
+
+// 버튼 · 후기 작성 (Primary, 높이 44 · 반경 4)
+.review-write-action { display: flex; margin-left: auto; }
+.review-write-action .review-primary {
+    @include type.button-medium;
+    gap: 6px;
+    height: 44px;
+    padding: 0 var(--space-16);
+    border: 0;
+    border-radius: 4px;
+    color: var(--color-background);
+    white-space: nowrap;
+}
+
+// 카테고리 칩: 기본(테두리) / 선택(#222)
+.review-list__filters > [role="group"] { display: flex; flex-wrap: wrap; gap: 10px; }
+.review-list__filters > [role="group"] > :is(button, a) {
+    @include type.button-medium;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 12px var(--space-16);
+    border: 1px solid #ccc;
+    background: var(--color-background);
+    color: #1c1c1c;
+    white-space: nowrap;
+
+    &:is([aria-pressed="true"], [aria-current="page"]) { border-color: var(--color-text); background: var(--color-text); color: var(--color-background); }
+    &:not([aria-pressed="true"], [aria-current="page"]):hover { border-color: var(--color-text); }
+}
+
+@media (max-width: 760px) {
+    .review-list__filters { flex-wrap: wrap; }
+    .review-list__filters > [role="group"] { flex-basis: 100%; }
+    .review-list__filters > :is(.sort-select, .review-list__meta) { margin-left: auto; }
+}
+
 .community-page .community-athlete-list { padding-bottom:0; }
-.community-athlete-list + .community-guides { margin-top:clamp(var(--space-48),5vw,6rem); }
+.community-athlete-list + .community-guides { margin-top: clamp(var(--space-64), 6.25vw, var(--space-120)); } // 마지막 종목과 다른 스토리 · 가이드 사이도 120px

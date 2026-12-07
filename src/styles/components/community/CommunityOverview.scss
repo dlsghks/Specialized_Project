@@ -1,14 +1,19 @@
+@use "buttons";
+
 .community-overview {
-    --overview-card-gap: clamp(.75rem, 1.2vw, 1.5rem);
+    --overview-card-gap: var(--grid-gutter);
+    --overview-review-gap: var(--space-16);
+    --overview-card-radius: 6px;
     display: grid;
     gap: clamp(2.25rem, 3.65vw, 4.4rem);
     min-width: 0;
 
     &__features {
         display: grid;
-        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-        grid-auto-rows: minmax(clamp(9rem, 12.5vw, 17rem), 1fr);
-        gap: clamp(.35rem, .7vw, .8rem);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        aspect-ratio: 1840 / 640;
+        gap: var(--overview-card-gap);
     }
 
     &__feature, &__athlete {
@@ -20,6 +25,7 @@
         justify-content: space-between;
         gap: var(--space-12);
         overflow: hidden;
+        border-radius: var(--overview-card-radius);
         background: var(--color-text);
         color: white;
 
@@ -37,7 +43,7 @@
     &__feature {
         padding: clamp(var(--space-16), 2.15vw, 2.7rem);
 
-        &:first-child { grid-row: span 2; }
+        &:first-child { grid-column: span 2; grid-row: span 2; }
         > svg { flex: none; }
         &:first-child h2 { font-size: clamp(1.5rem, 2.65vw, 3.2rem); }
     }
@@ -58,16 +64,16 @@
         p { color: var(--color-background-light); font-size: clamp(.75rem, .95vw, 1rem); line-height: 1.5; }
     }
 
+    // 섹션 타이틀 (Heading/H2) — 콘텐츠와 48px 간격
     &__heading {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
         gap: .7rem;
-        margin-block-end: clamp(.85rem, 1.4vw, var(--space-24));
+        margin-block-end: var(--space-48);
 
-        h2 { font-size: clamp(1.4rem, 2.25vw, 2.75rem); letter-spacing: -.05em; line-height: 1.2; }
-        a { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 2rem; font-size: clamp(.75rem, .95vw, 1.05rem); white-space: nowrap; }
-        a:hover { color: var(--community-accent); text-decoration: underline; }
+        h2 { font-size: var(--type-heading-2); font-weight: 700; letter-spacing: -0.6px; line-height: calc(52 / 48); }
+        a { @include buttons.view-all; }
     }
 
     &__review-groups, &__review-cards, &__cards, &__athletes {
@@ -76,7 +82,48 @@
         gap: var(--overview-card-gap);
     }
 
-    &__review-groups { column-gap: clamp(var(--space-16), 2.25vw, 2.75rem); }
+    &__review-groups {
+        --overview-divider-gap: var(--overview-card-gap);
+        column-gap: calc(2 * var(--overview-divider-gap) + var(--border-width));
+
+        > section + section { position: relative; }
+        > section + section::before {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: calc(-1 * var(--overview-divider-gap) - var(--border-width));
+            width: var(--border-width);
+            content: "";
+            background: var(--color-border);
+        }
+    }
+
+    &__review-cards { gap: var(--overview-review-gap); }
+
+    // 후기 카드: 이미지 → 별점 → 제목 · 내용
+    &__review-cards &__card {
+        h3 { margin-top: 1.25rem; color: var(--color-text); font-size: clamp(17px, 1.05vw, 20px); letter-spacing: 0.1px; line-height: calc(26 / 20); }
+        p { margin-top: var(--space-8); color: var(--color-text-secondary); font-size: clamp(.8125rem, .73vw, .875rem); letter-spacing: .05px; line-height: 1.57; }
+    }
+
+    &__rating {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        margin-top: 1.25rem;
+        color: var(--color-text);
+        font-family: var(--font-display);
+        font-size: .875rem;
+        font-weight: 700;
+        letter-spacing: 1.1px;
+        line-height: 1.25rem;
+    }
+
+    &__stars {
+        display: flex;
+
+        svg { width: 18px; height: 17px; fill: var(--color-border); }
+        svg[data-filled] { fill: var(--color-primary); }
+    }
     &__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     &__athletes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -85,9 +132,10 @@
         align-items: baseline;
         justify-content: space-between;
         gap: .35rem;
-        margin-block-end: var(--space-12);
+        margin-block-end: var(--space-24);
 
-        h3 { border-inline-start: 3px solid var(--community-accent); padding-inline-start: .6rem; font-size: clamp(1rem, 1.4vw, 1.5rem); line-height: 1.1; }
+        // 소제목 (Heading/H6)
+        h3 { color: var(--color-text); font-size: clamp(17px, 1.05vw, 20px); font-weight: 700; letter-spacing: 0.1px; line-height: calc(26 / 20); }
         span { color: var(--community-muted); font-size: clamp(.72rem, .8vw, .92rem); }
     }
 
@@ -95,35 +143,72 @@
         display: block;
         min-width: 0;
 
-        h3 { margin-top: .65rem; font-size: clamp(.93rem, 1.22vw, 1.35rem); letter-spacing: -.025em; line-height: 1.35; overflow-wrap: anywhere; }
-        p, time { display: block; margin-top: var(--space-4); color: var(--community-muted); font-size: clamp(.78rem, .9vw, 1rem); line-height: 1.45; }
+        h3 { margin-top: 1.25rem;font-size: clamp(.93rem, 1.22vw, 1.35rem); letter-spacing: -.025em; line-height: 1.35; overflow-wrap: anywhere; }
+        p, time { display: block; margin-top: var(--space-8);color: var(--community-muted); font-size: clamp(.78rem, .9vw, 1rem); line-height: 1.45; }
         &:hover h3 { color: var(--community-accent); }
     }
 
     &__photo {
-        aspect-ratio: 2.15;
+        aspect-ratio: 436 / 328;
         overflow: hidden;
+        border-radius: var(--overview-card-radius);
         background: #ededed;
 
         img { width: 100%; height: 100%; object-fit: cover; }
     }
 
-    &__cards &__photo { aspect-ratio: 2.75; }
-    &__news &__photo { aspect-ratio: 3; }
+    &__cards &__photo { aspect-ratio: 16 / 9; }
 
+    // 화면 전체 폭 어두운 배경 (레이아웃 폭은 그대로, border-image로 좌우 확장)
+    &__athlete-band {
+        padding-block: clamp(var(--space-48), 5.95vw, 114px) clamp(var(--space-48), 6.25vw, var(--space-120));
+        border-image: linear-gradient(var(--color-text) 0 0) fill 0 / / 0 100vw;
+        color: var(--color-background);
+
+        // 타이틀 위 강조선 24×2, 타이틀과 18px 간격
+        &::before {
+            display: block;
+            width: var(--space-24);
+            height: 2px;
+            margin-block-end: clamp(10px, calc(18 / 1920 * 100vw), 18px);
+            content: "";
+            background: var(--color-primary);
+        }
+
+        .community-overview__heading {
+            h2 { color: var(--color-background); }
+            a { color: var(--color-background); }
+            a:hover { background: var(--color-background); color: var(--color-text); }
+        }
+    }
+
+    // 선수 카드 436×545: 아래 정렬, 강조선 → 이름 · 소속팀
     &__athlete {
-        aspect-ratio: 1.5;
-        padding: clamp(.7rem, 1.5vw, 1.6rem);
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        aspect-ratio: 436 / 545;
+        padding: 0 var(--space-24) var(--space-24);
 
         img { object-position: center 24%; }
+        &::after { background: linear-gradient(16.49deg, rgb(0 0 0 / .7) 19.35%, rgb(34 34 34 / .15) 30.62%); }
     }
 
     &__athlete-copy {
-        padding-inline-start: .65rem;
-        border-inline-start: 2px solid var(--color-primary);
+        align-self: stretch;
+        min-width: 0;
 
-        h3 { font-size: clamp(.95rem, 1.3vw, 1.4rem); line-height: 1.15; }
-        p { margin-top: .22rem; color: var(--color-background-light); font-size: clamp(.7rem, .85vw, .95rem); line-height: 1.3; }
+        &::before {
+            display: block;
+            width: var(--space-24);
+            height: 2px;
+            margin-block-end: clamp(8px, calc(14 / 1920 * 100vw), 14px);
+            content: "";
+            background: var(--color-primary);
+        }
+
+        h3 { color: var(--color-background); font-size: clamp(17px, 1.05vw, 20px); font-weight: 700; letter-spacing: 0.1px; line-height: calc(26 / 20); }
+        p { margin-top: var(--space-4); color: var(--color-border); font-size: clamp(13px, .73vw, 14px); letter-spacing: 0.05px; line-height: calc(22 / 14); }
     }
 
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -134,12 +219,15 @@
 
 @media (max-width: 760px) {
     .community-overview {
-        &__features { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+        &__features { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; aspect-ratio: auto; }
         &__feature { min-height: 10.75rem; flex-wrap: wrap; align-content: end; }
         &__feature:first-child { grid-column: 1 / -1; grid-row: auto; min-height: clamp(14rem, 48vw, 20rem); flex-wrap: nowrap; }
         &__feature > svg { width: 1rem; }
         &__feature:not(:first-child) p { display: none; }
         &__review-groups { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-24); }
+        &__review-groups > section + section::before { display: none; }
+        &__heading { margin-block-end: var(--space-24); }
+        &__athlete { padding: 0 var(--space-16) var(--space-16); }
         &__athletes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 }
@@ -147,6 +235,6 @@
 @media (max-width: 480px) {
     .community-overview {
         &__cards { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
-        &__cards &__photo { aspect-ratio: 2.4; }
+        &__cards &__photo { aspect-ratio: 16 / 9; }
     }
 }

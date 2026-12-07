@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { communityImages } from "../../data/community";
+import { SortSelect } from "./SortSelect";
 import { storyTags, storyTagLabel, storySearch, type Story } from "../../data/communityStories";
 
 const pageSize = 8;
@@ -29,12 +30,13 @@ export function StoryListing({ stories, tag, oldestFirst, requestedPage }: Props
     return (
         <section className="community-stories review-list" ref={listing} aria-labelledby="story-list-title">
             <header className="review-list__heading"><h2 id="story-list-title">스토리 · 가이드</h2><p>선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요.</p></header>
+            <div className="review-list__toolbar">
             <div className="review-list__filters"><div role="group" aria-label="스토리 분류">
                 <Link to={storySearch({ oldestFirst })} aria-current={!tag ? "page" : undefined}>전체</Link>
                 {storyTags.map(({ id, label }) => (
                     <Link key={id} to={storySearch({ tag: id, oldestFirst })} aria-current={tag === id ? "page" : undefined}>{label}</Link>
                 ))}
-            </div><span aria-live="polite">스토리 · 가이드 {stories.length}개</span><select aria-label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"} onChange={event => setParams(storySearch({ tag, oldestFirst: event.target.value === "oldest" }))}><option value="newest">최신순</option><option value="oldest">오래된순</option></select></div>
+            </div><div className="review-list__meta"><span className="review-list__count" aria-live="polite">스토리 · 가이드 {stories.length}개</span><SortSelect label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"} options={[{ value: "newest", label: "최신순" }, { value: "oldest", label: "오래된순" }]} onChange={value => setParams(storySearch({ tag, oldestFirst: value === "oldest" }))} /></div></div></div>
             <div className="community-guides__grid community-stories__grid">
                 {current.map((story, index) => (
                     <Link className="community-guide" to={`/community/stories/${story.id}`} state={{ storyList: goToPage(page) }} key={story.id}>

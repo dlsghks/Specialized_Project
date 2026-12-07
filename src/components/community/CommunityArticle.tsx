@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Minus, Play, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight, ArrowUpRight, Check, Minus, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { communityGuides, communityImages, officialCommunity } from "../../data/community";
 import { detailPhoto, radialStory, storyBodySections } from "../../data/communityDetails";
 import { communityStories, storySearch, storyTagLabel, type Story } from "../../data/communityStories";
 import { DetailNavigation, DetailShare } from "./CommunityDetailActions";
+import { StoryProductCard } from "./StoryProductCard";
 
 const tableOfContents = [
     { id: "radial-casing", name: "래디얼의 래디컬한 변화" },
@@ -33,26 +34,53 @@ function StoryContents({ sections }: { sections: readonly { id: string; name: st
                     </a>
                 ))}
             </nav>
-            <DetailShare label="링크 복사" />
+            <div className="story-detail__share"><span aria-hidden="true">공유하기</span><DetailShare label="링크 복사" iconOnly /></div>
         </aside>
     );
 }
 
+// 영상 첫 장면을 썸네일로 사용 (스트림 주소의 같은 영상 ID로 이미지 서버에서 가져옴)
+const videoPoster = radialStory.video.replace("//stream.", "//image.").replace(/\/[^/]+\.mp4$/, "/thumbnail.jpg?width=1280");
+
 function RadialVideo() {
     const video = useRef<HTMLVideoElement>(null);
     const [started, setStarted] = useState(false);
+    const [playing, setPlaying] = useState(false);
+    const [progress, setProgress] = useState(0);
     const [failed, setFailed] = useState(false);
     const play = () => {
         setStarted(true);
         void video.current?.play().catch(() => setFailed(true));
     };
+    // 영상을 누르면 일시정지, 다시 누르면 재생
+    const toggle = () => {
+        if (!started || failed) return;
+        if (video.current?.paused) play();
+        else video.current?.pause();
+    };
+    const seek = (value: number) => {
+        const current = video.current;
+        if (!current?.duration) return;
+        current.currentTime = value / 1000 * current.duration;
+        setProgress(value / 1000);
+    };
     return (
         <figure className="story-detail__video">
-            <div>
-                <video ref={video} poster={detailPhoto("guide-mountain-trail")} src={radialStory.video} controls={started} playsInline
-                    preload="none" aria-label="스페셜라이즈드 래디얼 MTB 타이어 영상" onError={() => setFailed(true)} />
-                {!started && !failed && <button type="button" onClick={play} aria-label="래디얼 타이어 영상 재생"><Play size={29} fill="currentColor" aria-hidden="true" /></button>}
+            <div data-playing={playing || undefined}>
+                <video ref={video} poster={videoPoster} src={radialStory.video} playsInline preload="none"
+                    aria-label="스페셜라이즈드 래디얼 MTB 타이어 영상" onClick={toggle} onError={() => setFailed(true)}
+                    onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+                    onTimeUpdate={(event) => { const { currentTime, duration } = event.currentTarget; if (duration) setProgress(currentTime / duration); }} />
+                {!playing && !failed && (
+                    <button type="button" onClick={play} aria-label={started ? "래디얼 타이어 영상 이어서 재생" : "래디얼 타이어 영상 재생"}>
+                        <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M0 0L32 18L0 36Z" /></svg>
+                    </button>
+                )}
                 {failed && <a className="community-detail__button" href={officialCommunity + radialStory.id}>공식 사이트에서 영상 보기 <ArrowUpRight size={15} aria-hidden="true" /></a>}
+                {/* 재생바: 흰 바 위에 재생한 만큼 빨간색, 재생을 시작하면 위치 이동 가능 */}
+                <input className="story-detail__progress" type="range" min={0} max={1000} step={1} value={Math.round(progress * 1000)}
+                    disabled={!started || failed} aria-label="영상 재생 위치" aria-valuetext={`${Math.round(progress * 100)}%`}
+                    style={{ "--progress": `${progress * 100}%` } as CSSProperties} onChange={(event) => seek(Number(event.target.value))} />
             </div>
             <figcaption>그리드 그래비티 래디얼 · 스페셜라이즈드</figcaption>
         </figure>
@@ -112,21 +140,10 @@ function RadialArticle() {
             <section id="radial-products" className="story-detail__section community-width" aria-labelledby="radial-products-title">
                 <header className="community-detail__heading">
                     <h2 id="radial-products-title">이 스토리의 제품</h2>
-                    <a href={officialCommunity + "shop/cycling-gear/bike-parts/bike-tires"}>전체 타이어 보기</a>
+                    <a className="story-detail__view-all" href={officialCommunity + "shop/cycling-gear/bike-parts/bike-tires"}>전체 타이어 보기 <ArrowRight size={16} aria-hidden="true" /></a>
                 </header>
                 <div className="story-detail__products">
-                    {radialStory.products.map((item) => (
-                        <article key={item.name}>
-                            <img src={item.image} alt="" width={290} height={290} loading="lazy" />
-                            <div>
-                                <span className="community-detail__badge">{item.placement}</span>
-                                <h3>{item.name}</h3>
-                                <p>{item.summary}</p>
-                                <strong>공식몰에서 가격·재고 확인</strong>
-                                <a className="community-detail__button" href={item.url}>제품 보기</a>
-                            </div>
-                        </article>
-                    ))}
+                    {radialStory.products.map((item) => <StoryProductCard key={item.name} item={item} />)}
                 </div>
             </section>
 
@@ -168,7 +185,7 @@ function RelatedStories({ entry }: { entry: Story }) {
         <section className="story-detail__section community-width story-detail__related" aria-labelledby="related-stories-title">
             <header className="community-detail__heading">
                 <h2 id="related-stories-title">다른 스토리 · 가이드</h2>
-                <Link to="/community?tab=stories">전체 보기</Link>
+                <Link className="story-detail__view-all" to="/community?tab=stories">전체 보기 <ArrowRight size={16} aria-hidden="true" /></Link>
             </header>
             <div className="community-guides__grid">
                 {related.map((story) => (
@@ -182,7 +199,6 @@ function RelatedStories({ entry }: { entry: Story }) {
                     </Link>
                 ))}
             </div>
-            <Link className="community-detail__button story-detail__more" to="/community?tab=stories">더 보기</Link>
         </section>
     );
 }
@@ -215,7 +231,7 @@ export function CommunityArticle({ entry, guideCategory, returnToStories }: { en
     const isRadial = entry.id === radialStory.id;
     return (
         <article className="community-page community-detail story-detail">
-            <DetailNavigation athlete={false} returnTo={`/community${returnToStories}`} />
+            <DetailNavigation athlete={false} returnTo={`/community${returnToStories}`} showMenu={false} />
             <header className="story-detail__hero" data-featured={isRadial || undefined}>
                 <img src={isRadial ? detailPhoto("radial-story-hero") : communityImages + entry.image} alt="" fetchPriority="high" />
                 <div className="story-detail__hero-copy community-width">
@@ -238,7 +254,7 @@ export function CommunityArticle({ entry, guideCategory, returnToStories }: { en
                     {entry.tags.map((tag) => <Link key={tag} to={`/community${storySearch({ tag })}`}>{storyTagLabel(tag)}</Link>)}
                     {!entry.tags.length && <span>{guideCategory || "스토리 · 가이드"}</span>}
                 </div>
-                <DetailShare label="이 스토리 공유하기" />
+                <DetailShare label="이 스토리 공유하기" iconOnly />
             </div>
             <RelatedStories entry={entry} />
         </article>

@@ -7,6 +7,7 @@ import { roadProducts } from "./roadProducts";
 import { shivProducts } from "./shivProducts";
 import { showcaseProducts } from "./showcaseProducts";
 import { equipmentDetails } from "./equipmentDetails";
+import { radialTires } from "./radialTires";
 import { customizeParts, partImage, partSteps } from "../pages/customizeParts";
 import { frames, gradeLabels, grades, tarmacProduct } from "../pages/productTarmac";
 import type { Product } from "./productTypes";
@@ -77,7 +78,9 @@ for (const catalog of Object.values(customizeParts)) {
 
 export const equipment: readonly Product[] = [
     ...equipmentParts.values(),
-    ...officialSaleListings.filter(({ category }) => !bikeCategories.has(category)),
+    // 래디얼 타이어는 정가 상세 데이터로 대체 (할인 목록의 같은 상품은 빼서 중복 방지)
+    ...radialTires,
+    ...officialSaleListings.filter(({ id, category }) => !bikeCategories.has(category) && !radialTires.some((tire) => tire.id === id)),
     {
         id: "4293537", name: sWorksFrame.name, category: "프레임셋", price: sWorksFrame.price, detail: sWorksFrame.detail,
         image: sWorksFrame.image, filters: { 사이즈: ["49", "52", "54", "56"], 컬러: ["검은색"], 소재: ["카본"] },
