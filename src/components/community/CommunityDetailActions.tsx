@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "../ui/Breadcrumbs";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Link2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -15,12 +16,11 @@ export function DetailNavigation({ athlete, crumb, returnTo, showMenu = true }: 
 
     return (
         <>
-            <nav className="community-detail__breadcrumbs community-width" aria-label="현재 위치">
-                <Link to="/">홈</Link>
-                <Link to="/community">라이더 커뮤니티</Link>
-                <Link to={returnTo} aria-current={crumb ? undefined : "page"}>{athlete ? "선수" : "스토리 · 가이드"}</Link>
-                {crumb && <span aria-current="page">{crumb}</span>}
-            </nav>
+            <Breadcrumbs className="community-detail__breadcrumbs community-width" items={[
+                { label: "라이더 커뮤니티", to: "/community" },
+                { label: athlete ? "선수" : "스토리 · 가이드", to: returnTo },
+                ...(crumb ? [{ label: crumb }] : []),
+            ]} />
             {showMenu && <div className="community-nav community-detail__navigation">
                 <div className="community-nav__inner community-width">
                     <nav aria-label="커뮤니티 메뉴" ref={menu}>

@@ -1,5 +1,4 @@
 @use "listCard" as list-card;
-@use "buttons";
 @use "type";
 
 .rider-reviews,
@@ -307,7 +306,6 @@
 .rider-review-detail__related header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); margin-bottom: .85rem; }
 .rider-review-detail__related .rider-reviews__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .rider-review-detail__related header a { font-weight: 700; text-decoration: underline; }
-.rider-review-detail__related header a.community-view-all { @include buttons.view-all; text-decoration: none; }
 
 @media (max-width: 850px) {
     .rider-review-detail__lead { grid-template-columns: 1fr; }

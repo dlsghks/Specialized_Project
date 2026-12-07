@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "../ui/Breadcrumbs";
 import { useLayoutEffect, type ReactNode } from "react";
 import { Bike } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -24,7 +25,7 @@ export function OrderPage({ step, title, children }: { step: 0 | 1 | 2; title?: 
             <div className="order-flow__container">
                 <header className="order-flow__heading">
                     {step < 2 && <>
-                        <nav className="order-flow__crumb" aria-label="현재 위치"><Link to="/">홈</Link> / <Link to="/cart">장바구니</Link>{step === 1 && " / 주문/결제"}</nav>
+                        <Breadcrumbs className="order-flow__crumb" items={[{ label: "장바구니", to: "/cart" }, ...(step === 1 ? [{ label: "주문/결제" }] : [])]} />
                         <h1>{english}</h1>
                     </>}
                     <div className="order-flow__heading-row">

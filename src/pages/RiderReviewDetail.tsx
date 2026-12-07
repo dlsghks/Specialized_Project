@@ -1,7 +1,8 @@
+import { Breadcrumbs } from "../components/ui/Breadcrumbs";
+import { BrowseLink } from "../components/ui/BrowseLink";
 import { useHorizontalSwipe } from "../hooks/useHorizontalSwipe";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { User } from "firebase/auth";
-import { ArrowRight } from "lucide-react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 import { ReviewStars, RiderReviewCards } from "../components/community/RiderReviews";
 import { ReportButton, ReviewComments } from "../components/community/ReviewComments";
@@ -94,9 +95,7 @@ function ReviewDetail({ review }: { review: RiderReview }) {
     const shared = { activity, save, user, requestLogin };
 
     return <article className="rider-review-detail">
-        <div className="community-width rider-review-detail__breadcrumbs">
-            <Link to="/">홈</Link> / <Link to="/community">라이더 커뮤니티</Link> / 자전거 사용후기
-        </div>
+        <Breadcrumbs className="community-width rider-review-detail__breadcrumbs" items={[{ label: "라이더 커뮤니티", to: "/community" }, { label: "자전거 사용후기" }]} />
         <div className="community-width rider-review-detail__content">
             <div className="rider-review-detail__lead">
                 <section className="rider-review-gallery" aria-label="자전거 사진">
@@ -167,7 +166,7 @@ function ReviewDetail({ review }: { review: RiderReview }) {
                 {neighboring.map((item, i) => item && <Link key={item.id} to={riderReviewPath(item.id)}><strong>{i === 0 ? "이전 후기" : "다음 후기"}</strong><span>{item.title} · {item.model}</span><time dateTime={item.date}>{item.date.replaceAll("-", ".")}</time></Link>)}
             </nav>
             <section className="rider-review-detail__related" aria-labelledby="related-rider-reviews">
-                <header><h2 id="related-rider-reviews">다른 라이더 후기</h2><Link className="community-view-all" to={`${riderReviewList}#community-menu`} aria-label="전체 보기: 자전거 사용후기">전체 보기 <ArrowRight size={16} aria-hidden="true" /></Link></header>
+                <header><h2 id="related-rider-reviews">다른 라이더 후기</h2><BrowseLink to={`${riderReviewList}#community-menu`} accessibleLabel="전체 보기: 자전거 사용후기" /></header>
                 <RiderReviewCards reviews={related} />
             </section>
         </div>

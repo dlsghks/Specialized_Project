@@ -1,5 +1,7 @@
+import { BrowseLink } from "../components/ui/BrowseLink";
+import { CarouselArrow } from "../components/ui/CarouselArrow";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Pause, Play, X } from "lucide-react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
@@ -245,10 +247,10 @@ export const Home = () => {
                             );
                         })}
                     </Swiper>
-                    <button className="home-carousel-button home-carousel-button--previous" type="button" aria-label="이전 자전거"
-                        onClick={() => showcase.current?.slidePrev()}><ChevronLeft aria-hidden="true" /></button>
-                    <button className="home-carousel-button home-carousel-button--next" type="button" aria-label="다음 자전거"
-                        onClick={() => showcase.current?.slideNext()}><ChevronRight aria-hidden="true" /></button>
+                    <CarouselArrow direction="previous" className="home-carousel-button home-carousel-button--previous" label="이전 자전거"
+                        onClick={() => showcase.current?.slidePrev()} />
+                    <CarouselArrow direction="next" className="home-carousel-button home-carousel-button--next" label="다음 자전거"
+                        onClick={() => showcase.current?.slideNext()} />
                 </div>
                 <p className="home-showcase__count">{countText(bikeIndex, showcaseBikes.length)}</p>
                 <div className="home-showcase__info">
@@ -283,7 +285,7 @@ export const Home = () => {
                 <section aria-labelledby="bike-components">
                     <div className="home-section-heading">
                         <div><h2 id="bike-components">PRODUCT LIST</h2><p>라이딩에 필요한 스페셜라이즈드 부품과 용품을 한눈에 비교해 보세요.</p></div>
-                        <Link className="home-link" to={equipment}>전체 제품 보기 <ArrowRight size={16} aria-hidden="true" /></Link>
+                        <BrowseLink to={equipment} label="전체 제품 보기" />
                     </div>
                     <ul className="home-components">
                         {parts.map(({ name, label, image }, index) => (
@@ -335,10 +337,10 @@ export const Home = () => {
                         <div className="home-community__aside home-community__aside--next" aria-hidden="true">
                             <img src={stories[wrap(storyIndex + 1, stories.length)].bikeImage} alt="" loading="lazy" />
                         </div>
-                        <button className="home-carousel-button home-carousel-button--previous" type="button" aria-label="이전 라이딩 이야기"
-                            onClick={() => changeStory(-1)}><ChevronLeft aria-hidden="true" /></button>
-                        <button className="home-carousel-button home-carousel-button--next" type="button" aria-label="다음 라이딩 이야기"
-                            onClick={() => changeStory(1)}><ChevronRight aria-hidden="true" /></button>
+                        <CarouselArrow direction="previous" className="home-carousel-button home-carousel-button--previous" label="이전 라이딩 이야기"
+                            onClick={() => changeStory(-1)} />
+                        <CarouselArrow direction="next" className="home-carousel-button home-carousel-button--next" label="다음 라이딩 이야기"
+                            onClick={() => changeStory(1)} />
                     </div>
                     <div className="home-community__progress">
                         <span aria-live="polite">{countText(storyIndex, stories.length)}</span>

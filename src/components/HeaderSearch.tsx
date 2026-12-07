@@ -1,4 +1,5 @@
-import { ArrowRight, Search, X } from "lucide-react";
+import { BrowseLink } from "./ui/BrowseLink";
+import { Search, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatProductPrice } from "../data/products";
@@ -124,7 +125,7 @@ export function HeaderSearch({ icon }: { icon: string }) {
                             {result.correction && <p className="site-search__correction">‘{term}’ 대신 ‘{result.correction}’ 검색 결과를 보여드려요.</p>}
                             <div className="site-search__section-heading">
                                 <h2 id="search-preview" role="status">상품 {result.products.length}개</h2>
-                                <button className="site-search__all" type="button" onClick={() => openResults(term)}>전체 결과 보기 <ArrowRight size={16} aria-hidden="true" /></button>
+                                <BrowseLink onClick={() => openResults(term)} label="전체 결과 보기" />
                             </div>
                             {result.products.length === 0 ? <p>검색어와 일치하는 상품이 없어요.</p> :
                                 <ul className="site-search__products">{result.products.slice(0, 4).map((product) => (

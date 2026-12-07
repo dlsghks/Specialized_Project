@@ -1,6 +1,6 @@
+import { Pagination } from "../ui/Pagination";
 import { communityPhotoSources } from "../../data/communityPhotos";
 import { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { communityImages } from "../../data/community";
 import { SortSelect } from "./SortSelect";
@@ -52,20 +52,7 @@ export function StoryListing({ stories, tag, oldestFirst, requestedPage }: Props
                 ))}
             </div>
             {!current.length && <p className="community-stories__empty">이 분류에 등록된 스토리가 없어요.</p>}
-            {pageCount > 1 && (
-                <nav className="community-stories__pages" aria-label="스토리 페이지">
-                    {page > 1 ? (
-                        <Link to={goToPage(page - 1)} onClick={scrollToListing} aria-label="이전 페이지"><ChevronLeft aria-hidden="true" /></Link>
-                    ) : <span aria-hidden="true"><ChevronLeft /></span>}
-                    {pages.map((number) => (
-                        <Link key={number} to={goToPage(number)} onClick={scrollToListing}
-                            aria-current={page === number ? "page" : undefined} aria-label={`${number} 페이지`}>{number}</Link>
-                    ))}
-                    {page < pageCount ? (
-                        <Link to={goToPage(page + 1)} onClick={scrollToListing} aria-label="다음 페이지"><ChevronRight aria-hidden="true" /></Link>
-                    ) : <span aria-hidden="true"><ChevronRight /></span>}
-                </nav>
-            )}
+            <Pagination className="community-stories__pages" label="스토리 페이지" page={page} pageCount={pageCount} pages={pages} pageHref={goToPage} onLinkClick={scrollToListing} />
         </section>
     );
 }

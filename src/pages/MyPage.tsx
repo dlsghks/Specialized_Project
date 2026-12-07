@@ -1,3 +1,5 @@
+import { Breadcrumbs } from "../components/ui/Breadcrumbs";
+import { BrowseLink } from "../components/ui/BrowseLink";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { ArrowRight, Camera, ChevronRight, Pencil, UserRound, X } from "lucide-react";
@@ -226,10 +228,10 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
             <div className="my-account__dashboard">
                 <section><h2>자전거 파인더 추천</h2>{finder ? featured(finder, "finder", "추천 결과 다시 보기") :
                     <Empty message="추천받은 자전거가 없어요." to="/bike-finder?from=account" label="자전거 찾기" />}</section>
-                <section><h2>최근 저장한 3D 조합 <Link className="my-account__button" to={path("builds")}>전체 보기 <ArrowRight size={14} /></Link></h2>
+                <section><h2>최근 저장한 3D 조합 <BrowseLink to={path("builds")} accessibleLabel="전체 보기: 최근 저장한 3D 조합" /></h2>
                     {builds[0] ? featured(builds[0], "builds", "구성 불러오기") : <Empty message="저장한 조합이 없어요." to="/customize" label="커스터마이징 시작" />}</section>
             </div>
-            <section className="my-account__recent"><h2>최근 본 상품 <Link className="my-account__button" to={path("recent")}>전체 보기 <ArrowRight size={14} /></Link></h2>
+            <section className="my-account__recent"><h2>최근 본 상품 <BrowseLink to={path("recent")} accessibleLabel="전체 보기: 최근 본 상품" /></h2>
                 {recent.length ? photoGrid(recent.slice(0, 4)) : <Empty message="최근 본 상품이 없어요." to="/products" label="상품 둘러보기" />}</section>
         </>;
     }
@@ -444,7 +446,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
     const closeModal = () => { if (!pending) { setAction(undefined); setEditor(undefined); setAvatarOpen(false); setWithdrawOpen(false); setError(""); } };
     const errorText = error && <p className="my-account__error" role="alert">{error}</p>;
     return <div className="my-account">
-        <div className="my-account__breadcrumb"><Link to="/">홈</Link> / <Link to={path()}>마이페이지</Link>{current !== "home" && ` / ${heading}`}</div>
+        <Breadcrumbs className="my-account__breadcrumb" items={[{ label: "마이페이지", to: path() }, ...(current === "home" ? [] : [{ label: heading }])]} />
         <div className="my-account__layout">
             <aside className="my-account__sidebar">
                 <Link className="my-account__wordmark" to={path()}>MY ACCOUNT</Link>
