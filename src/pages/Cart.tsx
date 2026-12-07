@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ShoppingBag, Store, Truck, X } from "lucide-react";
 import { OrderItems, OrderPage, OrderTotals } from "../components/commerce/OrderFlow";
+import { ProductThumbnail } from "../components/products/ProductThumbnail";
 import { OrderCoupon } from "../components/commerce/OrderCoupon";
 import { PickupStoreDialog } from "../components/commerce/PickupStoreDialog";
 import { getAccountUser, readAccountList, writeAccountList, type AccountEntry } from "../data/accountActivity";
@@ -111,11 +112,11 @@ export function Cart() {
             </div> : <div className="order-empty order-empty--panel"><ShoppingBag size={30} aria-hidden="true" /><strong>장바구니에 담긴 상품이 없어요.</strong><Link className="order-button order-button--primary" to="/products">쇼핑 계속하기</Link></div>}
             {wishlist.length > 0 && <section className="order-merch"><h2>위시리스트 <small>상품 {wishlist.length}개</small></h2><div>{wishlist.slice(0, 4).map((entry) => (
                 <Link key={entry.id} to={entry.href ?? (entry.productId ? `/products/${entry.productId}` : "/mypage?section=wishlist")}>
-                    {entry.image && <img src={entry.image} alt="" loading="lazy" />}<strong>{entry.title}</strong><small>{entry.details}</small>
+                    {entry.image && <ProductThumbnail src={entry.image} />}<strong>{entry.title}</strong><small>{entry.details}</small>
                 </Link>
             ))}</div></section>}
             {recommendations.length > 0 && <section className="order-merch"><h2>라이딩에 함께 챙겨보세요</h2><div>{recommendations.map((item) => (
-                <Link key={item.id} to={`/products/${item.id}`}><img src={item.image} alt="" loading="lazy" /><strong>{item.name}</strong><small>{item.price !== null && won.format(item.price)}</small></Link>
+                <Link key={item.id} to={`/products/${item.id}`}>{item.image && <ProductThumbnail src={item.image} />}<strong>{item.name}</strong><small>{item.price !== null && won.format(item.price)}</small></Link>
             ))}</div></section>}
             <dialog className="order-dialog order-dialog--notice order-dialog--cart-delete" ref={deleteDialog}
                 aria-labelledby="order-delete-title" aria-describedby="order-delete-description"
