@@ -1,7 +1,7 @@
 import { useLayoutEffect, type ReactNode } from "react";
 import { Bike } from "lucide-react";
 import { Link } from "react-router-dom";
-import { amountInWon, calculateTotals, shippingMethods, type CartItem, type Order } from "../../data/commerce";
+import { calculateTotals, shippingMethods, type CartItem, type Order } from "../../data/commerce";
 import { won } from "../../data/products";
 import "../../styles/pages/Cart.scss";
 
@@ -16,17 +16,28 @@ export function OrderPage({ step, title, children }: { step: 0 | 1 | 2; title?: 
         window.scrollTo(0, 0);
     }, [step]);
 
+    const english = step === 0 ? "SHOPPING CART" : "CHECKOUT";
+    const status = step === 2 && Boolean(title);
     return (
-        <section className="order-flow" aria-labelledby="order-page-title">
+        <section className="order-flow" data-step={step} aria-label={title ?? steps[step].title}>
             <div className="order-flow__container">
-                <ol className="order-flow__steps" aria-label="주문 진행 단계">
-                    {steps.map(({ label }, index) => (
-                        <li key={label} aria-current={index === step ? "step" : undefined}>
-                            {step === 1 && index === 0 ? <Link to="/cart">{label}</Link> : label}
-                        </li>
-                    ))}
-                </ol>
-                <h1 id="order-page-title">{title ?? steps[step].title}</h1>
+                <header className="order-flow__heading">
+                    {step < 2 && <>
+                        <nav className="order-flow__crumb" aria-label="현재 위치"><Link to="/">홈</Link> / <Link to="/cart">장바구니</Link>{step === 1 && " / 주문/결제"}</nav>
+                        <h1>{english}</h1>
+                    </>}
+                    <div className="order-flow__heading-row">
+                        {step < 2 && <span>{steps[step].title}</span>}
+                        <ol className="order-flow__steps" aria-label={status ? "현재 위치" : "주문 진행 단계"}>
+                            {(status ? ["마이페이지", "주문 내역", "주문 현황"] : ["장바구니", "주문/결제", "완료"]).map((label, index) => (
+                                <li key={label} aria-current={index === step ? "step" : undefined}>
+                                    {index === 0 && step !== 0 ? <Link to={status ? "/mypage" : "/cart"}>{label}</Link> :
+                                        status && index === 1 ? <Link to="/mypage?section=orders">{label}</Link> : label}
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </header>
                 {children}
             </div>
         </section>
@@ -36,39 +47,48 @@ export function OrderPage({ step, title, children }: { step: 0 | 1 | 2; title?: 
 type ItemControls = {
     selection?: (item: CartItem) => ReactNode;
     actions?: (item: CartItem) => ReactNode;
+    remove?: (item: CartItem) => ReactNode;
 };
 
-export function OrderItems({ items, selection, actions }: { items: readonly CartItem[] } & ItemControls) {
+export function OrderItems({ items, selection, actions, remove }: { items: readonly CartItem[] } & ItemControls) {
     return (
         <ul className="order-items">
             {items.map((item) => (
                 <li className="order-item" key={item.id}>
+                    {selection?.(item)}
                     <div className="order-item__media">
-                        {selection?.(item)}
                         {item.image ? <img src={item.image} alt="" /> : <Bike size={64} strokeWidth={1.25} aria-hidden="true" />}
                     </div>
                     <div className="order-item__info">
                         <h3>{item.productId ? <Link to={`/products/${item.productId}`}>{item.name}</Link> : item.name}</h3>
                         {!!item.options?.length && <p className="order-item__options">{item.options.join(" / ")}</p>}
-                        <p>수량 {item.quantity}개</p>
-                        {actions?.(item)}
+                        <p>{selection ? (item.productId && `제품 번호 ${item.productId}`) : `수량 ${item.quantity}개`}</p>
                     </div>
-                    <strong className="order-item__amount">{won.format(item.price * item.quantity)}</strong>
+                    {actions?.(item)}
+                    <div className="order-item__amount"><strong>{won.format(item.price * item.quantity)}</strong>
+                        {selection && <small>개당 {won.format(item.price)}</small>}
+                    </div>
+                    {remove?.(item)}
                 </li>
             ))}
         </ul>
     );
 }
 
-export function OrderTotals({ totals, children }: { totals: ReturnType<typeof calculateTotals>; children?: ReactNode }) {
+export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결제 금액", items, before, children }: {
+    totals: ReturnType<typeof calculateTotals>; title?: string; totalLabel?: string;
+    items?: readonly CartItem[]; before?: ReactNode; children?: ReactNode;
+}) {
     return (
         <section className="order-summary">
-            <h2>결제 금액</h2>
+            <header><h2>{title}</h2>{items && <small>상품 {items.length}개</small>}</header>
+            {before}
+            {items && <OrderItems items={items} />}
             <dl>
-                <div><dt>총 상품 금액</dt><dd>{amountInWon(totals.subtotal)}</dd></div>
+                <div><dt>상품 소계</dt><dd>{won.format(totals.subtotal)}</dd></div>
+                <div><dt>쿠폰 할인</dt><dd className="order-summary__discount">−{won.format(totals.discount)}</dd></div>
                 <div><dt>배송비</dt><dd>무료</dd></div>
-                <div><dt>쿠폰 / 포인트</dt><dd>{totals.discount > 0 && "−"}{amountInWon(totals.discount)}</dd></div>
-                <div className="order-summary__total"><dt>최종 결제 금액</dt><dd>{amountInWon(totals.total)}</dd></div>
+                <div className="order-summary__total"><dt>{totalLabel}</dt><dd>{won.format(totals.total)}</dd></div>
             </dl>
             {children}
         </section>
@@ -76,21 +96,17 @@ export function OrderTotals({ totals, children }: { totals: ReturnType<typeof ca
 }
 
 export function OrderReceipt({ order }: { order: Order }) {
-    return (
-        <>
-            <section className="order-block">
-                <h2>주문 상품</h2>
-                <OrderItems items={order.items} />
-            </section>
-            <section className="order-block">
-                <h2>배송 및 결제 정보</h2>
-                <dl className="order-receipt">
-                    <div><dt>수령 방법</dt><dd>{shippingMethods[order.shipping]}</dd></div>
-                    {order.pickupStore && <div><dt>픽업 매장</dt><dd>{order.pickupStore}</dd></div>}
-                    <div><dt>결제 수단</dt><dd>{order.payment} · 가상 결제</dd></div>
-                    <div className="order-receipt__amount"><dt>결제 금액</dt><dd>{amountInWon(order.totals.total)}</dd></div>
-                </dl>
-            </section>
-        </>
-    );
+    const pickup = order.shipping === "pickup";
+    const finished = order.status === "배송 완료";
+    const ended = order.status === "취소" || order.status === "반품";
+    const labels = pickup ? ["주문 접수", "매장 도착 · 수령 가능", "수령 완료"] : ["주문 접수", "배송 중", "배송 완료"];
+    return <section className="order-block order-receipt">
+        {ended ? <p role="status">{order.status} 완료</p> : <ol className="order-receipt__steps" aria-label="주문 진행 상태">
+            {labels.map((label, index) => <li key={label} aria-current={index === (finished ? 2 : 0) ? "step" : undefined}>{label}</li>)}
+        </ol>}
+        <h2>{pickup ? "매장 수령" : "집 배송"}</h2>
+        <OrderItems items={order.items} />
+        {order.pickupStore && <p className="order-hint">픽업 매장 · {order.pickupStore}</p>}
+        <p className="order-hint">{shippingMethods[order.shipping]} · {order.payment} · 가상 결제</p>
+    </section>;
 }

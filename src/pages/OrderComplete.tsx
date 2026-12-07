@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import { OrderPage, OrderReceipt } from "../components/commerce/OrderFlow";
+import { OrderPage, OrderReceipt, OrderTotals } from "../components/commerce/OrderFlow";
 import { useShop } from "../data/commerce";
 
 export function OrderComplete() {
@@ -15,15 +15,18 @@ export function OrderComplete() {
                 <>
                     <div className="order-complete">
                         <span><Check size={36} aria-hidden="true" /></span>
-                        <h2>주문이 정상적으로 완료되었습니다.</h2>
-                        <p>주문번호 {order.id}</p>
+                        <h1>주문이 완료되었어요</h1>
+                        <p>주문 내역에서 배송과 매장 수령 상태를 확인할 수 있어요.</p>
+                        <div className="order-number">주문번호 <b>{order.id}</b></div>
                     </div>
                     <div className="order-flow__receipt">
                         <OrderReceipt order={order} />
-                        <div className="order-flow__actions">
-                            <Link className="order-button" to={`/mypage/orders/${order.id}`}>주문 상세 보기</Link>
-                            <Link className="order-button order-button--primary" to="/products">쇼핑 계속하기</Link>
-                        </div>
+                        <OrderTotals totals={order.totals}>
+                            <div className="order-flow__actions">
+                                <Link className="order-button" to="/products">쇼핑 계속하기</Link>
+                                <Link className="order-button order-button--primary" to={`/mypage/orders/${order.id}`}>주문 내역 보기</Link>
+                            </div>
+                        </OrderTotals>
                     </div>
                 </>
             ) : (
