@@ -1,7 +1,17 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ShoppingBag, Store, Truck, X } from "lucide-react";
 import { OrderItems, OrderPage, OrderTotals } from "../components/commerce/OrderFlow";
-import { calculateTotals, changeCartQuantity, maxQuantity, removeCartItems, useShop } from "../data/commerce";
+import { OrderCoupon } from "../components/commerce/OrderCoupon";
+import { PickupStoreDialog } from "../components/commerce/PickupStoreDialog";
+import { getAccountUser, readAccountList, type AccountEntry } from "../data/accountActivity";
+import { calculateTotals, changeCartQuantity, maxQuantity, removeCartItems, useShop, type ShippingMethod } from "../data/commerce";
+import { products, won } from "../data/products";
+
+const recommendations = ["물통 케이지", "헬멧", "타이어", "안장"].flatMap((category) => {
+    const product = products.find((item) => item.category === category && item.image && item.price !== null);
+    return product ? [product] : [];
+});
 
 export function Cart() {
     const navigate = useNavigate();
@@ -9,79 +19,87 @@ export function Cart() {
     const [excluded, setExcluded] = useState<string[]>([]);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
+    const [shipping, setShipping] = useState<ShippingMethod>("delivery");
+    const [store, setStore] = useState("");
+    const [coupon, setCoupon] = useState(false);
+    const [wishlist, setWishlist] = useState<AccountEntry[]>([]);
+    const [removeIds, setRemoveIds] = useState<string[]>([]);
+    const deleteDialog = useRef<HTMLDialogElement>(null);
     const selected = cart.filter(({ id }) => !excluded.includes(id));
     const selectedIds = selected.map(({ id }) => id);
     const allSelected = cart.length > 0 && selected.length === cart.length;
+    const pickupOnly = selected.some((item) => item.pickupOnly);
+    const fulfillment = pickupOnly ? "pickup" : shipping;
+
+    useEffect(() => {
+        let active = true;
+        void getAccountUser().then((user) => { if (active && user) setWishlist(readAccountList(user.uid, "wishlist")); }).catch(() => {});
+        return () => { active = false; };
+    }, []);
 
     const update = async (action: () => Promise<unknown>) => {
         setPending(true);
         setError("");
-        try {
-            await action();
-        } catch {
-            setError("장바구니를 변경하지 못했어요. 다시 시도해 주세요.");
-        } finally {
-            setPending(false);
-        }
+        try { await action(); } catch { setError("장바구니를 변경하지 못했어요. 다시 시도해 주세요."); }
+        finally { setPending(false); }
+    };
+
+    const askToRemove = (ids: string[]) => {
+        setRemoveIds(ids);
+        deleteDialog.current?.showModal();
     };
 
     return (
         <OrderPage step={0}>
-            <div className="order-flow__columns">
-                <div>
-                    <section className="order-block">
-                        <h2>장바구니 ({cart.length})</h2>
-                        {cart.length ? (
-                            <>
-                                <div className="order-cart__selection">
-                                    <label>
-                                        <input type="checkbox" checked={allSelected} disabled={pending}
-                                            ref={(node) => { if (node) node.indeterminate = selected.length > 0 && !allSelected; }}
-                                            onChange={(event) => setExcluded(event.target.checked ? [] : cart.map(({ id }) => id))} />
-                                        전체 선택 ({selected.length}/{cart.length})
-                                    </label>
-                                    <button type="button" disabled={!selected.length || pending}
-                                        onClick={() => { void update(() => removeCartItems(selectedIds)); }}>선택 삭제</button>
-                                </div>
-                                <OrderItems items={cart}
-                                    selection={(item) => (
-                                        <input type="checkbox" aria-label={`${item.name} 선택`} disabled={pending}
-                                            checked={!excluded.includes(item.id)}
-                                            onChange={(event) => setExcluded((ids) => event.target.checked
-                                                ? ids.filter((id) => id !== item.id) : [...ids, item.id])} />
-                                    )}
-                                    actions={(item) => (
-                                        <div className="order-item__actions">
-                                            <div className="order-item__quantity">
-                                                <button type="button" aria-label={`${item.name} 수량 줄이기`} disabled={pending || item.quantity <= 1}
-                                                    onClick={() => { void update(() => changeCartQuantity(item.id, -1)); }}>−</button>
-                                                <span aria-live="polite">{item.quantity}</span>
-                                                <button type="button" aria-label={`${item.name} 수량 늘리기`} disabled={pending || item.quantity >= maxQuantity}
-                                                    onClick={() => { void update(() => changeCartQuantity(item.id, 1)); }}>+</button>
-                                            </div>
-                                            <button className="order-button" type="button" disabled={pending} aria-label={`${item.name} 삭제`}
-                                                onClick={() => { void update(() => removeCartItems([item.id])); }}>삭제</button>
-                                        </div>
-                                    )} />
-                            </>
-                        ) : <p className="order-empty">장바구니가 비어 있어요.</p>}
-                        {error && <p className="order-error" role="alert">{error}</p>}
-                    </section>
-                    {cart.length > 0 && (
-                        <section className="order-cart__delivery">
-                            <h2>배송 안내</h2>
-                            <p>가상 주문에 사용할 배송 및 수령 방법은 결제 화면에서 선택할 수 있어요.</p>
-                        </section>
-                    )}
-                    <Link className="order-button order-shop-link" to="/products">쇼핑 계속하기</Link>
-                </div>
+            {cart.length ? <div className="order-flow__columns">
+                <section className="order-cart" aria-label="장바구니 상품">
+                    <div className="order-cart__fulfillment" role="group" aria-label="수령 방법">
+                        <button className="order-button" type="button" aria-pressed={fulfillment === "delivery"} disabled={pickupOnly} onClick={() => setShipping("delivery")}><Truck size={20} /> 집 배송</button>
+                        <button className="order-button" type="button" aria-pressed={fulfillment === "pickup"} onClick={() => setShipping("pickup")}><Store size={20} /> 매장 수령</button>
+                    </div>
+                    {fulfillment === "pickup" && <PickupStoreDialog value={store} onChange={setStore} />}
+                    <div className="order-cart__selection">
+                        <label><input type="checkbox" checked={allSelected} disabled={pending}
+                            ref={(node) => { if (node) node.indeterminate = selected.length > 0 && !allSelected; }}
+                            onChange={(event) => setExcluded(event.target.checked ? [] : cart.map(({ id }) => id))} />전체 선택 ({selected.length})</label>
+                        <button className="order-button" type="button" disabled={!selected.length || pending} onClick={() => askToRemove(selectedIds)}>선택 삭제</button>
+                    </div>
+                    <OrderItems items={cart}
+                        selection={(item) => <input type="checkbox" aria-label={`${item.name} 선택`} disabled={pending} checked={!excluded.includes(item.id)}
+                            onChange={(event) => setExcluded((ids) => event.target.checked ? ids.filter((id) => id !== item.id) : [...ids, item.id])} />}
+                        actions={(item) => <div className="order-item__quantity">
+                            <button type="button" aria-label={`${item.name} 수량 줄이기`} disabled={pending || item.quantity <= 1}
+                                onClick={() => { void update(() => changeCartQuantity(item.id, -1)); }}>−</button>
+                            <span aria-live="polite">{item.quantity}</span>
+                            <button type="button" aria-label={`${item.name} 수량 늘리기`} disabled={pending || item.quantity >= maxQuantity}
+                                onClick={() => { void update(() => changeCartQuantity(item.id, 1)); }}>+</button>
+                        </div>}
+                        remove={(item) => <button className="order-icon-button" type="button" disabled={pending} aria-label={`${item.name} 삭제`} onClick={() => askToRemove([item.id])}><X size={18} /></button>} />
+                    {error && <p className="order-error" role="alert">{error}</p>}
+                </section>
                 <aside aria-label="장바구니 결제 요약">
-                    <OrderTotals totals={calculateTotals(selected)}>
+                    <OrderTotals title="주문 금액" totalLabel="결제 예정 금액" totals={calculateTotals(selected, coupon)}
+                        before={<OrderCoupon applied={coupon} onChange={setCoupon} />}>
                         <button className="order-button order-button--primary" type="button" disabled={!selected.length || pending}
-                            onClick={() => navigate("/checkout", { state: { selectedIds } })}>주문하기</button>
+                            onClick={() => navigate("/checkout", { state: { selectedIds, shipping: fulfillment, store, coupon } })}>주문/결제하기</button>
                     </OrderTotals>
                 </aside>
-            </div>
+            </div> : <div className="order-empty order-empty--panel"><ShoppingBag size={30} aria-hidden="true" /><strong>장바구니에 담긴 상품이 없어요.</strong><Link className="order-button order-button--primary" to="/products">쇼핑 계속하기</Link></div>}
+            {wishlist.length > 0 && <section className="order-merch"><h2>위시리스트 <small>상품 {wishlist.length}개</small></h2><div>{wishlist.slice(0, 4).map((entry) => (
+                <Link key={entry.id} to={entry.href ?? (entry.productId ? `/products/${entry.productId}` : "/mypage?section=wishlist")}>
+                    {entry.image && <img src={entry.image} alt="" loading="lazy" />}<strong>{entry.title}</strong><small>{entry.details}</small>
+                </Link>
+            ))}</div></section>}
+            {recommendations.length > 0 && <section className="order-merch"><h2>라이딩에 함께 챙겨보세요</h2><div>{recommendations.map((item) => (
+                <Link key={item.id} to={`/products/${item.id}`}><img src={item.image} alt="" loading="lazy" /><strong>{item.name}</strong><small>{item.price !== null && won.format(item.price)}</small></Link>
+            ))}</div></section>}
+            <dialog className="order-dialog order-dialog--notice" ref={deleteDialog} aria-labelledby="order-delete-title">
+                <h2 id="order-delete-title">상품을 삭제할까요?</h2><p>선택한 상품 {removeIds.length}개를 장바구니에서 삭제합니다.</p>
+                <div className="order-dialog__actions">
+                    <button className="order-button" type="button" onClick={() => deleteDialog.current?.close()}>취소</button>
+                    <button className="order-button order-button--primary" type="button" onClick={() => { deleteDialog.current?.close(); void update(() => removeCartItems(removeIds)); }}>상품 삭제</button>
+                </div>
+            </dialog>
         </OrderPage>
     );
 }
