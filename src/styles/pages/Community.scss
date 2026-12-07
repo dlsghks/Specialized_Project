@@ -15,8 +15,8 @@
     margin-inline: auto;
 }
 
-// Keep the overview inset proportional on wide screens and at least the mobile grid margin.
-.community-page[data-tab="all"] .community-width {
+// Keep the community tab insets proportional on wide screens and at least the mobile grid margin.
+.community-page .community-width {
     width: calc(100% - 2 * max(var(--grid-margin), 100% / 48));
 }
 
