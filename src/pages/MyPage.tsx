@@ -1,14 +1,14 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "firebase/auth";
-import { ArrowRight, Camera, ChevronRight, Pencil, UserRound } from "lucide-react";
+import { ArrowRight, Camera, ChevronRight, Pencil, UserRound, X } from "lucide-react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { PhoneInput } from "../components/forms/PhoneInput";
 import { formatContactPhone } from "../utils/contactPhone";
 import { AccountDialog } from "../components/account/AccountDialog";
 import { accountFields, accountSections } from "../data/accountSections";
 import { clearAccountLists, readAccountList, saveAccountEntry, writeAccountList, type AccountEntry, type AccountList } from "../data/accountActivity";
-import { addCartItem, amountInWon, shippingMethods, useShop } from "../data/commerce";
-import { products, formatProductPrice } from "../data/products";
+import { addCartItem, amountInWon, useShop } from "../data/commerce";
+import { bikes, products, formatProductPrice } from "../data/products";
 import { productDetailPage } from "../data/verifiedProductOptions";
 import { getRiderReviews, riderReviewImage, riderReviewPath, removeRiderReview } from "../data/riderReviews";
 import { getStoreReviews, storeReviewPath, removeStoreReview } from "../data/storeReviews";
@@ -232,18 +232,25 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         const rows = filter === "전체" || filter === "진행중" ? visibleOrders : [];
         return <>
             {tabs(["전체", "진행중", "배송 완료", "취소", "반품"])}
-            {rows.length ? <div className="my-account__rows">{rows.map((order) => <details key={order.id} open={order.items.length === 1 || undefined}>
-                <summary>{shortDate(order.date)} <span>주문번호 {order.id}</span></summary>
-                {order.items.map((item) => <div className="my-account__row" key={item.id}>
-                    <span className="my-account__status">주문 접수</span><Photo image={item.image} title={item.name} />
-                    <div><h3>{item.name}{item.quantity > 1 && ` × ${item.quantity}`}</h3><p>{item.options?.join(" · ") || shippingMethods[order.shipping]}</p><strong>{amountInWon(item.price * item.quantity)}</strong></div>
-                </div>)}
-                <div className="my-account__row-actions">
-                    <Link className="my-account__button" to={`/mypage/orders/${order.id}`}>주문 상세</Link>
-                    <button className="my-account__button" type="button" onClick={() => setAction({ title: "주문 내역을 삭제할까요?", text: "마이페이지 목록에서 이 내역을 숨깁니다.", danger: true,
-                        run: () => { saveAccountEntry(uid, "hidden-orders", { id: order.id, title: "숨긴 주문" }); report("주문 내역을 숨겼어요."); } })}>내역 삭제</button>
-                </div>
-            </details>)}</div> : <Empty message="해당 조건의 주문 내역이 없어요." to="/products" label="상품 둘러보기" />}
+            {rows.length ? <div className="my-account__rows">{rows.map((order) => <article className="my-account__order" key={order.id}>
+                <details open={order.items.length === 1 || undefined}>
+                    <summary>{shortDate(order.date)} <span>대표 주문번호 {order.id}</span></summary>
+                    {order.items.map((item) => {
+                        const isBike = bikes.some((bike) => bike.id === item.productId || bike.id === item.id);
+                        const reviewQuery = new URLSearchParams({ purchase: order.id + ":" + item.id });
+                        return <div className="my-account__row" key={item.id}>
+                            <span className="my-account__status">주문 접수</span><Photo image={item.image} title={item.name} />
+                            <div><h3>{item.name}</h3><p>{[...(item.options ?? []), `수량 ${item.quantity}`].join(" · ")}</p><strong>{amountInWon(item.price * item.quantity)}</strong></div>
+                            <div className="my-account__order-actions">
+                                {isBike && <Link className="my-account__button my-account__button--danger" to={`/community/reviews/write?${reviewQuery}`}>상품 리뷰 쓰기</Link>}
+                                <Link className="my-account__button" to={`/mypage/orders/${order.id}${isBike ? "?view=shipping" : ""}`}>{isBike ? (order.shipping === "pickup" ? "픽업 정보" : "배송 조회") : "주문 상세"}</Link>
+                            </div>
+                        </div>;
+                    })}
+                </details>
+                <button className="my-account__order-remove" type="button" aria-label={`주문 ${order.id} 내역 삭제`} onClick={() => setAction({ title: "주문 내역을 삭제할까요?", text: "마이페이지 목록에서 이 내역을 숨깁니다.", danger: true,
+                    run: () => { saveAccountEntry(uid, "hidden-orders", { id: order.id, title: "숨긴 주문" }); report("주문 내역을 숨겼어요."); } })}><X size={18} aria-hidden="true" /></button>
+            </article>)}</div> : <Empty message="해당 조건의 주문 내역이 없어요." to="/products" label="상품 둘러보기" />}
         </>;
     }
 
