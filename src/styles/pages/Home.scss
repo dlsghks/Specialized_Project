@@ -47,7 +47,7 @@
     font-size: .83rem;
     font-weight: 700;
 
-    &--outline:hover { border-color: var(--home-red); background: var(--home-red); color: var(--color-on-dark); }
+    &--outline:not(.home-hero__actions *):hover { border-color: var(--home-red); background: var(--home-red); color: var(--color-on-dark); }
 }
 
 .home-link--outline { background: transparent; color: var(--color-on-dark); }
@@ -294,14 +294,15 @@
 
 }
 
-:is(.home-link:not(.home-link--outline), .home-carousel-button) {
+:is(.home-link:not(.home-link--outline), .home-hero__actions .home-link, .home-carousel-button) {
     background-image: linear-gradient(var(--home-red), var(--home-red));
     background-repeat: no-repeat;
     background-position: center bottom;
+    background-origin: border-box;
     background-size: 100% 0;
 
     &:is(:hover, :focus-visible) {
-        border-color: var(--home-red);
+        border-color: transparent;
         background-size: 100% 100%;
         color: var(--color-on-dark);
     }
