@@ -4,7 +4,7 @@ import { ShoppingBag, Store, Truck, X } from "lucide-react";
 import { OrderItems, OrderPage, OrderTotals } from "../components/commerce/OrderFlow";
 import { OrderCoupon } from "../components/commerce/OrderCoupon";
 import { PickupStoreDialog } from "../components/commerce/PickupStoreDialog";
-import { getAccountUser, readAccountList, type AccountEntry } from "../data/accountActivity";
+import { getAccountUser, readAccountList, writeAccountList, type AccountEntry } from "../data/accountActivity";
 import { calculateTotals, changeCartQuantity, maxQuantity, removeCartItems, useShop, type ShippingMethod } from "../data/commerce";
 import { products, won } from "../data/products";
 
@@ -24,6 +24,7 @@ export function Cart() {
     const [coupon, setCoupon] = useState(false);
     const [wishlist, setWishlist] = useState<AccountEntry[]>([]);
     const [removeIds, setRemoveIds] = useState<string[]>([]);
+    const [needsLogin, setNeedsLogin] = useState(false);
     const deleteDialog = useRef<HTMLDialogElement>(null);
     const selected = cart.filter(({ id }) => !excluded.includes(id));
     const selectedIds = selected.map(({ id }) => id);
@@ -44,7 +45,30 @@ export function Cart() {
         finally { setPending(false); }
     };
 
+    const confirmRemoval = (moveToWishlist: boolean) => {
+        if (pending) return;
+        void update(async () => {
+            if (moveToWishlist) {
+                const user = await getAccountUser();
+                if (!user) { setNeedsLogin(true); return; }
+                const moved = cart.filter((item) => removeIds.includes(item.id)).map((item): AccountEntry => ({
+                    id: item.id, title: item.name, image: item.image, productId: item.productId,
+                    details: item.options?.join(" · "), date: new Date().toISOString(),
+                    cartItem: item,
+                }));
+                const existing = readAccountList(user.uid, "wishlist");
+                const next = [...moved, ...existing.filter((entry) => !moved.some((item) => item.id === entry.id))];
+                writeAccountList(user.uid, "wishlist", next);
+                setWishlist(next);
+            }
+            await removeCartItems(removeIds);
+            deleteDialog.current?.close();
+        });
+    };
+
     const askToRemove = (ids: string[]) => {
+        setNeedsLogin(false);
+        setError("");
         setRemoveIds(ids);
         deleteDialog.current?.showModal();
     };
@@ -75,7 +99,7 @@ export function Cart() {
                                 onClick={() => { void update(() => changeCartQuantity(item.id, 1)); }}>+</button>
                         </div>}
                         remove={(item) => <button className="order-icon-button" type="button" disabled={pending} aria-label={`${item.name} 삭제`} onClick={() => askToRemove([item.id])}><X size={18} /></button>} />
-                    {error && <p className="order-error" role="alert">{error}</p>}
+                    {error && !deleteDialog.current?.open && <p className="order-error" role="alert">{error}</p>}
                 </section>
                 <aside aria-label="장바구니 결제 요약">
                     <OrderTotals title="주문 금액" totalLabel="결제 예정 금액" totals={calculateTotals(selected, coupon)}
@@ -93,11 +117,18 @@ export function Cart() {
             {recommendations.length > 0 && <section className="order-merch"><h2>라이딩에 함께 챙겨보세요</h2><div>{recommendations.map((item) => (
                 <Link key={item.id} to={`/products/${item.id}`}><img src={item.image} alt="" loading="lazy" /><strong>{item.name}</strong><small>{item.price !== null && won.format(item.price)}</small></Link>
             ))}</div></section>}
-            <dialog className="order-dialog order-dialog--notice" ref={deleteDialog} aria-labelledby="order-delete-title">
-                <h2 id="order-delete-title">상품을 삭제할까요?</h2><p>선택한 상품 {removeIds.length}개를 장바구니에서 삭제합니다.</p>
+            <dialog className="order-dialog order-dialog--notice order-dialog--cart-delete" ref={deleteDialog}
+                aria-labelledby="order-delete-title" aria-describedby="order-delete-description"
+                onCancel={(event) => { if (pending) event.preventDefault(); }}>
+                <button className="order-icon-button order-dialog__close" type="button" aria-label="닫기" disabled={pending}
+                    onClick={() => deleteDialog.current?.close()}><X size={20} /></button>
+                <h2 id="order-delete-title">상품을 삭제할까요?</h2>
+                <p id="order-delete-description">{removeIds.length > 1 ? "선택한 상품들을" : "이 상품을"} 장바구니에서 삭제하거나 위시리스트로 옮길 수 있어요.</p>
+                {needsLogin && <p className="order-delete-feedback" role="status">위시리스트를 이용하려면 <Link to="/login" state={{ returnTo: "/cart" }}>로그인</Link>해 주세요.</p>}
+                {error && <p className="order-error order-delete-feedback" role="alert">{error}</p>}
                 <div className="order-dialog__actions">
-                    <button className="order-button" type="button" onClick={() => deleteDialog.current?.close()}>취소</button>
-                    <button className="order-button order-button--primary" type="button" onClick={() => { deleteDialog.current?.close(); void update(() => removeCartItems(removeIds)); }}>상품 삭제</button>
+                    <button className="order-button" type="button" disabled={pending} onClick={() => confirmRemoval(true)}>위시리스트로 옮기기</button>
+                    <button className="order-button order-button--primary" type="button" disabled={pending} onClick={() => confirmRemoval(false)}>장바구니에서 삭제</button>
                 </div>
             </dialog>
         </OrderPage>
