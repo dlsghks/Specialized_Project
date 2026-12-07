@@ -1,6 +1,6 @@
 // 우측 하단 플로팅 AI 라이드 어시스턴트
 // 다른 코드에 영향을 주지 않도록 이 폴더 + styles/components/assistant 안에서만 동작합니다.
-import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, X } from "lucide-react";
 import { useShop } from "../../data/commerce";
@@ -90,6 +90,44 @@ const matchPhotoBg = (e: SyntheticEvent<HTMLImageElement>) => {
     } catch {
         // 다른 도메인 사진은 색을 읽을 수 없음 → 기본(multiply) 유지
     }
+};
+
+// 말풍선: 문장이 자동 줄바꿈되면 CSS만으로는 박스 오른쪽에 빈 공간이 남으므로,
+// 실제 글자 줄 중 가장 긴 줄 길이에 맞춰 박스 폭을 줄임
+const Bubble = ({ text }: { text: string }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const fit = () => {
+            el.style.width = "";
+            // 글자(텍스트 노드)만 재야 함: 문단(<p>) 상자는 항상 전체 폭이라 제외
+            const rects: DOMRect[] = [];
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                range.selectNodeContents(node);
+                rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
+            }
+            if (!rects.length) return;
+            const scale = el.getBoundingClientRect().width / el.offsetWidth || 1; // 열리는 애니메이션(scale) 보정
+            const text = (Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left))) / scale;
+            const cs = getComputedStyle(el);
+            const edge = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce(
+                (sum, k) => sum + parseFloat(cs[k as "paddingLeft"]),
+                0
+            );
+            const width = Math.ceil(text + edge + 1);
+            if (width < el.offsetWidth) el.style.width = `${width}px`;
+        };
+        fit();
+        document.fonts?.ready.then(fit); // 웹폰트가 늦게 로드되면 다시 맞춤
+    }, [text]);
+    return (
+        <div ref={ref} className="ai-assistant__bubble">
+            <RichText text={text} />
+        </div>
+    );
 };
 
 const Avatar = () => (
@@ -315,9 +353,7 @@ export const AiAssistant = () => {
                                     {m.from === "bot" && <Avatar />}
                                     <div className={`ai-assistant__content${m.sizeRec || m.products?.length ? " ai-assistant__content--wide" : ""}`}>
                                         {m.text && (
-                                            <div className="ai-assistant__bubble">
-                                                <RichText text={m.text} />
-                                            </div>
+                                            <Bubble text={m.text} />
                                         )}
 
                                         {/* 추천 바이크 카드: 가장 추천하는 바이크 1대 */}

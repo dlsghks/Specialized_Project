@@ -1,3 +1,5 @@
+@use "type";
+
 .community-overview {
     --overview-card-gap: var(--grid-gutter);
     --overview-review-gap: var(--space-16);
@@ -38,35 +40,79 @@
         &::after { z-index: -1; content: ""; background: linear-gradient(0deg, #000e, #0007 48%, transparent 84%); }
     }
 
+    // 추천 콘텐츠: 큰 카드 1216×640 (왼쪽 40 · 아래 38), 작은 카드 592×304 (왼쪽 32 · 아래 26), 1920 기준
     &__feature {
-        padding: clamp(var(--space-16), 2.15vw, 2.7rem);
+        --feature-pad-x: clamp(var(--space-16), 1.67vw, var(--space-32));
+        --feature-pad-b: clamp(var(--space-16), 1.35vw, 26px);
+        // 작은 카드 소개 폭 492 = 592 - 왼쪽 32 - 화살표 영역 68
+        padding: 0 clamp(44px, 3.54vw, 68px) var(--feature-pad-b) var(--feature-pad-x);
 
-        &:first-child { grid-column: span 2; grid-row: span 2; }
-        > svg { flex: none; }
-        &:first-child h2 { font-size: clamp(1.5rem, 2.65vw, 3.2rem); }
-    }
-
-    &__feature-copy {
-        min-width: 0;
-
-        span {
-            display: inline-block;
-            padding-inline-start: .6rem;
-            border-inline-start: 2px solid #df2727;
-            font-size: clamp(.72rem, .85vw, .95rem);
-            font-weight: 700;
-            line-height: 1.15;
+        &:first-child {
+            --feature-pad-x: clamp(var(--space-16), 2.08vw, var(--space-40));
+            --feature-pad-b: clamp(var(--space-16), 1.98vw, 38px);
+            grid-column: span 2;
+            grid-row: span 2;
+            // 큰 카드 소개 폭 1076 = 1216 - 왼쪽 40 - 화살표 영역 100
+            padding-right: clamp(var(--space-48), 5.21vw, 100px);
         }
 
-        h2 { margin-block: .42rem; font-size: clamp(1.05rem, 1.55vw, 1.9rem); letter-spacing: -.045em; line-height: 1.2; }
+        // 하단 가독성 그라데이션: 작은 카드 10% → 44% → 100%, 큰 카드 30% → 61% → 100%
+        &::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 10%, rgb(0 0 0 / .6) 44%, rgb(0 0 0 / .93) 100%); }
+        &:first-child::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / .6) 61%, rgb(0 0 0 / .93) 100%); }
+    }
+
+    // 자세히 보기 화살표 26(1920 기준) · 선 3.3, 화면 폭에 맞춰 줄어듦. 오른쪽·아래 여백은 카드 여백과 같음
+    &__feature-arrow {
+        position: absolute;
+        right: var(--feature-pad-x);
+        bottom: var(--feature-pad-b);
+        flex: none;
+        width: clamp(18px, 1.35vw, 26px);
+        height: clamp(18px, 1.35vw, 26px);
+        color: var(--color-background);
+    }
+
+    // 분류 · 제목 · 소개: 작은 카드 간격 7 (분류 Button/Medium, 제목 24/30, 소개 Body/Medium)
+    &__feature-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        width: 100%;
+        min-width: 0;
+        color: var(--color-background);
+
+        span {
+            @include type.button-medium;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(12px, .73vw, var(--type-button-medium));
+        }
+
+        // 분류 강조선 3×14
+        span::before { flex: none; width: 3px; height: 14px; background: var(--color-primary); content: ""; }
+
+        h2 { max-width: 100%; font-size: clamp(17px, 1.25vw, var(--type-heading-5)); font-weight: 700; line-height: 1.25; }
+
         p {
+            @include type.body-medium;
+            max-width: 100%;
             overflow: hidden;
-            color: var(--color-background-light);
-            font-size: clamp(.75rem, .95vw, 1rem);
-            line-height: 1.5;
+            font-size: clamp(13px, .83vw, var(--type-body-medium));
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+    }
+
+    // 큰 카드: 간격 10 (분류 Button/Large · 강조선 3×20, 제목 Heading/H2, 소개 Body/Large)
+    &__feature:first-child &__feature-copy {
+        gap: 10px;
+
+        span { @include type.button-large; font-size: clamp(13px, .83vw, var(--type-button-large)); }
+        span::before { height: 20px; }
+        h2 { font-size: var(--type-heading-2); letter-spacing: -0.6px; line-height: calc(52 / 48); }
+        p { font-size: clamp(14px, 1.04vw, var(--type-body-large)); line-height: 1.5; }
     }
 
     // 섹션 타이틀 (Heading/H2) — 콘텐츠와 48px 간격
@@ -226,8 +272,11 @@
         &__features { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; aspect-ratio: auto; }
         &__feature { min-height: 10.75rem; flex-wrap: wrap; align-content: end; }
         &__feature:first-child { grid-column: 1 / -1; grid-row: auto; min-height: clamp(14rem, 48vw, 20rem); flex-wrap: nowrap; }
-        &__feature > svg { width: 1rem; }
         &__feature-copy { flex: 1 1 0; }
+        // 좁은 화면 작은 카드: 화살표 18 · 오른쪽 여백 축소, 분류는 한 줄로
+        &__feature:not(:first-child) { padding-right: 34px; }
+        &__feature-copy span { white-space: nowrap; }
+        &__feature:not(:first-child) &__feature-copy h2 { font-size: 16px; }
         &__review-groups { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-24); }
         &__review-groups > section + section::before { display: none; }
         &__athlete { padding: 0 var(--space-16) var(--space-16); }
