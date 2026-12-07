@@ -5,7 +5,7 @@
     --overview-review-gap: var(--space-16);
     --overview-card-radius: 6px;
     display: grid;
-    gap: clamp(2.25rem, 3.65vw, 4.4rem);
+    gap: clamp(var(--space-48), 6.25vw, var(--space-120));
     min-width: 0;
 
     &__features {
@@ -70,7 +70,7 @@
         align-items: center;
         justify-content: space-between;
         gap: .7rem;
-        margin-block-end: var(--space-48);
+        margin-block-end: clamp(var(--space-24), 2.5vw, var(--space-48));
 
         h2 { font-size: var(--type-heading-2); font-weight: 700; letter-spacing: -0.6px; line-height: calc(52 / 48); }
         a { @include buttons.view-all; }
@@ -226,7 +226,6 @@
         &__feature:not(:first-child) p { display: none; }
         &__review-groups { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-24); }
         &__review-groups > section + section::before { display: none; }
-        &__heading { margin-block-end: var(--space-24); }
         &__athlete { padding: 0 var(--space-16) var(--space-16); }
         &__athletes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
