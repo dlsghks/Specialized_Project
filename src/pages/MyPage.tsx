@@ -265,7 +265,11 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                         const reviewQuery = new URLSearchParams({ purchase: order.id + ":" + item.id });
                         return <div className="my-account__row" key={item.id}>
                             <span className="my-account__status">{orderStatusLabels[status]}</span><OrderBikePhoto image={item.image} title={item.name} />
-                            <div><h3>{item.name}</h3><p>{[...(item.options ?? []), `수량 ${item.quantity}`].join(" · ")}</p><strong>{amountInWon(item.price * item.quantity)}</strong></div>
+                            <div className="my-account__order-info">
+                                <h3>{item.name}</h3>
+                                <p>{[...(item.options ?? []), `수량 ${item.quantity}`].join(" · ")}</p>
+                                <strong>{amountInWon(item.price * item.quantity)}</strong>
+                            </div>
                             <div className="my-account__order-actions">
                                 {status === "배송 완료" && isBike && <Link className="my-account__button my-account__button--danger" to={`/community/reviews/write?${reviewQuery}`}>상품 리뷰 쓰기</Link>}
                                 <Link className="my-account__button" to={`/mypage/orders/${order.id}${showShipping && isBike ? "?view=shipping" : ""}`}>{showShipping && isBike ? (order.shipping === "pickup" ? "픽업 정보" : "배송 조회") : "주문 상세"}</Link>
