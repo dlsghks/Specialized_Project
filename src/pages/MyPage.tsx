@@ -8,6 +8,7 @@ import { AccountDialog } from "../components/account/AccountDialog";
 import { accountFields, accountSections } from "../data/accountSections";
 import { clearAccountLists, readAccountList, saveAccountEntry, writeAccountList, type AccountEntry, type AccountList } from "../data/accountActivity";
 import { addCartItem, amountInWon, useShop } from "../data/commerce";
+import { ProductThumbnail } from "../components/products/ProductThumbnail";
 import { orderBikePhotoFraming } from "../data/orderBikePhotoFraming";
 import { exampleOrders, orderStatusLabels } from "../data/orderHistory";
 import { bikes, products, formatProductPrice } from "../data/products";
@@ -37,7 +38,8 @@ function Photo({ image, title }: { image?: string; title: string }) {
 function OrderBikePhoto({ image, title }: { image?: string; title: string }) {
     const base = import.meta.env.BASE_URL;
     const framing = image?.startsWith(base) ? orderBikePhotoFraming[image.slice(base.length)] : undefined;
-    if (!image || !framing) return <Photo image={image} title={title} />;
+    if (!image) return <Photo title={title} />;
+    if (!framing) return <div className="my-account__photo"><ProductThumbnail src={image} alt={title} /></div>;
 
     const [width, left, top, right, bottom] = framing;
     const scale = 84 / Math.max(right - left, bottom - top);
