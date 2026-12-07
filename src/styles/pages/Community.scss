@@ -49,8 +49,7 @@
     p { color: var(--color-on-dark); font-size: clamp(.82rem, 1.04vw, 1.25rem); line-height: 1.5; }
 }
 
-.community-hero[data-tab="stories"] img { object-position: right 45%; }
-.community-hero[data-tab="athletes"] img { object-position: center 0%; }
+.community-hero:is([data-tab="stories"], [data-tab="store-reviews"]) img { object-position: right 45%; }
 
 @media (max-width: 760px) {
     .community-hero {
@@ -79,7 +78,6 @@
         display: grid;
         width: 100%;
         grid-template-columns: repeat(5, minmax(8.5rem, 1fr));
-        gap: clamp(.35rem, 1.35vw, var(--space-24));
         min-width: 0;
         overflow-x: auto;
         scrollbar-width: none;
@@ -104,6 +102,10 @@
 }
 
 .community-content { padding: clamp(1.15rem, 1.85vw, var(--space-32)) 0 clamp(3.6rem, 7vw, 8rem); }
+
+.community-content[data-tab="all"] {
+    padding-block: clamp(var(--space-24), 2.5vw, var(--space-48)) clamp(var(--space-48), 6.25vw, var(--space-120));
+}
 
 .community-content__tools { color: var(--community-muted); margin-bottom: var(--space-16); }
 

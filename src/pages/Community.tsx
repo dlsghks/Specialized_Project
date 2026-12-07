@@ -24,18 +24,18 @@ const communityHeroes = {
         description: "라이더의 주행 경험과 사이즈 정보를 살펴보세요.",
     },
     "store-reviews": {
-        image: "overview/dealer-interior-hero-hd.webp",
+        image: "stories-hero.webp",
         title: "라이더 커뮤니티",
         description: "시승, 사이즈 상담과 정비까지 매장에서의 경험을 살펴보세요.",
     },
     stories: {
         image: "stories-hero.webp",
-        title: "스토리 · 가이드",
+        title: "라이더 커뮤니티",
         description: "선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요.",
     },
     athletes: {
-        image: "details/demi-race-hero.webp",
-        title: "선수",
+        image: "details/radial-story-hero.webp",
+        title: "라이더 커뮤니티",
         description: "스페셜라이즈드와 함께 달리는 선수들을 만나보세요.",
     },
 };
@@ -119,7 +119,7 @@ export function Community() {
                 </div>
             </div>
 
-            <div className="community-content community-width">
+            <div className="community-content community-width" data-tab={tab}>
                 {tab === "all" && <CommunityOverview />}
                 {tab === "store-reviews" && <StoreReviews />}
                 {tab === "rider-reviews" && <RiderReviews />}
