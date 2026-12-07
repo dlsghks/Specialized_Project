@@ -66,7 +66,7 @@ function Detail({ review: r }: { review: StoreReview }) {
 
     return <article className="rider-review-detail store-review-detail">
         <div className="community-width rider-review-detail__breadcrumbs">
-            <Link to="/">홈</Link> / <Link to="/community">라이더 커뮤니티</Link> / <Link to={storeReviewList}>매장 방문 후기</Link>
+            <Link to="/">홈</Link> / <Link to="/community">라이더 커뮤니티</Link> / <Link to={storeReviewList}>매장 체험 후기</Link>
         </div>
         <div className="community-width rider-review-detail__content">
             <div className="rider-review-detail__lead">
@@ -119,7 +119,7 @@ function Detail({ review: r }: { review: StoreReview }) {
                         <div><small>방문한 매장</small><h2>{r.store}</h2>
                             {store && <p>{store.address} · {store.hours}</p>}
                             <Link className="rider-review-button rider-review-button--dark" to="/dealers">매장 정보 보기</Link>
-                            <Link className="rider-review-button" to="/dealers/reserve">방문 예약</Link>
+                            <Link className="rider-review-button" to="/dealers/reserve" state={{ store: { name: r.store, address: store?.address ?? "" } }}>방문 예약</Link>
                         </div>
                     </aside>
                 </div>
