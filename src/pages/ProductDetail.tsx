@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { CartAddedDrawer } from "../components/commerce/CartAddedDrawer";
 import { ProductGallery } from "../components/products/ProductGallery";
 import { ProductDetailSections } from "../components/products/ProductDetailSections";
 import { getAccountUser, readAccountList, saveAccountEntry, writeAccountList } from "../data/accountActivity";
-import { addCartItem } from "../data/commerce";
+import { addCartItem, type CartItem } from "../data/commerce";
 import { frameColorGallery } from "../data/productColorFraming";
-import { formatProductPrice, products } from "../data/products";
+import { bikes, formatProductPrice, products } from "../data/products";
 import { productDetailPage } from "../data/verifiedProductOptions";
 import type { Product, ProductDetailData, ProductSize } from "../data/productTypes";
 import { NotFound } from "./NotFound";
@@ -31,7 +32,8 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const [colorIndex, setColorIndex] = useState(initialColor);
     const [galleryVersion, setGalleryVersion] = useState(0);
     const [size, setSize] = useState<ProductSize | null>(null);
-    const [purchaseStatus, setPurchaseStatus] = useState<"" | "added" | "error">("");
+    const [purchaseStatus, setPurchaseStatus] = useState("");
+    const [addedItem, setAddedItem] = useState<CartItem | null>(null);
     const [adding, setAdding] = useState(false);
     const [wished, setWished] = useState(false);
     const [wishFeedback, setWishFeedback] = useState("");
@@ -100,7 +102,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         setPurchaseStatus("");
         const id = JSON.stringify([product.id, color?.name, size]);
         try {
-            await addCartItem({
+            const item: CartItem = {
                 id,
                 productId: product.id,
                 name: product.name,
@@ -109,9 +111,10 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                 image: gallery[0]?.image,
                 pickupOnly: page?.pickupOnly,
                 options: [color ? `색상 ${color.name}` : "", size === null ? "" : `사이즈 ${size}`].filter(Boolean),
-            }, buyNow);
+            };
+            await addCartItem(item, buyNow);
             if (buyNow) navigate("/checkout", { state: { buyNowId: id } });
-            else setPurchaseStatus("added");
+            else setAddedItem({ ...item, image: gallery[0]?.fallbackImage ?? item.image ?? product.image });
         } catch {
             setPurchaseStatus("error");
         } finally {
@@ -204,12 +207,13 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                     {wishFeedback && <p role="alert">{wishFeedback}</p>}
                     {purchaseStatus && (
                         <p className="product-purchase__status" role="status">
-                            {purchaseStatus === "added" ? <>장바구니에 담았어요. <Link to="/cart">장바구니 보기</Link></> : "상품을 담지 못했어요. 다시 시도해 주세요."}
+                            상품을 담지 못했어요. 다시 시도해 주세요.
                         </p>
                     )}
                 </div>
             </section>
 
+            {addedItem && <CartAddedDrawer item={addedItem} isBike={bikes.includes(product)} onClose={() => setAddedItem(null)} />}
             {page && <ProductDetailSections page={page} size={size} geometryPanel={geometryPanel} />}
         </article>
     );
