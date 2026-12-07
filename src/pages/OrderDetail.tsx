@@ -1,9 +1,11 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../components/commerce/OrderFlow";
 import { useShop } from "../data/commerce";
 
 export function OrderDetail() {
     const { id } = useParams();
+    const [params] = useSearchParams();
+    const showShipping = params.get("view") === "shipping";
     const { orders } = useShop();
     const order = orders.find((entry) => entry.id === id);
 
@@ -13,6 +15,10 @@ export function OrderDetail() {
                 <div className="order-flow__columns">
                     <div>
                         <p className="order-detail__number">주문번호 {order.id} · {new Date(order.date).toLocaleDateString("ko-KR")}</p>
+                        {showShipping && <section className="order-detail__number" aria-label="수령 상태">
+                            <strong>주문 접수</strong>
+                            <p>{order.shipping === "pickup" ? `픽업 매장 · ${order.pickupStore ?? "미지정"}` : "등록된 운송장 정보가 없어요."}</p>
+                        </section>}
                         <OrderReceipt order={order} />
                         <Link className="order-button order-shop-link" to={`/order-complete?order=${order.id}`}>결제 완료 화면</Link>
                     </div>

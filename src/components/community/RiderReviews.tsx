@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ReviewWriteLink } from "./ReviewWriteLink";
 import { SortSelect } from "./SortSelect";
 import { Link } from "react-router-dom";
 import { riderReviewImage, riderReviewPath, getRiderReviews, type RiderReview } from "../../data/riderReviews";
@@ -36,7 +35,6 @@ export function RiderReviews() {
         <div className="review-list__toolbar">
             <div className="review-list__summary">
                 <span aria-live="polite">후기 {visible.length}개</span>
-                <ReviewWriteLink kind="bike" />
             </div>
             <div className="review-list__filters">
                 <div role="group" aria-label="자전거 종류">

@@ -95,7 +95,34 @@
 .my-account__row .my-account__photo { flex: 0 0 105px; }
 .my-account__row > div:not(.my-account__photo) { flex: 1 1 160px; min-width: 0; }
 .my-account__row p, .my-account__text-row :is(p, time), .my-account__muted { color: var(--color-text-secondary); font-size: .875rem; }
-.my-account__row-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-8); padding: 0 var(--space-16) var(--space-16); }
+.my-account__order {
+    position: relative;
+    border-radius: 5px;
+
+    details { border-radius: inherit; overflow: hidden; }
+    summary { padding-inline-end: 48px; }
+    .my-account__row { padding-block: var(--space-24); }
+    .my-account__row > .my-account__order-actions {
+        flex: 0 0 9rem;
+        display: grid;
+        gap: var(--space-8);
+        margin-inline-start: auto;
+    }
+    .my-account__button { border-radius: 5px; }
+}
+
+.my-account__order-remove {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: var(--space-8);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+}
 .my-account__status { color: var(--color-primary); font-weight: 700; font-size: .8125rem; }
 .my-account__text-row { display: flex; justify-content: space-between; gap: var(--space-16); align-items: center; border-bottom: 1px solid var(--color-border-light); padding: var(--space-16) 0; }
 .my-account__info { border: 1px solid var(--color-border-light); padding: var(--space-24); overflow-wrap: anywhere; }

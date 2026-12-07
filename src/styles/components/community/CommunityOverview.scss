@@ -61,7 +61,14 @@
         }
 
         h2 { margin-block: .42rem; font-size: clamp(1.05rem, 1.55vw, 1.9rem); letter-spacing: -.045em; line-height: 1.2; }
-        p { color: var(--color-background-light); font-size: clamp(.75rem, .95vw, 1rem); line-height: 1.5; }
+        p {
+            overflow: hidden;
+            color: var(--color-background-light);
+            font-size: clamp(.75rem, .95vw, 1rem);
+            line-height: 1.5;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     }
 
     // 섹션 타이틀 (Heading/H2) — 콘텐츠와 48px 간격
@@ -223,7 +230,7 @@
         &__feature { min-height: 10.75rem; flex-wrap: wrap; align-content: end; }
         &__feature:first-child { grid-column: 1 / -1; grid-row: auto; min-height: clamp(14rem, 48vw, 20rem); flex-wrap: nowrap; }
         &__feature > svg { width: 1rem; }
-        &__feature:not(:first-child) p { display: none; }
+        &__feature-copy { flex: 1 1 0; }
         &__review-groups { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-24); }
         &__review-groups > section + section::before { display: none; }
         &__athlete { padding: 0 var(--space-16) var(--space-16); }
