@@ -2,6 +2,7 @@ import { useLayoutEffect, type ReactNode } from "react";
 import { Bike } from "lucide-react";
 import { Link } from "react-router-dom";
 import { calculateTotals, shippingMethods, type CartItem, type Order } from "../../data/commerce";
+import { ProductThumbnail } from "../products/ProductThumbnail";
 import { won } from "../../data/products";
 import "../../styles/pages/Cart.scss";
 
@@ -57,7 +58,7 @@ export function OrderItems({ items, selection, actions, remove }: { items: reado
                 <li className="order-item" key={item.id}>
                     {selection?.(item)}
                     <div className="order-item__media">
-                        {item.image ? <img src={item.image} alt="" /> : <Bike size={64} strokeWidth={1.25} aria-hidden="true" />}
+                        {item.image ? <ProductThumbnail src={item.image} /> : <Bike size={64} strokeWidth={1.25} aria-hidden="true" />}
                     </div>
                     <div className="order-item__info">
                         <h3>{item.productId ? <Link to={`/products/${item.productId}`}>{item.name}</Link> : item.name}</h3>
