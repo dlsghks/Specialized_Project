@@ -17,6 +17,7 @@ const homeImages = base + "home/";
 const equipment = "/products?type=equipment";
 const showcaseBikes = customizeBikes.map((bike) => ({
     id: bike.id,
+    category: bike.id === "tarmac-sl9" ? "ROAD" : bike.id === "demo-11" ? "MTB" : "GRAVEL",
     name: bike.name,
     productId: showcaseProductIds[bike.categoryId],
     colors: bike.id === "tarmac-sl9"
@@ -182,11 +183,11 @@ export const Home = () => {
                             {highlight.title.map((line) => <span key={line}>{line}</span>)}
                         </h1>
                         <div className="home-hero__actions">
-                            <Link className="home-link" to={highlight.to} state={highlight.to === "/bike-finder" ? { returnViaHistory: true } : undefined}>{highlight.action}<ChevronRight size={17} aria-hidden="true" /></Link>
+                            <Link className="home-link" to={highlight.to} state={highlight.to === "/bike-finder" ? { returnViaHistory: true } : undefined}>{highlight.action}</Link>
                             {highlight.guide ? (
                                 <button className="home-link home-link--outline" type="button" aria-haspopup="dialog" aria-controls="home-guide"
-                                    onClick={() => { guideDialog.current?.showModal(); setShowGuide(true); }}>{highlight.help}<ChevronRight size={17} aria-hidden="true" /></button>
-                            ) : <a className="home-link home-link--outline" href="#home-community">{highlight.help}<ChevronRight size={17} aria-hidden="true" /></a>}
+                                    onClick={() => { guideDialog.current?.showModal(); setShowGuide(true); }}>{highlight.help}</button>
+                            ) : <a className="home-link home-link--outline" href="#home-community">{highlight.help}</a>}
                         </div>
                     </div>
                 </div>
@@ -249,18 +250,22 @@ export const Home = () => {
                     <button className="home-carousel-button home-carousel-button--next" type="button" aria-label="다음 자전거"
                         onClick={() => showcase.current?.slideNext()}><ChevronRight aria-hidden="true" /></button>
                 </div>
-                <p className="home-showcase__count">{bikeIndex + 1} / {showcaseBikes.length}</p>
-                <div className="home-showcase__bar">
-                    <strong aria-live="polite">{currentBike.name}</strong>
-                    <div className="home-showcase__colors" role="group" aria-label={`${currentBike.name} 색상`}>
-                        {currentBike.colors.map(({ name, swatch }, index) => (
-                            <button type="button" key={name} aria-label={name} aria-pressed={currentColorIndex === index}
-                                style={{ background: swatch }} onClick={() => void changeBikeColor(index)} />
-                        ))}
+                <p className="home-showcase__count">{countText(bikeIndex, showcaseBikes.length)}</p>
+                <div className="home-showcase__info">
+                    <p>{currentBike.category} · S-WORKS</p>
+                    <div className="home-showcase__bar">
+                        <strong aria-live="polite"><span>모델명</span> {currentBike.name}</strong>
+                        <div className="home-showcase__colors" role="group" aria-label={`${currentBike.name} 색상`}>
+                            <span>컬러</span>
+                            {currentBike.colors.map(({ name, swatch }, index) => (
+                                <button type="button" key={name} aria-label={name} aria-pressed={currentColorIndex === index}
+                                    style={{ background: swatch }} onClick={() => void changeBikeColor(index)} />
+                            ))}
+                        </div>
+                        <Link to={`/products/${currentBike.productId}?${new URLSearchParams({ color: currentBike.colors[currentColorIndex].name })}`} aria-label={`${currentBike.name} 자세히 보기`}>
+                            <ArrowRight size={15} aria-hidden="true" />
+                        </Link>
                     </div>
-                    <Link to={`/products/${currentBike.productId}?${new URLSearchParams({ color: currentBike.colors[currentColorIndex].name })}`}>
-                        자세히 보기 <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
                 </div>
             </section>
 
@@ -268,23 +273,24 @@ export const Home = () => {
                 <img src={homeImages + "find-your-ride.webp"} alt="" loading="lazy" />
                 <div>
                     <h2 id="ride-title">FIND YOUR RIDE</h2>
-                    <p>라이딩 스타일에 맞는 자전거를 찾아보세요.</p>
-                    <Link className="home-link" to="/bike-finder" state={{ returnViaHistory: true }}>AI 자전거 추천 받기 <ChevronRight size={17} aria-hidden="true" /></Link>
+                    <p>라이딩 스타일과 목표에 맞는 자전거를 찾아보세요.</p>
+                    <Link className="home-link" to="/bike-finder" state={{ returnViaHistory: true }}>AI 자전거 추천 받기</Link>
                 </div>
+                <small className="home-ride-finder__signature">SPECIALIZED · RIDER EXPERIENCE</small>
             </section>
 
             <div className="home-sections">
                 <section aria-labelledby="bike-components">
                     <div className="home-section-heading">
-                        <div><h2 id="bike-components">PRODUCT LIST</h2><p>라이딩을 완성하는 장비를 둘러보세요.</p></div>
+                        <div><h2 id="bike-components">PRODUCT LIST</h2><p>라이딩에 필요한 스페셜라이즈드 부품과 용품을 한눈에 비교해 보세요.</p></div>
                         <Link className="home-link" to={equipment}>전체 제품 보기 <ArrowRight size={16} aria-hidden="true" /></Link>
                     </div>
                     <ul className="home-components">
-                        {parts.map(({ name, label, image }) => (
+                        {parts.map(({ name, label, image }, index) => (
                             <li key={name}>
                                 <Link to={equipment + "&category=" + encodeURIComponent(label)} aria-label={label + " 장비 둘러보기"}>
-                                    <span className="home-components__media"><img src={image} alt="" loading="lazy" /></span>
-                                    <div><span><strong>{name}</strong><span>{label}</span></span><ArrowRight size={19} aria-hidden="true" /></div>
+                                    <span className="home-components__media"><img src={image} alt="" loading="lazy" /><small aria-hidden="true">{String(index + 1).padStart(2, "0")}</small></span>
+                                    <div><span><strong>{name}</strong><span>{label}</span></span><span className="home-components__arrow"><ArrowRight size={16} aria-hidden="true" /></span></div>
                                 </Link>
                             </li>
                         ))}
@@ -293,14 +299,14 @@ export const Home = () => {
 
                 <section className="home-community" id="home-community" aria-labelledby="community-title">
                     <div className="home-section-heading">
-                        <div><h2 id="community-title">RIDER COMMUNITY</h2><p>라이더들의 시승 후기와 라이딩 이야기를 만나보세요.</p></div>
+                        <div><h2 id="community-title">RIDER COMMUNITY</h2><p>스페셜라이즈드와 함께 달리는 라이더들의 실제 라이딩 경험을 만나보세요.</p></div>
                     </div>
                     <div className="home-community__carousel" onPointerDown={startSwipe}
                         onPointerUp={(event) => finishSwipe(event, changeStory)}
                         onPointerCancel={() => { swipe.current = null; }} onLostPointerCapture={() => { swipe.current = null; }}
                         onDragStart={(event) => { if (event.target instanceof HTMLImageElement) event.preventDefault(); }}>
                         <div className="home-community__aside home-community__aside--previous" aria-hidden="true">
-                            <img src={stories[wrap(storyIndex - 1, stories.length)].image} alt="" loading="lazy" />
+                            <img src={stories[wrap(storyIndex - 1, stories.length)].bikeImage} alt="" loading="lazy" />
                         </div>
                         <article className="home-community__featured" ref={featuredStory}>
                             <div className="home-community__story">
@@ -321,13 +327,13 @@ export const Home = () => {
                                         <h3>{story.bike.name}</h3>
                                         <p>{story.bike.specs.slice(0, 3).join(" · ")}</p>
                                     </div>
-                                    <Link className="home-community__detail" to={`/products/${story.productId}`}>모델 자세히 보기 <ChevronRight size={16} aria-hidden="true" /></Link>
+                                    <Link className="home-community__detail" to={`/products/${story.productId}`}>모델 자세히 보기</Link>
                                 </div>
                                 <img src={story.bikeImage} alt={story.bike.name} loading="lazy" />
                             </div>
                         </article>
                         <div className="home-community__aside home-community__aside--next" aria-hidden="true">
-                            <img src={stories[wrap(storyIndex + 1, stories.length)].image} alt="" loading="lazy" />
+                            <img src={stories[wrap(storyIndex + 1, stories.length)].bikeImage} alt="" loading="lazy" />
                         </div>
                         <button className="home-carousel-button home-carousel-button--previous" type="button" aria-label="이전 라이딩 이야기"
                             onClick={() => changeStory(-1)}><ChevronLeft aria-hidden="true" /></button>
