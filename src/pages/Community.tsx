@@ -98,7 +98,7 @@ export function Community() {
     }, [tab]);
 
     return (
-        <div className="community-page" data-tab={tab}>
+        <div className="community-page">
             <header className="community-hero" data-tab={tab}>
                 <img key={hero.image} src={communityImages + hero.image} {...communityPhotoSources(hero.image, "100vw", [960, 1600, 2560])} alt="" fetchPriority="high" />
                 <div className="community-hero__copy community-width">
