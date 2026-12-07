@@ -93,6 +93,9 @@
 .my-account__rows summary span { margin-inline-start: var(--space-12); color: var(--color-text-secondary); font-weight: 400; }
 .my-account__row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-16); padding: var(--space-16); }
 .my-account__row .my-account__photo { flex: 0 0 105px; }
+.my-account__order .my-account__photo { background: #f1f1f1; }
+.my-account__photo--framed { position: relative; }
+.my-account__photo--framed img { position: absolute; max-width: none; height: auto; }
 .my-account__row > div:not(.my-account__photo) { flex: 1 1 160px; min-width: 0; }
 .my-account__row p, .my-account__text-row :is(p, time), .my-account__muted { color: var(--color-text-secondary); font-size: .875rem; }
 .my-account__order {
