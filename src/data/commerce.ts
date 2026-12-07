@@ -22,7 +22,9 @@ export const demoPoints = 5_000;
 export const maxQuantity = 99;
 
 type Totals = { subtotal: number; discount: number; total: number };
+export type OrderStatus = "진행중" | "배송 완료" | "취소" | "반품";
 export type Order = {
+    status?: OrderStatus;
     id: string;
     ownerId?: string;
     date: string;
