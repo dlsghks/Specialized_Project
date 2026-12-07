@@ -448,6 +448,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     // 유형=AI: 흰 말풍선 + 테두리, 왼쪽 위만 4px
     &__msg--bot &__bubble {
+        align-self: flex-start; // 아래 버튼·카드 폭에 늘어나지 않고 글자 길이에 맞춤
         background: #fdfdfd;
         border: 1px solid #e2e2e2;
         border-radius: 4px 16px 16px 16px;
@@ -456,6 +457,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     // 유형=사용자: #222, 오른쪽 아래만 4px
     &__msg--user &__bubble {
+        align-self: flex-end;
         background: #222;
         color: #fdfdfd;
         border-radius: 16px 16px 4px 16px;
@@ -832,6 +834,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &[data-page="products"] {
         body:has(.catalog-compare) & { bottom: calc(9rem + 12px); }
     }
+
+    // AI 바이크 어드바이저는 전용 풀화면 시안이라 상담 버튼을 숨김
+    &[data-page="bike-finder"] { display: none; }
 
     // ================= 모바일: 전체 화면 =================
     @media (max-width: 600px) {

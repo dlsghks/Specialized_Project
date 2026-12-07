@@ -111,7 +111,7 @@ img {
         position: absolute;
         inset: auto var(--site-header-gutter) 0;
         height: 1px;
-        background: #ffffff66;
+        background: var(--color-background);
         pointer-events: none;
         content: "";
     }

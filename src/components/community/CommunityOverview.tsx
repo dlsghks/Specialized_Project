@@ -1,7 +1,6 @@
 import { BrowseLink } from "../ui/BrowseLink";
 import { riderReviewImage, riderReviewPath, riderReviews } from "../../data/riderReviews";
 import { getStoreReviews, storeReviewPath } from "../../data/storeReviews";
-import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { athleteGroups, athleteImage, communityGuides, communityImages, officialCommunity } from "../../data/community";
 import { communityStories } from "../../data/communityStories";
@@ -95,7 +94,9 @@ export function CommunityOverview() {
                             <h2>{story.title}</h2>
                             <p>{story.summary}</p>
                         </div>
-                        <ArrowRight size={22} aria-hidden="true" />
+                        <svg className="community-overview__feature-arrow" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+                            <path d="M3.72 13h18.56M14.85 5.57 22.28 13l-7.43 7.43" stroke="currentColor" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
                     </Link>
                 ))}
             </section>

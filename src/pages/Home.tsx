@@ -1,7 +1,6 @@
 import { BrowseLink } from "../components/ui/BrowseLink";
-import { CarouselArrow } from "../components/ui/CarouselArrow";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowRight, ArrowUpRight, ChevronRight, Pause, Play, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, X } from "lucide-react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 import "swiper/css";
@@ -17,15 +16,30 @@ import "../styles/pages/Home.scss";
 const base = import.meta.env.BASE_URL + "images/";
 const homeImages = base + "home/";
 const equipment = "/products?type=equipment";
+const showcaseCategories = { "tarmac-sl9": "ROAD", "demo-11": "MOUNTAIN", "crux-5": "GRAVEL" } as const;
+// 쇼케이스 스와치는 상단·하단 투톤으로 보여 준다.
+const twoTone = (top: string, bottom: string) => `linear-gradient(180deg, ${top} 0 49.9%, ${bottom} 50.1% 100%)`;
+const tarmacShowcaseSwatches: Record<string, string> = {
+    "Satin Silver Dust": twoTone("#cfd0d2", "#7d8082"),
+    "Gloss Ruby Metallic": twoTone("#89323c", "#d7d8d9"),
+    "Gloss White Silver Metallic": twoTone("#f1f1f1", "#b90025"),
+};
 const showcaseBikes = customizeBikes.map((bike) => ({
     id: bike.id,
-    category: bike.id === "tarmac-sl9" ? "ROAD" : bike.id === "demo-11" ? "MTB" : "GRAVEL",
     name: bike.name,
+    category: showcaseCategories[bike.categoryId],
     productId: showcaseProductIds[bike.categoryId],
     colors: bike.id === "tarmac-sl9"
-        ? colors.map(({ name, swatch, gallery }) => ({ name, swatch, ...gallery[0] }))
+        ? colors.map(({ name, swatch, gallery }) => ({ name, swatch: tarmacShowcaseSwatches[name] ?? swatch, ...gallery[0] }))
         : bike.colors.map(({ name, finish, image, framing }) => ({ name, swatch: finish, image: image ?? bikePhoto(bike.image), framing })),
 }));
+function ShowcaseArrow({ direction }: { direction: "previous" | "next" }) {
+    return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d={direction === "next" ? "M8.4 4.8L15.6 12L8.4 19.2" : "M15.6 4.8L8.4 12L15.6 19.2"} stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+    );
+}
 // Keep enough slides around the centered bike for a seamless loop with three models.
 const showcaseSlides = [...showcaseBikes, ...showcaseBikes];
 const highlights = [
@@ -65,7 +79,6 @@ const stories = [
 ].map((story) => ({ ...story, review: riderReviews.find(({ productId }) => productId === story.productId) }));
 
 const wrap = (index: number, count: number) => (index + count) % count;
-const countText = (index: number, count: number) => String(index + 1).padStart(2, "0") + " / " + String(count).padStart(2, "0");
 
 export const Home = () => {
     const { hash, key, search } = useLocation();
@@ -97,7 +110,6 @@ export const Home = () => {
     const [storyIndex, setStoryIndex] = useState(0);
     const featuredStory = useRef<HTMLElement>(null);
     const storyDirection = useRef(0);
-    const [heroPaused, setHeroPaused] = useState(false);
     const [showGuide, setShowGuide] = useState(false);
     const guideDialog = useRef<HTMLDialogElement>(null);
     const highlight = highlights[highlightIndex];
@@ -199,17 +211,11 @@ export const Home = () => {
                             <button key={label} type="button" aria-label={label} aria-pressed={index === highlightIndex}
                                 onClick={() => changeHighlight(index - highlightIndex)}>
                                 {index === highlightIndex && (
-                                    <span className="home-hero__progress" data-paused={heroPaused || showGuide} aria-hidden="true"
+                                    <span className="home-hero__progress" data-paused={showGuide} aria-hidden="true"
                                         onAnimationEnd={() => changeHighlight(1)} />
                                 )}
                             </button>
                         ))}
-                    </div>
-                    <div className="home-hero__playback">
-                        <span>{countText(highlightIndex, highlights.length)}</span>
-                        <button type="button" aria-label={heroPaused ? "자동 재생" : "일시정지"} onClick={() => setHeroPaused((paused) => !paused)}>
-                            {heroPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-                        </button>
                     </div>
                 </div>
             </section>
@@ -229,7 +235,7 @@ export const Home = () => {
             <section className="home-showcase" aria-labelledby="featured-bikes">
                 <h2 id="featured-bikes">BIKE SHOWCASE</h2>
                 <div className="home-showcase__stage">
-                    <Swiper className="home-showcase__slider" slidesPerView="auto" centeredSlides loop grabCursor threshold={8}
+                    <Swiper className="home-showcase__slider" slidesPerView="auto" centeredSlides loop grabCursor threshold={8} spaceBetween="2.5%"
                         speed={window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420}
                         onSwiper={(slider) => { showcase.current = slider; }}
                         onRealIndexChange={(slider) => setBikeIndex(slider.realIndex % showcaseBikes.length)}>
@@ -247,25 +253,36 @@ export const Home = () => {
                             );
                         })}
                     </Swiper>
-                    <CarouselArrow direction="previous" className="home-carousel-button home-carousel-button--previous" label="이전 자전거"
-                        onClick={() => showcase.current?.slidePrev()} />
-                    <CarouselArrow direction="next" className="home-carousel-button home-carousel-button--next" label="다음 자전거"
-                        onClick={() => showcase.current?.slideNext()} />
+                    <button className="home-showcase__arrow home-showcase__arrow--previous" type="button" aria-label="이전 자전거"
+                        onClick={() => showcase.current?.slidePrev()}><ShowcaseArrow direction="previous" /></button>
+                    <button className="home-showcase__arrow home-showcase__arrow--next" type="button" aria-label="다음 자전거"
+                        onClick={() => showcase.current?.slideNext()}><ShowcaseArrow direction="next" /></button>
+                    <p className="home-showcase__count">
+                        <span>{String(bikeIndex + 1).padStart(2, "0")}</span>
+                        <span>/ {String(showcaseBikes.length).padStart(2, "0")}</span>
+                    </p>
                 </div>
-                <p className="home-showcase__count">{countText(bikeIndex, showcaseBikes.length)}</p>
                 <div className="home-showcase__info">
-                    <p>{currentBike.category} · S-WORKS</p>
+                    <p className="home-showcase__category">{currentBike.category}</p>
                     <div className="home-showcase__bar">
-                        <strong aria-live="polite"><span>모델명</span> {currentBike.name}</strong>
-                        <div className="home-showcase__colors" role="group" aria-label={`${currentBike.name} 색상`}>
-                            <span>컬러</span>
-                            {currentBike.colors.map(({ name, swatch }, index) => (
-                                <button type="button" key={name} aria-label={name} aria-pressed={currentColorIndex === index}
-                                    style={{ background: swatch }} onClick={() => void changeBikeColor(index)} />
-                            ))}
-                        </div>
-                        <Link to={`/products/${currentBike.productId}?${new URLSearchParams({ color: currentBike.colors[currentColorIndex].name })}`} aria-label={`${currentBike.name} 자세히 보기`}>
-                            <ArrowRight size={15} aria-hidden="true" />
+                        <dl className="home-showcase__specs">
+                            <div>
+                                <dt>모델명</dt>
+                                <dd aria-live="polite">{currentBike.name}</dd>
+                            </div>
+                            <div>
+                                <dt>컬러</dt>
+                                <dd className="home-showcase__colors" role="group" aria-label={`${currentBike.name} 색상`}>
+                                    {currentBike.colors.map(({ name, swatch }, index) => (
+                                        <button type="button" key={name} aria-label={name} aria-pressed={currentColorIndex === index}
+                                            style={{ background: swatch }} onClick={() => void changeBikeColor(index)} />
+                                    ))}
+                                </dd>
+                            </div>
+                        </dl>
+                        <Link className="home-showcase__detail" aria-label={`${currentBike.name} 자세히 보기`}
+                            to={`/products/${currentBike.productId}?${new URLSearchParams({ color: currentBike.colors[currentColorIndex].name })}`}>
+                            <ChevronRight size={18} strokeWidth={2.5} aria-hidden="true" />
                         </Link>
                     </div>
                 </div>
@@ -278,11 +295,11 @@ export const Home = () => {
                     <p>라이딩 스타일과 목표에 맞는 자전거를 찾아보세요.</p>
                     <Link className="home-link" to="/bike-finder" state={{ returnViaHistory: true }}>AI 자전거 추천 받기</Link>
                 </div>
-                <small className="home-ride-finder__signature">SPECIALIZED · RIDER EXPERIENCE</small>
+                <p className="home-ride-finder__caption">SPECIALIZED · RIDER EXPERIENCE</p>
             </section>
 
             <div className="home-sections">
-                <section aria-labelledby="bike-components">
+                <section className="home-products" aria-labelledby="bike-components">
                     <div className="home-section-heading">
                         <div><h2 id="bike-components">PRODUCT LIST</h2><p>라이딩에 필요한 스페셜라이즈드 부품과 용품을 한눈에 비교해 보세요.</p></div>
                         <BrowseLink to={equipment} label="전체 제품 보기" />
@@ -291,8 +308,11 @@ export const Home = () => {
                         {parts.map(({ name, label, image }, index) => (
                             <li key={name}>
                                 <Link to={equipment + "&category=" + encodeURIComponent(label)} aria-label={label + " 장비 둘러보기"}>
-                                    <span className="home-components__media"><img src={image} alt="" loading="lazy" /><small aria-hidden="true">{String(index + 1).padStart(2, "0")}</small></span>
-                                    <div><span><strong>{name}</strong><span>{label}</span></span><span className="home-components__arrow"><ArrowRight size={16} aria-hidden="true" /></span></div>
+                                    <span className="home-components__media">
+                                        <img src={image} alt="" loading="lazy" />
+                                        <span className="home-components__index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                                    </span>
+                                    <div><span><strong>{name}</strong><span>{label}</span></span><span className="home-components__arrow"><ArrowRight size={18} aria-hidden="true" /></span></div>
                                 </Link>
                             </li>
                         ))}
@@ -321,7 +341,7 @@ export const Home = () => {
                                 <p className="home-community__caption">{story.review ? `라이더 후기 · ${story.review.rider[2]} 사이즈` : "라이더 후기"}</p>
                                 <h3>{story.review?.title ?? story.bike.name}</h3>
                                 <p>{story.review?.body.split(". ")[0]?.replace(/\.$/, "")}{story.review && "."}</p>
-                                <Link className="home-community__read" to={reviewPath}>후기 읽기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                                <Link className="home-community__read" to={reviewPath}>후기 읽기 <ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" /></Link>
                             </div>
                             <div className="home-community__bike">
                                 <div className="home-community__bike-heading">
@@ -337,13 +357,13 @@ export const Home = () => {
                         <div className="home-community__aside home-community__aside--next" aria-hidden="true">
                             <img src={stories[wrap(storyIndex + 1, stories.length)].bikeImage} alt="" loading="lazy" />
                         </div>
-                        <CarouselArrow direction="previous" className="home-carousel-button home-carousel-button--previous" label="이전 라이딩 이야기"
-                            onClick={() => changeStory(-1)} />
-                        <CarouselArrow direction="next" className="home-carousel-button home-carousel-button--next" label="다음 라이딩 이야기"
-                            onClick={() => changeStory(1)} />
+                        <button className="home-carousel-button home-carousel-button--previous" type="button" aria-label="이전 라이딩 이야기"
+                            onClick={() => changeStory(-1)}><ShowcaseArrow direction="previous" /></button>
+                        <button className="home-carousel-button home-carousel-button--next" type="button" aria-label="다음 라이딩 이야기"
+                            onClick={() => changeStory(1)}><ShowcaseArrow direction="next" /></button>
                     </div>
                     <div className="home-community__progress">
-                        <span aria-live="polite">{countText(storyIndex, stories.length)}</span>
+                        <span aria-live="polite"><strong>{String(storyIndex + 1).padStart(2, "0")}</strong> / {String(stories.length).padStart(2, "0")}</span>
                         <div className="home-community__segments" aria-hidden="true">
                             {stories.map(({ productId }, index) => <span key={productId} data-active={index === storyIndex} />)}
                         </div>

@@ -2,7 +2,7 @@ import { Pagination } from "../components/ui/Pagination";
 import { Breadcrumbs } from "../components/ui/Breadcrumbs";
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Check, SlidersHorizontal, X, Zap } from "lucide-react";
+import { Check, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "../components/products/ProductCard";
 import { bikes, equipment, formatProductPrice, products as allProducts, saleProducts } from "../data/products";
 import { saleEquipmentDisciplines } from "../data/saleListings";
@@ -220,7 +220,7 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                     <span><SlidersHorizontal size={19} aria-hidden="true" /></span>{filterOpen ? "필터 닫기" : listDesign ? "필터 열기" : "필터"}
                 </button>
                 <span className="catalog__count" role="status">{listDesign ? `상품 ${filtered.length}개` : `${filtered.length}개 상품`}</span>
-                {listDesign && <Link className="catalog__finder" to="/bike-finder" state={{ returnViaHistory: true }}>자전거 파인더 <Zap size={18} fill="currentColor" aria-hidden="true" /></Link>}
+                {listDesign && <Link className="catalog__finder" to="/bike-finder" state={{ returnViaHistory: true }}>자전거 파인더 <img src={`${import.meta.env.BASE_URL}images/home/hero-specialized-mark.png`} alt="" width={18} height={18} /></Link>}
                 <div className="catalog__sort" onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) setSortOpen(false);
                 }} onKeyDown={(event) => {
@@ -287,7 +287,7 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                     {sorted.length === 0 && <p role="status">선택한 조건에 맞는 상품이 없어요.</p>}
                     <ul className="catalog__grid">
                         {sorted.slice((page - 1) * pageSize, page * pageSize).map((product) => (
-                            <ProductCard key={product.id} product={product} listDesign={listDesign}
+                            <ProductCard key={product.id} product={product}
                                 compared={comparison.includes(product.id)}
                                 compareDisabled={comparison.length >= comparisonLimit && !comparison.includes(product.id)}
                                 onCompare={toggleComparison} />
