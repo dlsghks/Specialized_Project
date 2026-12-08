@@ -38,7 +38,7 @@ export function HeaderSearch({ icon, menuButton, accountLinks }: HeaderSearchPro
     const suggestions = result ? [...new Set([
         ...(result.correction ? [result.correction] : []),
         ...result.products.map(({ name }) => name),
-    ])].slice(0, 5) : [];
+    ])].slice(0, result.correction ? 6 : 5) : [];
 
     function updateHistory(values: string[]) {
         setHistory(values);
@@ -100,7 +100,7 @@ export function HeaderSearch({ icon, menuButton, accountLinks }: HeaderSearchPro
                             {query && <button type="button" aria-label="검색어 지우기" onClick={() => {
                                 setQuery("");
                                 input.current?.focus();
-                            }}><X size={20} aria-hidden="true" /></button>}
+                            }}><X size={10} aria-hidden="true" /></button>}
                         </div>
                     </form>
                     {!result ? <div className="site-search__keywords">
@@ -118,7 +118,7 @@ export function HeaderSearch({ icon, menuButton, accountLinks }: HeaderSearchPro
                                     <button type="button" aria-label={`${value} 검색 기록 삭제`} onClick={() => {
                                         updateHistory(history.filter((entry) => entry !== value));
                                         input.current?.focus();
-                                    }}><X size={13} aria-hidden="true" /></button>
+                                    }}><X size={10} aria-hidden="true" /></button>
                                 </li>)}
                             </ul>
                         </section>}

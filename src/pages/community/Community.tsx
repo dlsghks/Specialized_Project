@@ -82,10 +82,12 @@ export function Community() {
         return oldestFirst ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
     });
     const menu = useRef<HTMLElement>(null);
+    const previousTab = useRef<string>(undefined);
 
     useLayoutEffect(() => {
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-        else window.scrollTo(0, 0);
+        else if (previousTab.current !== tab) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        previousTab.current = tab;
     }, [hash, tab]);
 
     useLayoutEffect(() => {

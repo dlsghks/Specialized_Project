@@ -74,7 +74,7 @@ export function MyPage() {
 }
 
 export function AccountWithdrawn() {
-    return <section className="my-account__loading"><h1>회원 탈퇴가 완료되었어요</h1><p>그동안 스페셜라이즈드를 이용해 주셔서 감사합니다.</p><Link className="my-account__button my-account__button--dark" to="/">메인으로 돌아가기</Link></section>;
+    return <section className="my-account__loading my-account__withdrawn"><h1>회원 탈퇴가 완료되었어요</h1><p>그동안 스페셜라이즈드를 이용해 주셔서 감사합니다.</p><Link className="my-account__button my-account__button--dark" to="/">메인으로 돌아가기</Link></section>;
 }
 
 function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void }) {
@@ -459,7 +459,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                 </nav>
                 <button className="my-account__logout" type="button" disabled={pending} onClick={() => void logout()}>로그아웃</button>
             </aside>
-            <section className="my-account__content" aria-label={heading}>
+            <section className="my-account__content" data-section={current} aria-label={heading}>
                 <h1 className={current === "home" ? "my-account__sr-only" : undefined}>{heading}</h1>
                 {notice && <p className="my-account__toast" role="status">{notice}</p>}
                 {!action && !editor && !avatarOpen && !withdrawOpen && errorText}
@@ -475,7 +475,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                 finally { setPending(false); }
             }}>{action.label ?? "삭제"}</button>
         </div></AccountDialog>}
-        {editor && <AccountDialog title={editor.title} onClose={closeModal}><form onSubmit={(event) => void submitEditor(event)}>
+        {editor && <AccountDialog title={editor.title} onClose={closeModal} variant={editor.fixedId ?? editor.list}><form onSubmit={(event) => void submitEditor(event)}>
             {editor.fields.map((field, index) => <label key={field}>{field}
                 {field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
                     field === "문의 내용" ? <textarea name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={500} required /> :
@@ -488,11 +488,11 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
             {errorText}<div className="my-account__actions"><button className="my-account__button" type="button" onClick={closeModal}>취소</button>
                 <button className="my-account__button my-account__button--dark" disabled={pending} type="submit">저장</button></div>
         </form></AccountDialog>}
-        {avatarOpen && <AccountDialog title="프로필 사진 변경" onClose={closeModal}><form onSubmit={(event) => void saveAvatar(event)}>
+        {avatarOpen && <AccountDialog title="프로필 사진 변경" onClose={closeModal} variant="avatar"><form onSubmit={(event) => void saveAvatar(event)}>
             <label><Camera size={20} /> 사진 선택<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required /></label>
             {errorText}<div className="my-account__actions"><button className="my-account__button" type="button" onClick={closeModal}>취소</button><button className="my-account__button my-account__button--dark" disabled={pending} type="submit">사진 저장</button></div>
         </form></AccountDialog>}
-        {withdrawOpen && <AccountDialog title="정말 회원 탈퇴하시겠어요?" onClose={closeModal}><form onSubmit={(event) => void withdraw(event)}>
+        {withdrawOpen && <AccountDialog title="정말 회원 탈퇴하시겠어요?" onClose={closeModal} variant="withdraw"><form onSubmit={(event) => void withdraw(event)}>
             <p>계정이 삭제되며, 이 계정으로 다시 로그인할 수 없어요. 작성한 공개 글은 별도로 삭제할 수 있습니다.</p>
             {user.providerData.some(({ providerId }) => providerId === "password") && <label>현재 비밀번호<input type="password" name="password" autoComplete="current-password" required /></label>}
             <label className="my-account-dialog__check"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />위 내용을 확인했고 회원 탈퇴에 동의합니다.</label>
