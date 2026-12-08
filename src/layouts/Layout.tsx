@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useMatch } from "react-router-dom";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { ArrowUp } from "lucide-react";
 
 export const Layout = () => {
     const { pathname, search, hash } = useLocation();
@@ -33,6 +34,15 @@ export const Layout = () => {
         };
     }, [isHome]);
 
+    const [showTop, setShowTop] = useState(false);
+
+    useEffect(() => {
+        const update = () => setShowTop(window.scrollY > 400);
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        return () => window.removeEventListener("scroll", update);
+    }, []);
+
     return (
         <div ref={layoutRef} className={isHome ? "layout layout--home" : "layout"}>
             <Header />
@@ -42,6 +52,11 @@ export const Layout = () => {
             </main>
 
             <Footer />
+            {showTop && <button className="site-scroll-top" type="button" aria-label="맨 위로 이동" title="맨 위로 이동"
+                onClick={() => window.scrollTo({
+                    top: 0,
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                })}><ArrowUp size={20} aria-hidden="true" /></button>}
         </div>
     );
 };

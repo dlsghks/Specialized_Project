@@ -558,8 +558,8 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
                                             <div className="bike-build__gear-body">
                                                 <strong>{name}</strong>
                                                 <button className="bike-build__gear-add" type="button" disabled={updatingGear}
-                                                    aria-label={`${name} ${inCart ? "빼기" : "담기"}`} onClick={() => { void toggleGear(item, inCart); }}>
-                                                    {inCart ? "빼기" : "담기"}
+                                                    aria-label={`${name} ${inCart ? "삭제" : "담기"}`} onClick={() => { void toggleGear(item, inCart); }}>
+                                                    {inCart ? "삭제" : "담기"}
                                                 </button>
                                             </div>
                                         </li>
