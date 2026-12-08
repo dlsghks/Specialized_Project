@@ -10,7 +10,7 @@ html:has(.site-search[open]) { overflow: hidden; }
 .site-search {
     position: fixed;
     inset: 0 0 auto;
-    width: 100%;
+    width: auto;
     max-width: none;
     max-height: 100dvh;
     margin: 0;
@@ -18,9 +18,9 @@ html:has(.site-search[open]) { overflow: hidden; }
     border: 0;
     background: var(--color-background);
     color: var(--color-text);
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
+    overflow: hidden;
+
+    &[open] { display: flex; flex-direction: column; }
 
     &::backdrop { background: rgb(34 34 34 / 64%); }
     :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -30,6 +30,7 @@ html:has(.site-search[open]) { overflow: hidden; }
         position: relative;
         inset: auto;
         z-index: auto;
+        flex: none;
         background: #000;
     }
     &__close {
@@ -37,6 +38,7 @@ html:has(.site-search[open]) { overflow: hidden; }
         svg { flex: none; overflow: visible; }
     }
 
+    &__scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
     &__body { width: min(100%, var(--layout-width)); margin-inline: auto; padding: fluid(24px, 40px) var(--grid-margin); }
     &__form { border-bottom: 1px solid rgb(111 111 111 / 24%); padding-bottom: fluid(12px, 20px); }
     &__field, &__keywords { width: min(100%, 1160px); margin-inline: auto; }
