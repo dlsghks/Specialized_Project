@@ -4,5 +4,6 @@ import { DealerFinder } from "../../components/dealers/DealerFinder";
 export function Dealers() {
     const [params] = useSearchParams();
     const store = params.get("store")?.trim().slice(0, 120) ?? "";
-    return <DealerFinder key={store} initialStore={store} />;
+    const address = params.get("address")?.trim().slice(0, 200) ?? "";
+    return <DealerFinder key={store} initialStore={store} initialAddress={address} />;
 }

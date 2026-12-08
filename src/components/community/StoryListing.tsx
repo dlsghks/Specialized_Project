@@ -25,6 +25,11 @@ export function StoryListing({ stories, tag, oldestFirst, requestedPage }: Props
     const pages = Array.from({ length: Math.min(visiblePageCount, pageCount) }, (_, index) => firstPage + index);
     const current = stories.slice((page - 1) * pageSize, page * pageSize);
     const goToPage = (number: number) => storySearch({ tag, oldestFirst, page: number });
+    const selectFilter = (event: React.MouseEvent<HTMLAnchorElement>, query: string) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        setParams(query, { state: { filterScrollY: window.scrollY }, preventScrollReset: true });
+    };
     const scrollToListing = () => listing.current?.scrollIntoView({ block: "start" });
 
     return (
@@ -32,11 +37,11 @@ export function StoryListing({ stories, tag, oldestFirst, requestedPage }: Props
             <header className="review-list__heading"><h2 id="story-list-title">스토리 · 가이드</h2><p>선수들의 이야기와 라이딩에 필요한 가이드를 만나보세요.</p></header>
             <div className="review-list__toolbar">
             <div className="review-list__filters"><div role="group" aria-label="스토리 분류">
-                <Link to={storySearch({ oldestFirst })} aria-current={!tag ? "page" : undefined}>전체</Link>
+                <Link to={storySearch({ oldestFirst })} onClick={(event) => selectFilter(event, storySearch({ oldestFirst }))} preventScrollReset aria-current={!tag ? "page" : undefined}>전체</Link>
                 {storyTags.map(({ id, label }) => (
-                    <Link key={id} to={storySearch({ tag: id, oldestFirst })} aria-current={tag === id ? "page" : undefined}>{label}</Link>
+                    <Link key={id} to={storySearch({ tag: id, oldestFirst })} onClick={(event) => selectFilter(event, storySearch({ tag: id, oldestFirst }))} preventScrollReset aria-current={tag === id ? "page" : undefined}>{label}</Link>
                 ))}
-            </div><div className="review-list__meta"><span className="review-list__count" aria-live="polite">스토리 · 가이드 {stories.length}개</span><SortSelect label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"} options={[{ value: "newest", label: "최신순" }, { value: "oldest", label: "오래된순" }]} onChange={value => setParams(storySearch({ tag, oldestFirst: value === "oldest" }))} /></div></div></div>
+            </div><div className="review-list__meta"><span className="review-list__count" aria-live="polite">스토리 · 가이드 {stories.length}개</span><SortSelect label="스토리 정렬" value={oldestFirst ? "oldest" : "newest"} options={[{ value: "newest", label: "최신순" }, { value: "oldest", label: "오래된순" }]} onChange={value => setParams(storySearch({ tag, oldestFirst: value === "oldest" }), { state: { filterScrollY: window.scrollY }, preventScrollReset: true })} /></div></div></div>
             <div className="community-guides__grid community-stories__grid">
                 {current.map((story, index) => (
                     <Link className="community-guide" to={`/community/stories/${story.id}`} state={{ storyList: goToPage(page) }} key={story.id}>

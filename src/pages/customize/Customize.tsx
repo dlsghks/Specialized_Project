@@ -4,7 +4,7 @@ import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../../styles/pages/Customize.scss";
 import { getAccountUser, saveAccountEntry } from "../../data/accountActivity";
-import { addCartItem, calculateTotals, gearCartId, gearCartItem, removeCartItems, useShop } from "../../data/commerce";
+import { addCartItem, calculateTotals, gearCartId, gearCartItem, removeCartItems, replaceCartItem, useShop } from "../../data/commerce";
 import { studioPhotoProps } from "../../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../../data/photoFraming";
 
@@ -12,7 +12,12 @@ import { gearImage, type GearItem } from "../../data/commerce/gearCart";
 import { bikePhoto, customizeBikes, customizeCategories, defaultRecommendedGear, type CustomizeBike, type FrameColor } from "../../data/customize/customizeBikes";
 import { partImage, partSteps, type PartCatalog, type PartKind } from "../../data/customize/customizeParts";
 
-const BikePreview3D = lazy(() => import("../../components/customize/BikePreview3D"));
+const BikePreview3D = lazy(() => import("../../components/customize/BikePreview3D").catch(() => ({ default: UnavailablePreview })));
+
+function UnavailablePreview({ onUnavailable }: { onUnavailable: () => void }) {
+    useEffect(onUnavailable, [onUnavailable]);
+    return <></>;
+}
 
 const firstPartStep = 4;
 const steps = ["CATEGORY", "MODEL", "SIZE", "COLOR", ...partSteps.map(({ label }) => label), "추천 장비"];
@@ -40,6 +45,24 @@ function restoreBuild(saved: Partial<Build> | null, sizes: (number | string)[], 
         color: typeof saved?.color === "number" && Number.isInteger(saved.color) && colors[saved.color] ? saved.color : null,
         parts,
     };
+}
+
+export function customCartBuild(id: string) {
+    if (!id.startsWith('["custom",')) return null;
+    try {
+        const data: unknown = JSON.parse(id);
+        if (!Array.isArray(data) || data.length !== 4 + partSteps.length) return null;
+        const [, bikeId, size, colorName, ...choices] = data;
+        const bike = customizeBikes.find((entry) => entry.id === bikeId);
+        if (!bike || !bike.sizes.includes(size)) return null;
+        const color = bike.colors.findIndex((entry) => entry.name === colorName);
+        if (color < 0) return null;
+        const build = restoreBuild({ size, color, parts: Object.fromEntries(partSteps.map(({ key }, index) => [key, choices[index]])) }, bike.sizes, bike.colors, bike.parts);
+        if (partSteps.some(({ key }) => build.parts[key] === undefined)) return null;
+        return { bikeId: bike.id, build };
+    } catch {
+        return null;
+    }
 }
 
 function readBuild(storageKey: string): Partial<Build> | null {
@@ -152,7 +175,13 @@ export function Customize() {
     const { id } = useParams();
     const { key, state } = useLocation();
     const bike = customizeBikes.find((item) => item.id === id);
-    return bike ? <BikeCustomizer key={bike.id} bike={bike} initialStep={state?.modelSelected || state?.savedBuild ? 2 : 0} savedBuild={state?.savedBuild} draftKey={`specialized-${bike.id}-draft-${key}`} /> : <Link to="/customize">카테고리 선택으로 돌아가기</Link>;
+    const editId = typeof state?.editId === "string" ? state.editId : undefined;
+    const edit = editId ? customCartBuild(editId) : null;
+    const editing = edit && edit.bikeId === bike?.id;
+    return bike ? <BikeCustomizer key={`${bike.id}:${key}`} bike={bike}
+        initialStep={editing || state?.modelSelected || state?.savedBuild ? 2 : 0}
+        savedBuild={editing ? edit.build : state?.savedBuild} editId={editing ? editId : undefined}
+        draftKey={`specialized-${bike.id}-draft-${key}`} /> : <Link to="/customize">카테고리 선택으로 돌아가기</Link>;
 }
 
 function SelectionCheck() {
@@ -207,7 +236,7 @@ function DetailOptions({ label, description, count, actions, children }: {
     );
 }
 
-function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: CustomizeBike; initialStep: number; draftKey: string; savedBuild?: Partial<Build> }) {
+function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { bike: CustomizeBike; initialStep: number; draftKey: string; savedBuild?: Partial<Build>; editId?: string }) {
     const { name: model, sizes, colors, price, parts: catalog } = bike;
     const gear = bike.gear ?? defaultRecommendedGear;
     const navigate = useNavigate();
@@ -239,7 +268,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
         return () => { current = false; };
     }, [requestedColor, stageColor, basePhoto]);
     const [step, setStep] = useState(draft?.step ?? initialStep);
-    const [furthestStep, setFurthestStep] = useState(draft?.furthestStep ?? initialStep);
+    const [furthestStep, setFurthestStep] = useState(draft?.furthestStep ?? (editId ? gearStep : initialStep));
     const activePart = partSteps[step - firstPartStep];
     const changeStep = (nextStep: number) => {
         if (nextStep === step) return;
@@ -253,6 +282,8 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
     };
     const selectPart = (kind: PartKind, id: string | null) => {
         setBuild((current) => ({ ...current, parts: { ...current.parts, [kind]: id } }));
+        setZoom(1);
+        advance();
     };
     const [summaryOpen, setSummaryOpen] = useState(draft?.summaryOpen ?? true);
 
@@ -357,7 +388,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
         setAddingBike(true);
         setNotice("");
         try {
-            await addCartItem({
+            const item = {
                 id: configuredId,
                 name: model,
                 price,
@@ -365,11 +396,17 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
                 image: requestedColor.image ?? basePhoto,
                 pickupOnly: true,
                 options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성"))],
-            }, true);
+            };
+            if (editId) {
+                await replaceCartItem(editId, item);
+                navigate("/cart", { replace: true });
+                return;
+            }
+            await addCartItem(item, true);
             if (buyNow) navigate("/checkout", { state: { buyNowId: configuredId } });
             else setNotice("구성한 자전거를 장바구니에 담았어요.");
-        } catch {
-            setNotice("자전거를 장바구니에 담지 못했어요.");
+        } catch (error) {
+            setNotice(editId && error instanceof Error ? error.message : "자전거를 장바구니에 담지 못했어요.");
         } finally {
             purchasePending.current = false;
             setAddingBike(false);
@@ -422,7 +459,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
                                 <button type="button" aria-label="도움말 닫기" onClick={closeHelp}><X size={20} aria-hidden="true" /></button>
                             </div>
                             <ul>
-                                <li><span><List size={20} aria-hidden="true" /></span><div><strong>옵션 선택</strong><p>미리보기 아래에서 원하는 옵션을 선택하세요.</p></div></li>
+                                <li><span><List size={20} aria-hidden="true" /></span><div><strong>옵션 선택</strong><p>옵션 목록에서 원하는 구성을 선택하세요.</p></div></li>
                                 <li><span><RotateCcw size={20} aria-hidden="true" /></span><div><strong>3D 화면 조작</strong><p>드래그해서 자전거를 돌려보세요. 부품 단계에서는 해당 부품을 가까이 보여드려요.</p></div></li>
                                 <li><span><Eye size={20} aria-hidden="true" /></span><div><strong>선택 결과 확인</strong><p>선택한 옵션은 SUMMARY에 반영돼요. 3D 미리보기에서 컬러와 부품을 확인할 수 있어요.</p></div></li>
                             </ul>
@@ -484,10 +521,10 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
                                     </dl>
                                     <div className="bike-build__total"><span>합산 가격</span><strong>₩ {build.size && build.color !== null ? buildTotal.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
                                     <div className="bike-build__purchase">
-                                        <button type="button" disabled={!canAddBike || addingBike || bikeInCart}
-                                            onClick={() => { void addBike(false); }}>{bikeInCart ? "장바구니에 담김" : "장바구니 담기"}</button>
-                                        <button className="bike-build__buy" type="button" disabled={!canAddBike || addingBike}
-                                            onClick={() => { void addBike(true); }}>결제하기</button>
+                                        <button type="button" disabled={!canAddBike || addingBike || (bikeInCart && !editId)}
+                                            onClick={() => { void addBike(false); }}>{editId ? "옵션 변경 저장" : bikeInCart ? "장바구니에 담김" : "장바구니 담기"}</button>
+                                        {!editId && <button className="bike-build__buy" type="button" disabled={!canAddBike || addingBike}
+                                            onClick={() => { void addBike(true); }}>결제하기</button>}
                                     </div>
                                     {bikeInCart && <Link className="bike-build__cart-link" to="/cart">장바구니 보기</Link>}
                                     {notice && <p role="status" className="bike-build__notice">{notice}</p>}
@@ -502,8 +539,6 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild }: { bike: Cus
                     {activePart ? <>
                         <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
                             onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
-                        <button className="bike-build__finish" type="button" disabled={build.parts[activePart.key] === undefined}
-                            onClick={() => { setZoom(1); advance(); }}>다음 <ChevronRight size={16} aria-hidden="true" /></button>
                     </> : step === gearStep ? (
                         <button className="bike-build__finish" type="button" onClick={() => { setSummaryOpen(true); setNotice("구성이 완료됐어요."); advance(); }}>선택 완료</button>
                     ) : step < furthestStep && step > 1 ? (
