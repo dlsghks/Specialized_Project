@@ -160,3 +160,38 @@
     .test-ride__steps { flex-wrap: wrap; }
     .test-ride__steps li:not(:last-child)::after { display: none; }
 }
+
+.test-ride__store-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+}
+
+.test-ride__available-stores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-16);
+    margin-top: var(--space-24);
+
+    button {
+        display: grid;
+        gap: var(--space-8);
+        width: 100%;
+        min-height: 132px;
+        height: 100%;
+        align-content: center;
+        padding: var(--space-24);
+        text-align: start;
+    }
+    small { font-weight: 700; }
+}
+
+.test-ride__schedule--dates {
+    grid-template-columns: minmax(0, 724fr) minmax(0, 612fr);
+}
+
+@media (max-width: 900px) {
+    .test-ride__schedule--dates { grid-template-columns: minmax(0, 1fr); }
+}

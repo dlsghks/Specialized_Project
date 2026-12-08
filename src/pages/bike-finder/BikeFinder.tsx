@@ -163,6 +163,7 @@ export const BikeFinder = () => {
     const bike = getRecommendation(answers);
     const product = bikes.find(({ id }) => id === bike.id);
     const productUrl = product ? `/products/${product.id}` : kids ? "/products?category=아동용" : "/products";
+    const reservationUrl = product ? `/dealers/reserve?${new URLSearchParams({ model: product.id })}` : "/dealers/reserve";
     const productImage = product?.image;
     const photo = productImage && <div className="bike-finder__photo"><img src={productImage} alt={bike.name} /></div>;
     const category = product?.category ?? (kids ? "아동용" : null);
@@ -278,7 +279,7 @@ export const BikeFinder = () => {
                                 {exceedsBudget && <p>이 모델의 가격은 선택한 예산보다 높아요.</p>}
                                 {product?.page?.officialPriceReference && <p>구매 가능 여부는 상품 상세의 공식몰 링크에서 확인해 주세요.</p>}
                                 <div className="bike-finder__actions">
-                                    {kids ? <Link to="/dealers">대리점 찾기</Link> : <Link to="/dealers/reserve">시승·피팅 예약</Link>}
+                                    {kids ? <Link to="/dealers">대리점 찾기</Link> : <Link to={reservationUrl}>시승·피팅 예약</Link>}
                                     <Link to={productUrl}>{product ? "상품 보기" : "상품 둘러보기"}</Link>
                                 </div>
                             </div>
@@ -313,7 +314,7 @@ export const BikeFinder = () => {
                     <article className="bike-finder__result" data-photo={Boolean(productImage)}>
                         {photo}
                         <div><h2>{bike.name}</h2><p>가까운 매장과 시승 예약을 확인해 보세요.</p>
-                            <div className="bike-finder__actions"><Link to="/dealers/reserve">시승 예약</Link><Link to="/dealers">대리점 찾기</Link></div>
+                            <div className="bike-finder__actions"><Link to={reservationUrl}>시승 예약</Link><Link to="/dealers">대리점 찾기</Link></div>
                         </div>
                     </article>
                 )}
