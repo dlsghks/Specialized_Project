@@ -104,36 +104,59 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         .close { opacity: 1; transform: none; }
     }
 
-    &__quick-actions {
+    &__floating-menu {
         position: absolute;
-        right: 0;
+        right: 4px;
         bottom: calc(100% + 12px);
         display: grid;
         gap: 8px;
         animation: ai-assistant-in 0.2s $ease both;
 
         button {
-            display: flex;
-            align-items: center;
-            min-height: 44px;
-            width: max-content;
-            min-width: 116px;
-            padding: 6px 14px 6px 10px;
-            gap: 10px;
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            padding: 0;
             border: 0;
-            border-radius: 999px;
-            background: #fdfdfd;
-            box-shadow: 0 4px 18px #0002;
-            font-weight: 700;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 25%, #fff 10%, #f8f8f8 55%, #ddd 100%);
+            box-shadow: 0 4px 14px #0002;
 
-            &:hover { background: #f4f4f4; }
+            &:hover { filter: brightness(.97); }
             &:focus-visible { outline: 2px solid $red; outline-offset: 2px; }
         }
 
+        .ai-assistant__top-action {
+            background: transparent;
+            box-shadow: none;
+        }
+
         .ai-assistant__top-icon {
-            width: 32px;
-            height: 32px;
-            margin: 0 -7px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            max-width: none;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .ai-assistant__action-label {
+            position: absolute;
+            right: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #222;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            pointer-events: none;
         }
 
         @media (prefers-reduced-motion: reduce) { animation: none; }
