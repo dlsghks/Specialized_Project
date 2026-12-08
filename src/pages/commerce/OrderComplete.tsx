@@ -5,7 +5,7 @@ import { useShop } from "../../data/commerce";
 
 export function OrderComplete() {
     const [search] = useSearchParams();
-    const { orders } = useShop();
+    const { orders, loading, error } = useShop();
     const id = search.get("order");
     const order = id ? orders.find((entry) => entry.id === id) : orders[0];
 
@@ -31,7 +31,7 @@ export function OrderComplete() {
                 </>
             ) : (
                 <div className="order-empty">
-                    <p>완료된 주문을 찾을 수 없어요.</p>
+                    <p>{loading ? "주문 내역을 불러오는 중…" : error ? "주문 내역을 불러오지 못했어요." : "완료된 주문을 찾을 수 없어요."}</p>
                     <Link className="order-button order-shop-link" to="/cart">장바구니로</Link>
                 </div>
             )}
