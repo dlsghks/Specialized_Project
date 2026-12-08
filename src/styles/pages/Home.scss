@@ -242,6 +242,10 @@
     animation: home-hero-progress 6s linear both;
 
     &[data-paused="true"] { animation-play-state: paused; }
+
+    @media (hover: hover) and (pointer: fine) {
+        .home-hero:hover & { animation-play-state: paused; }
+    }
 }
 
 @keyframes home-hero-line-enter {
