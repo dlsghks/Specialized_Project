@@ -148,17 +148,24 @@ img {
     position: fixed;
     z-index: 2;
     inset: auto auto max(16px, env(safe-area-inset-bottom)) clamp(12px, 1.25vw, 24px);
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--color-border);
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    background: var(--color-background);
-    color: var(--color-text);
-    box-shadow: 0 4px 16px #0002;
+    background: transparent;
 
-    &:hover { background: var(--color-text); color: var(--color-on-dark); }
+    img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        max-width: none;
+        height: 80px;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+    }
+
     &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
 
