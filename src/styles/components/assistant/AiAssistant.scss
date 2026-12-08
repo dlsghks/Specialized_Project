@@ -24,7 +24,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     position: fixed;
     right: 24px;
     --assistant-bottom: max(24px, env(safe-area-inset-bottom));
-    --assistant-launcher-space: 72px;
+    --assistant-button-size: 48px;
+    --assistant-button-gap: 12px;
+    --assistant-launcher-space: calc(var(--assistant-button-size) + var(--assistant-button-gap));
     bottom: var(--assistant-bottom);
     z-index: 900;
     font-family: inherit;
@@ -40,50 +42,22 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     // ================= 런처 =================
-    // 피그마: 56x56 원형, #FDFDFD, Shadow/Popup(0 8px 24px rgba(0,0,0,.12)), 위에 "AI 상담" 말풍선
     &__launcher {
         position: relative;
         display: grid;
         place-items: center;
         margin-left: auto;
-        width: 56px;
-        height: 56px;
+        width: var(--assistant-button-size);
+        height: var(--assistant-button-size);
         padding: 0;
         border: none;
-        border-radius: 28px;
+        border-radius: 50%;
         background: #fdfdfd;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         transition: transform 0.25s $ease;
 
-        // 말풍선 (버튼 위 가운데, 아래쪽 꼬리)
-        .label {
-            position: absolute;
-            bottom: calc(100% + 10px);
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 4px 10px;
-            border-radius: 4px;
-            background: #222;
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            line-height: 20px;
-            white-space: nowrap;
-            pointer-events: none;
-            transition: opacity 0.2s, transform 0.3s $ease;
-            &::after {
-                content: "";
-                position: absolute;
-                top: 100%;
-                left: 50%;
-                margin-left: -5px;
-                border: 5px solid transparent;
-                border-top-color: #222;
-                border-bottom: 0;
-            }
-        }
         .logo {
-            height: 24px;
+            height: 18px;
             width: auto;
             transition: transform 0.35s $ease, opacity 0.2s;
         }
@@ -99,7 +73,6 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
     }
     &[data-open="true"] &__launcher {
-        .label { opacity: 0; transform: translate(-50%, 6px); }
         .logo { opacity: 0; transform: translateY(-14px); }
         .close { opacity: 1; transform: none; }
     }
@@ -107,26 +80,20 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__top-action {
         position: absolute;
         right: 0;
-        bottom: calc(100% + 14px);
-        display: grid;
-        place-items: center;
-        width: 56px;
-        height: 56px;
+        bottom: calc(100% + var(--assistant-button-gap));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: var(--assistant-button-size);
+        height: var(--assistant-button-size);
         padding: 0;
-        border: 0;
+        border: 1px solid #e6e6e6;
         border-radius: 50%;
-        background: transparent;
+        background: #fdfdfd;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
 
-        img {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 94px;
-            height: 94px;
-            max-width: none;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-        }
+        span { font-size: 11px; line-height: 1.1; font-weight: 700; letter-spacing: .06em; }
 
         &:focus-visible { outline: 2px solid $red; outline-offset: 2px; }
     }
