@@ -916,3 +916,106 @@
         }
     }
 }
+
+// Keep the preview and the current step in view while the lists scroll independently.
+.bike-build--detail {
+    .bike-build__steps { margin-bottom: var(--space-12); }
+
+    .bike-build__workspace,
+    .bike-build__workspace[data-summary="false"] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--summary-width));
+        gap: clamp(14px, 1.25vw, var(--space-24));
+        transition: none;
+    }
+
+    .bike-build__sidebar {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        gap: var(--space-12);
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .bike-build__summary-slot,
+    .bike-build__workspace[data-summary="false"] .bike-build__summary-slot {
+        width: auto;
+        grid-template-rows: auto;
+        pointer-events: auto;
+        justify-self: stretch;
+    }
+    .bike-build__summary-clip { display: block; }
+    .bike-build__workspace[data-summary="false"] {
+        .bike-build__summary { transform: none; padding-bottom: var(--space-4); }
+        .bike-build__summary-content { display: none; }
+        .bike-build__summary-clip { height: auto; }
+        .bike-build__controls { align-self: center; }
+    }
+
+    .bike-build__sidebar > .bike-build__options {
+        flex: none;
+        margin: 0;
+        padding: clamp(12px, 1.04vw, 20px);
+        border-radius: 8px;
+    }
+    .bike-build__options-heading { flex-wrap: wrap; column-gap: var(--space-8); }
+    .bike-build__options-actions {
+        flex-basis: 100%;
+        flex-wrap: wrap;
+        margin-left: 0;
+        margin-top: var(--space-4);
+    }
+}
+
+@media (min-width: 851px) {
+    .bike-build--detail {
+        .bike-build__workspace {
+            height: max(360px, calc(100svh - var(--site-header-height) - 104px));
+        }
+        .bike-build__preview { min-height: 0; }
+        .bike-build__stage { min-height: 0; }
+        .bike-build__option-rail {
+            display: grid;
+            align-content: start;
+            max-height: clamp(192px, 37svh, 420px);
+            overflow: hidden auto;
+            scroll-snap-type: y proximity;
+
+            :is(.bike-build__option, .bike-build__color, li) {
+                width: 100%;
+                min-height: 76px;
+            }
+        }
+        :is(.bike-build__photo-grid, .bike-build__part-options, .bike-build__gear) { width: 100%; }
+        .bike-build__photo-grid { display: grid; }
+        .bike-build__option-arrows { transform: none; }
+        .bike-build__option-arrows svg { transform: rotate(90deg); }
+        .bike-build__option-carousel[data-overflow="true"] .bike-build__option-arrows {
+            inset: -39px 2px auto auto;
+            transform: none;
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+}
+
+@media (max-width: 850px) {
+    .bike-build--detail {
+        .bike-build__workspace,
+        .bike-build__workspace[data-summary="false"] { grid-template-columns: minmax(0, 1fr); }
+        .bike-build__preview { padding: var(--space-16); }
+        .bike-build__stage {
+            flex: none;
+            min-height: clamp(120px, 37vw, 275px);
+        }
+        .bike-build__sidebar { overflow: visible; }
+        .bike-build__options-heading { padding-right: 0; }
+        .bike-build__option-arrows { position: static; justify-content: flex-end; }
+        .bike-build__option-carousel[data-overflow="true"] .bike-build__option-arrows {
+            transform: none;
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+}
