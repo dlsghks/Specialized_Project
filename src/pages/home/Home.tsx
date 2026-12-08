@@ -283,7 +283,7 @@ export const Home = () => {
                         </dl>
                         <Link className="home-showcase__detail" aria-label={`${currentBike.name} 자세히 보기`}
                             to={`/products/${currentBike.productId}?${new URLSearchParams({ color: currentBike.colors[currentColorIndex].name })}`}>
-                            <ChevronRight size={18} strokeWidth={2.5} aria-hidden="true" />
+                            <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />
                         </Link>
                     </div>
                 </div>
