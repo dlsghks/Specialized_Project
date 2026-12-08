@@ -242,7 +242,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
             </section>
 
             {addedItem && <CartAddedDrawer item={addedItem} isBike={bikes.includes(product)} onClose={() => setAddedItem(null)} />}
-            <ProductDetailSections product={product} page={page} detailsUrl={purchaseUrl} size={size} geometryPanel={geometryPanel} />
+            <ProductDetailSections product={product} page={page} detailsUrl={purchaseUrl} size={size} premium={premium} geometryPanel={geometryPanel} />
         </article>
     );
 }
