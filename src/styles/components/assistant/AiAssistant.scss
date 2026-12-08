@@ -104,73 +104,32 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         .close { opacity: 1; transform: none; }
     }
 
-    &__floating-menu {
+    &__top-action {
         position: absolute;
-        right: 4px;
-        bottom: 4px;
-        width: 48px;
-        height: 48px;
-        pointer-events: none;
+        right: 0;
+        bottom: calc(100% + 14px);
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
 
-        button {
-            position: absolute;
-            inset: 0;
-            visibility: hidden;
-            pointer-events: auto;
-            display: grid;
-            place-items: center;
-            width: 48px;
-            height: 48px;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: radial-gradient(circle at 32% 25%, #fff 10%, #f8f8f8 55%, #ddd 100%);
-            box-shadow: 0 4px 14px #0002;
-
-            &:hover { filter: brightness(.97); }
-            &:focus-visible { outline: 2px solid $red; outline-offset: 2px; }
-        }
-
-        .ai-assistant__top-action {
-            background: transparent;
-            box-shadow: none;
-        }
-
-        .ai-assistant__top-icon {
+        img {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 80px;
-            height: 80px;
+            width: 94px;
+            height: 94px;
             max-width: none;
             transform: translate(-50%, -50%);
             pointer-events: none;
         }
 
-        .ai-assistant__action-label {
-            position: absolute;
-            right: calc(100% + 12px);
-            top: 50%;
-            transform: translateY(-50%);
-            padding: 4px 8px;
-            border-radius: 4px;
-            background: #222;
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-            pointer-events: none;
-        }
-
-        &[inert] button { pointer-events: none; }
+        &:focus-visible { outline: 2px solid $red; outline-offset: 2px; }
     }
-
-    &__radial-toggle {
-        transition: transform 0.22s $ease;
-        @media (prefers-reduced-motion: reduce) { transition: none; }
-    }
-
-    &__launcher[aria-expanded="true"] &__radial-toggle { transform: rotate(45deg); }
 
     // ================= 대화창 =================
     &__window {
