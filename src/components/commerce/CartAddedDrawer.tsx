@@ -15,6 +15,7 @@ export function CartAddedDrawer({ item, isBike, onClose }: { item: CartItem; isB
     const [pending, setPending] = useState(false);
     const [error, setError] = useState(false);
     const { cart } = useShop();
+    const cartQuantity = cart.reduce((total, line) => total + line.quantity, 0);
     const recommendation = item.productId === cage?.id ? helmet : cage;
     const gear = recommendation?.price != null ? recommendation : null;
     const gearInCart = gear && cart.some((line) => line.productId === gear.id || line.id === gear.id ||
@@ -55,7 +56,7 @@ export function CartAddedDrawer({ item, isBike, onClose }: { item: CartItem; isB
                     <strong>{won.format(item.price * item.quantity)}</strong>
                 </div>
             </div>
-            <Link className="cart-added-drawer__cart" to="/cart" onClick={() => drawer.current?.close()}>장바구니 보기</Link>
+            <Link className="cart-added-drawer__cart" to="/cart" onClick={() => drawer.current?.close()}>장바구니 보기 ({cartQuantity})</Link>
             {gear && gear.price !== null && <section className="cart-added-drawer__recommendations" aria-labelledby="cart-added-recommendations">
                 <h3 id="cart-added-recommendations">{isBike ? "이 자전거와 함께 쓰는 용품" : "함께 쓰는 추천 용품"}</h3>
                 <div className="cart-added-drawer__gear">

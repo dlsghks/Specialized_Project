@@ -916,3 +916,71 @@
         }
     }
 }
+
+// Preserve the Figma layout and use the remaining screen height for the preview.
+.bike-build--detail .bike-build__configurator {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    .bike-build__workspace {
+        min-height: 0;
+        margin-bottom: 0;
+    }
+    .bike-build__preview { min-height: 0; }
+    .bike-build__stage { min-height: 0; }
+    .bike-build__summary-slot { min-height: 0; }
+    .bike-build__summary-clip { min-height: 0; }
+
+    .bike-build__summary {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+    .bike-build__summary-top { flex: 0 0 36px; }
+    .bike-build__options { min-width: 0; }
+    .bike-build__option-rail { min-width: 0; }
+}
+
+@media (min-width: 851px) {
+    .bike-build--detail .bike-build__configurator {
+        min-height: 420px;
+        height: calc(100svh - var(--site-header-height) - var(--space-16));
+        grid-template-rows: minmax(210px, 1fr) auto auto;
+        row-gap: var(--space-8);
+
+        .bike-build__summary-slot { grid-template-rows: minmax(0, 1fr); }
+        .bike-build__workspace[data-summary="false"] .bike-build__summary {
+            overflow: clip;
+            transform: translateY(calc(100% - var(--summary-tab-height)));
+        }
+    }
+}
+
+@media (max-width: 850px) {
+    .bike-build--detail .bike-build__configurator {
+        .bike-build__workspace { display: contents; }
+        .bike-build__preview {
+            grid-row: 1;
+            height: clamp(174px, calc(100svh - var(--site-header-height) - 288px), 42svh);
+            margin-inline: var(--build-gutter);
+            padding: var(--space-12);
+        }
+        .bike-build__steps { grid-row: 2; }
+        .bike-build__options { grid-row: 3; padding-block: var(--space-12); }
+        .bike-build__summary-slot { grid-row: 4; margin: var(--space-12) var(--build-gutter) 0; }
+        .bike-build__options-heading { padding-inline-end: 68px; }
+        .bike-build__options-actions { flex-wrap: wrap; margin-inline-start: 0; }
+        .bike-build__preview .bike-build__help { top: 12px; right: 12px; }
+        .bike-build__preview h1 { font-size: clamp(20px, 4vw, 26px); }
+        .bike-build__controls { min-height: 36px; }
+    }
+}
+
+@media (max-height: 760px) {
+    .bike-build--detail .bike-build__configurator {
+        .bike-build__options { padding-block: var(--space-8); }
+        .bike-build__option-rail { min-height: 0; padding-block-end: var(--space-4); }
+        .bike-build__option-rail :is(.bike-build__option, .bike-build__color, li) { min-height: 76px; }
+        .bike-build__option-photo { width: 50px; }
+    }
+}

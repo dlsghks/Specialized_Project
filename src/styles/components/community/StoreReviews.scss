@@ -80,8 +80,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 42px;
-    padding: 12px var(--space-16);
+    min-height: 44px;
+    padding: 10px var(--space-16);
+    border-radius: 4px;
     border: 1px solid #ccc;
     background: var(--color-background);
     color: #1c1c1c;

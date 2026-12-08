@@ -23,7 +23,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 .ai-assistant {
     position: fixed;
     right: 24px;
-    bottom: 24px;
+    --assistant-bottom: max(24px, env(safe-area-inset-bottom));
+    --assistant-launcher-space: 72px;
+    bottom: var(--assistant-bottom);
     z-index: 900;
     font-family: inherit;
     font-size: 14px;
@@ -106,9 +108,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__window {
         position: absolute;
         right: 0;
-        bottom: 72px; // 런처(56px) + 간격 16px
+        bottom: var(--assistant-launcher-space);
         width: 400px;
-        height: min(760px, calc(100dvh - 120px));
+        height: min(680px, calc(100dvh - var(--site-header-height) - 16px - var(--assistant-launcher-space) - var(--assistant-bottom)));
         background: #fdfdfd;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         border-radius: 16px;
@@ -801,6 +803,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         border-radius: 24px;
         background: #f5f5f5;
         padding: 6px 6px 6px 18px;
+        &:focus-within { outline: 2px solid $black; outline-offset: -2px; }
         input {
             flex: 1;
             min-width: 0;
@@ -832,23 +835,21 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     // ================= 다른 화면의 하단 고정 요소 피하기 =================
     // 상품 목록에서 비교 바가 열리면 그 위로 이동 (해당 페이지 코드는 수정하지 않음)
     &[data-page="products"] {
-        body:has(.catalog-compare) & { bottom: calc(9rem + 12px); }
+        body:has(.catalog-compare) & { --assistant-bottom: calc(9rem + 12px); }
     }
 
     // AI 바이크 어드바이저는 전용 풀화면 시안이라 상담 버튼을 숨김
     &[data-page="bike-finder"] { display: none; }
 
-    // ================= 모바일: 전체 화면 =================
+    // ================= 모바일 =================
     @media (max-width: 600px) {
         right: 16px;
-        bottom: 16px;
+        --assistant-bottom: max(16px, env(safe-area-inset-bottom));
         &__window {
             position: fixed;
-            inset: 0;
+            inset: calc(var(--site-header-height) + 12px) 12px max(12px, env(safe-area-inset-bottom));
             width: auto;
-            height: 100dvh;
-            border-radius: 0;
-            box-shadow: none;
+            height: auto;
         }
         &__head-btns .close { display: grid !important; }
         &__input > p { white-space: normal; }
