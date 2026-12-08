@@ -2,7 +2,7 @@
 // 다른 코드에 영향을 주지 않도록 이 폴더 + styles/components/assistant 안에서만 동작합니다.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Ellipsis, X } from "lucide-react";
 import { useShop } from "../../data/commerce";
 import { formatWon, getReply, quickActions, type BotMessage, type ChatAction, type ChatMessage, type Flow } from "./assistantBrain";
 import { askAi } from "./aiClient";
@@ -532,14 +532,14 @@ export const AiAssistant = () => {
                         top: 0,
                         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
                     })}>
-                    <img src={`${import.meta.env.BASE_URL}images/icons/scroll-top.png`} alt="" width={80} height={80} />
+                    <ChevronUp size={16} strokeWidth={2.25} aria-hidden="true" />
+                    <span aria-hidden="true">TOP</span>
                 </button>
             )}
             <button type="button" className="ai-assistant__launcher"
                 onClick={() => open ? closeAssistant() : setOpen(true)}
                 aria-label={open ? "AI 어시스턴트 닫기" : "AI 어시스턴트 열기"}
                 aria-expanded={open}>
-                {!showTop && <span className="label" aria-hidden="true">AI 상담</span>}
                 <img src={LOGO} alt="" className="logo" />
                 <ChevronDown size={24} className="close" aria-hidden="true" />
             </button>

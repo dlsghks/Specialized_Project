@@ -279,7 +279,6 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                                 </details>
                             );
                         })}
-                        {!isEquipment && !isSale && <details><summary>구분</summary><p>세부 옵션 준비 중</p></details>}
                         <button className="catalog__filter-apply" type="button" onClick={() => setFilterOpen(false)}>상품 {filtered.length}개 보기</button>
                     </div>
                 </aside>
