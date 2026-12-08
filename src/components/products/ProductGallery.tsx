@@ -20,49 +20,19 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
     const [{ view, direction, previousView }, setGallery] = useState({
         view: 0, direction: 0, previousView: null as number | null,
     });
-    const request = useRef(0);
-    const [fallbackViews, setFallbackViews] = useState<readonly number[]>([]);
     const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
     const zoom = useRef<HTMLDialogElement>(null);
-    const resolvePhoto = (index: number) => {
-        const photo = gallery[index];
-        return photo?.fallbackImage && fallbackViews.includes(index)
-            ? { ...photo, image: photo.fallbackImage, removeBackground: true }
-            : photo;
-    };
-    const selected = resolvePhoto(view);
-    const outgoing = previousView === null ? undefined : resolvePhoto(previousView);
+    const selected = gallery[view];
+    const outgoing = previousView === null ? undefined : gallery[previousView];
     const hasMultipleViews = gallery.length > 1;
     const selectedPhotoName = [name, colorName, selected?.label].filter(Boolean).join(" · ");
 
-    const moveGallery = async (offset: number) => {
+    const moveGallery = (offset: number) => {
         if (!offset || !hasMultipleViews) return;
-        const next = (view + offset + gallery.length) % gallery.length;
-        const photo = resolvePhoto(next);
-        const sequence = ++request.current;
-        const preload = new Image();
-        preload.src = photo.image;
-
-        try {
-            await preload.decode();
-        } catch {
-            if (!photo.fallbackImage) return;
-            preload.src = photo.fallbackImage;
-            try {
-                await preload.decode();
-            } catch {
-                return;
-            }
-        }
-
-        if (sequence !== request.current) return;
-        if (preload.getAttribute("src") !== gallery[next].image && !fallbackViews.includes(next)) {
-            setFallbackViews([...fallbackViews, next]);
-        }
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         setGallery({
             previousView: reducedMotion ? null : view,
-            view: next,
+            view: (view + offset + gallery.length) % gallery.length,
             direction: Math.sign(offset),
         });
     };
@@ -95,6 +65,7 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
 
                 {actions && <div className="product-gallery__actions">{actions}</div>}
 
+                {!selected && <p className="product-gallery__empty">등록된 상품 사진이 없어요.</p>}
                 {selected && <>
                     <div className="product-gallery__image" data-swipe={hasMultipleViews} data-direction={direction}
                         onPointerDown={startSwipe} onPointerUp={finishSwipe}
@@ -114,6 +85,7 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
                             key={selected.image}>
                             <img src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} fetchPriority="high" draggable={false}
                                 style={photoFramingStyle(selected.framing)} />
+                            <span className="product-gallery__loading" role="status">사진을 불러오는 중이에요</span>
                         </div>
                     </div>
 
@@ -126,8 +98,8 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
                             <CarouselArrow direction="next" className="product-gallery__next" label="다음 이미지" onClick={() => moveGallery(1)} />
                             <div className="product-gallery__controls" role="group" aria-label="갤러리 사진 선택">
                                 {gallery.map((photo, index) => (
-                                    <button key={photo.label} type="button" aria-label={photo.label} aria-pressed={view === index} onClick={() => moveGallery(index - view)}>
-                                        <img src={photo.thumbnail ?? photo.image} {...studioPhotoProps(photo)} alt="" width={104} height={59} style={photoFramingStyle(photo.framing)} />
+                                    <button key={photo.image + index} type="button" aria-label={photo.label} aria-pressed={view === index} onClick={() => moveGallery(index - view)}>
+                                        <img src={photo.thumbnail ?? photo.image} {...studioPhotoProps(photo, photo.thumbnail ?? photo.image)} alt="" loading="lazy" width={104} height={59} style={photoFramingStyle(photo.framing)} />
                                     </button>
                                 ))}
                             </div>
@@ -139,7 +111,7 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
             {selected && <dialog className="product-detail__dialog" ref={zoom} aria-label="확대 이미지">
                 <form method="dialog"><button aria-label="확대 이미지 닫기"><X size={22} aria-hidden="true" /></button></form>
                 <div className="product-detail__dialog-photo" {...zoomSwipe}>
-                    <img draggable={false} key={selected.image} src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
+                    <img draggable={false} loading="lazy" key={selected.image} src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
                 </div>
             </dialog>}
         </div>

@@ -1,5 +1,6 @@
 import { useRef, type RefObject } from "react";
 import { Link } from "react-router-dom";
+import { studioPhotoProps } from "./removePhotoBackground";
 import { ArrowDownToLine } from "lucide-react";
 import { formatProductPrice, products, won } from "../../data/products";
 import { getRiderReviews, riderReviewImage, riderReviewPath, riderReviews } from "../../data/riderReviews";
@@ -155,7 +156,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
                     <div className="product-grades">
                         {grades.items.map(({ name, price, image, specs, url }) => (
                             <article key={name} data-current={!url}>
-                                <img src={image} alt="" loading="lazy" width={800} height={450} />
+                                <img src={image} {...studioPhotoProps({ image })} alt="" loading="lazy" width={800} height={450} />
                                 <div>
                                     {url ? <h3><a href={url} target="_blank" rel="noreferrer">{name}</a></h3> : <h3>{name} <small>보는 중</small></h3>}
                                     <p>{won.format(price)}</p>
@@ -173,7 +174,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
                     <div className="product-frames">
                         {frames.items.map(({ name, detail, price, image, url }) => (
                             <a key={url} href={url} target="_blank" rel="noreferrer">
-                                <img src={image} alt="" loading="lazy" width={680} height={680} />
+                                <img src={image} {...studioPhotoProps({ image })} alt="" loading="lazy" width={680} height={680} />
                                 <h3>{name}</h3>
                                 <p>{detail}</p>
                                 <strong>{won.format(price)}</strong>
@@ -207,7 +208,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
                 <section className="product-related">
                     <h2>함께 살펴볼 그래블 자전거</h2>
                     <Link to={`/products/${related.id}`}>
-                        <img src={related.image} alt="" loading="lazy" />
+                        {related.image && <img src={related.image} {...studioPhotoProps({ image: related.image })} alt="" loading="lazy" />}
                         <div><h3>{related.name}</h3><p>{related.page?.colors?.[0]?.name}</p><strong>{formatProductPrice(related.price)}</strong></div>
                     </Link>
                 </section>

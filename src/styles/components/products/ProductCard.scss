@@ -98,3 +98,8 @@
     .catalog__tile-overlay > span:not(:empty), .catalog__tile-overlay .catalog__compare-choice { padding: 3px 4px; font-size: .65rem; }
     .catalog__tile-content { padding: var(--space-8); }
 }
+
+.catalog__photo:has(img[data-photo-unavailable]) {
+    img { display: none; }
+    &::after { content: "사진을 불러올 수 없어요"; }
+}

@@ -697,3 +697,30 @@
     .product-fulfillment__store { padding-inline-start: 0; border-inline-start: 0; }
     .product-reviews__cards { grid-template-columns: 1fr; }
 }
+
+.product-gallery__image > div:has(img[data-photo-unavailable]),
+.product-detail__dialog-photo:has(img[data-photo-unavailable]) {
+    display: grid;
+    place-items: center;
+
+    &::after { content: "사진을 불러올 수 없어요"; color: inherit; }
+    img { display: none; }
+}
+
+.product-gallery__controls img[data-photo-unavailable] { opacity: 0; }
+
+
+.product-gallery__loading {
+    display: none;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+    font-size: .9rem;
+    color: var(--color-text);
+    pointer-events: none;
+}
+
+.product-gallery__image > div { position: relative; }
+.product-gallery__image div:has(> img[data-preparing-photo]) > .product-gallery__loading { display: grid; }
+.product-detail[data-line="s-works"] .product-gallery__loading { color: #fff; }
+.product-gallery__empty { margin: 3rem auto; color: var(--color-text-secondary); }
