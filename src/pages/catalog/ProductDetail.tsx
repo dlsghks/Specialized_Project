@@ -150,7 +150,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
             <ProductGallery key={galleryVersion} name={product.name} subtitle={page?.subtitle ?? product.detail ?? product.category}
                 badge={page?.badge ?? (premium ? "S-Works" : product.category)}
                 category={premium || !page?.badge ? undefined : [product.category, product.model].filter(Boolean).join(" / ")}
-                colorName={color?.name} gallery={gallery} preserveStudioBackdrop={page?.preserveStudioBackdrop}
+                colorName={color?.name} gallery={gallery}
                 actions={<>
                     <button type="button" aria-label={wished ? "위시리스트에서 삭제" : "위시리스트에 저장"} aria-pressed={wished} onClick={() => void toggleWishlist()}>
                         <Heart size={18} fill={wished ? "currentColor" : "none"} aria-hidden="true" />
