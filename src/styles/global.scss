@@ -106,7 +106,7 @@ img {
 
 .header-account__login { display: none; }
 
-:is(.layout--home > .site-header, .layout--home .site-search__bar) > .header-menu {
+.site-header > .header-menu {
     align-items: center;
 
     .header-account[data-signed-in="false"] {
@@ -136,7 +136,7 @@ img {
 }
 
 @media (max-width: 420px) {
-    :is(.layout--home > .site-header, .layout--home .site-search__bar) > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
+    .site-header > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
 }
 
 .site-header .header-cart { position: relative; }
