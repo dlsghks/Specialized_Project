@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { AthleteProfile } from "../../components/community/AthleteProfile";
 import { CommunityArticle } from "../../components/community/CommunityArticle";
@@ -10,7 +10,8 @@ import "../../styles/pages/CommunityDetail.scss";
 
 export function CommunityDetail({ kind }: { kind?: "story" }) {
     const { id } = useParams();
-    const { state, hash } = useLocation();
+    const { state, hash, key, pathname } = useLocation();
+    const previousPath = useRef<string>(undefined);
     const group = kind === "story" ? undefined : athleteGroups.find(({ athletes }) => athletes.some((athlete) => athlete.id === id));
     const athlete = group?.athletes.find((entry) => entry.id === id);
     const story = kind === "story" ? communityStories.find((entry) => entry.id === id) : undefined;
@@ -19,10 +20,16 @@ export function CommunityDetail({ kind }: { kind?: "story" }) {
     const returnToStories = typeof storyList === "string" && storyList.startsWith("?tab=stories") ? storyList : storySearch();
 
     useLayoutEffect(() => {
+        const samePage = previousPath.current === pathname;
+        previousPath.current = pathname;
         const section = hash ? document.getElementById(hash.slice(1)) : null;
-        if (section) section.scrollIntoView();
-        else window.scrollTo(0, 0);
-    }, [id, hash]);
+        if (section) {
+            const smooth = samePage && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            section.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "instant" });
+        } else if (!hash) {
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
+    }, [pathname, hash, key]);
 
     if (athlete && group) return <AthleteProfile key={athlete.id} athlete={athlete} group={group} />;
     if (story) return <CommunityArticle key={story.id} entry={story} returnToStories={returnToStories} />;

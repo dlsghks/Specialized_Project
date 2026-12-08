@@ -6,12 +6,15 @@ import { Footer } from "../components/Footer";
 export const Layout = () => {
     const { pathname, search, hash } = useLocation();
     const isHome = useMatch("/") !== null;
+    const isCommunityList = pathname.replace(/\/$/, "") === "/community";
+    const pageSearch = isCommunityList ? "" : search;
+    const pageHash = isCommunityList ? "" : hash;
     const layoutRef = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {
         // Section links let the destination page scroll to its requested anchor.
-        if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }, [pathname, search, hash]);
+        if (!isCommunityList && !pageHash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, [pathname, pageSearch, pageHash, isCommunityList]);
 
     useLayoutEffect(() => {
         if (!isHome) return;
