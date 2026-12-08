@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { removePhotoBackground } from "./removePhotoBackground";
 import { fitCatalogImage } from "../../data/catalogPhotoFraming";
-import { catalogBikeTransform } from "../../data/catalogBikeFraming";
 import { formatProductPrice } from "../../data/products";
 import type { Product } from "../../data/productTypes";
 import "../../styles/components/products/ProductCard.scss";
@@ -20,8 +19,14 @@ const cardSizes = "auto, (max-width: 760px) 50vw, 25vw";
 
 function cardImageUrl(source: string, width: number) {
     const image = new URL(source);
+    const originalWidth = Number(image.searchParams.get("w"));
+    const originalHeight = Number(image.searchParams.get("h"));
     image.searchParams.set("w", String(width));
-    image.searchParams.delete("h");
+    if (originalWidth > 0 && originalHeight > 0) {
+        image.searchParams.set("h", String(Math.max(1, Math.round(width * originalHeight / originalWidth))));
+    } else {
+        image.searchParams.delete("h");
+    }
     image.searchParams.set("fm", "webp");
     return image.href;
 }
@@ -63,7 +68,7 @@ export function ProductCard({ product, compared = false, compareDisabled = false
     return (
         <li className="catalog__tile">
             <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
-                {src ? <img key={src} ref={photo} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
+                {src ? <img key={src} ref={photo} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async"
                     onLoad={({ currentTarget }) => {
                         if (primaryPhoto?.preserveForeground && !currentTarget.src.startsWith("data:")) {
                             let transparent: string | undefined;
@@ -74,26 +79,14 @@ export function ProductCard({ product, compared = false, compareDisabled = false
                                 return;
                             }
                         }
-                        if (!fitCatalogImage(currentTarget, category)) {
-                            const isFallback = currentTarget.getAttribute("src") === fallback;
-                            if (!isFallback && primaryPhoto?.fallbackImage === fallback && fallback?.startsWith(import.meta.env.BASE_URL + "images/")) {
-                                currentTarget.removeAttribute("srcset");
-                                currentTarget.src = fallback;
-                                return;
-                            }
-                            currentTarget.style.transform = catalogBikeTransform(id, isFallback) ?? "scale(.8)";
-                        }
+                        fitCatalogImage(currentTarget, category);
                     }}
                     onError={({ currentTarget }) => {
                         if (currentTarget.crossOrigin && !currentTarget.dataset.corsRetry) {
                             currentTarget.dataset.corsRetry = "true";
                             currentTarget.removeAttribute("crossorigin");
-                            if (fallback && fallback !== src) {
-                                currentTarget.removeAttribute("srcset");
-                                currentTarget.src = fallback;
-                            } else {
-                                currentTarget.src = src ?? "";
-                            }
+                            currentTarget.removeAttribute("srcset");
+                            currentTarget.src = src;
                             return;
                         }
                         if (!fallback || currentTarget.getAttribute("src") === fallback) return;
