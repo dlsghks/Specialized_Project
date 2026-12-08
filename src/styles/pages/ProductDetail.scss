@@ -456,7 +456,9 @@
 .product-grades {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 
-    article { border: var(--border-width) solid var(--detail-border); border-radius: .25rem; overflow: hidden; background: var(--color-background-light); }
+    article { position: relative; border: var(--border-width) solid var(--detail-border); border-radius: .25rem; overflow: hidden; background: var(--color-background-light); }
+    h3 a::after { content: ""; position: absolute; inset: 0; }
+    article:has(a:focus-visible) { outline: 2px solid var(--detail-accent); outline-offset: 2px; }
     article[data-current="true"] { background: linear-gradient(180deg, #464749, #242527 55%); color: var(--color-on-dark); border-color: #242527; }
     img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
     article > div { padding: clamp(.7rem, 1.3vw, 1.25rem); }

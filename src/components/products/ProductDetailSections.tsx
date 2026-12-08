@@ -164,11 +164,11 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, pr
                 <section aria-labelledby="product-grades-title">
                     <h2 id="product-grades-title">{grades.title}</h2>
                     <div className="product-grades">
-                        {grades.items.map(({ name, price, image, specs, url }) => (
-                            <article key={name} data-current={!url}>
+                        {grades.items.map(({ productId, name, price, image, specs }) => (
+                            <article key={productId} data-current={productId === product.id}>
                                 <img src={image} {...studioPhotoProps({ image })} alt="" loading="lazy" width={800} height={450} />
                                 <div>
-                                    {url ? <h3><a href={url} target="_blank" rel="noreferrer">{name}</a></h3> : <h3>{name} <small>보는 중</small></h3>}
+                                    {productId === product.id ? <h3>{name} <small>보는 중</small></h3> : <h3><Link to={`/products/${productId}`}>{name}</Link></h3>}
                                     <p>{won.format(price)}</p>
                                     <dl>{grades.labels.map((label, index) => <div key={label}><dt>{label}</dt><dd>{specs[index] ?? "—"}</dd></div>)}</dl>
                                 </div>
