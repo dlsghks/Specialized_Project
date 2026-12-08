@@ -2,7 +2,7 @@
 // 다른 코드에 영향을 주지 않도록 이 폴더 + styles/components/assistant 안에서만 동작합니다.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, Plus, X } from "lucide-react";
 import { useShop } from "../../data/commerce";
 import { formatWon, getReply, quickActions, type BotMessage, type ChatAction, type ChatMessage, type Flow } from "./assistantBrain";
 import { askAi } from "./aiClient";
@@ -138,6 +138,10 @@ const Avatar = () => (
 
 export const AiAssistant = () => {
     const [open, setOpen] = useState(false);
+    const [showTop, setShowTop] = useState(() => window.scrollY > 400);
+    const [actionsOpen, setActionsOpen] = useState(false);
+    const launcherRef = useRef<HTMLButtonElement>(null);
+    const actionRoot = useRef<HTMLDivElement>(null);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
     const [typing, setTyping] = useState(false);
@@ -147,7 +151,38 @@ export const AiAssistant = () => {
 
     const { cart, orders } = useShop();
     const navigate = useNavigate();
-    const { pathname } = useLocation();
+    const { pathname, key } = useLocation();
+
+    useEffect(() => {
+        const update = () => {
+            const belowFold = window.scrollY > 400;
+            setShowTop(belowFold);
+            if (!belowFold) setActionsOpen(false);
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        return () => window.removeEventListener("scroll", update);
+    }, []);
+
+    useLayoutEffect(() => { setActionsOpen(false); }, [key]);
+
+    useEffect(() => {
+        if (!actionsOpen) return;
+        const dismiss = (event: PointerEvent) => {
+            if (!actionRoot.current?.contains(event.target as Node)) setActionsOpen(false);
+        };
+        const escape = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            setActionsOpen(false);
+            launcherRef.current?.focus();
+        };
+        document.addEventListener("pointerdown", dismiss);
+        document.addEventListener("keydown", escape);
+        return () => {
+            document.removeEventListener("pointerdown", dismiss);
+            document.removeEventListener("keydown", escape);
+        };
+    }, [actionsOpen]);
 
     const listRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -518,19 +553,45 @@ export const AiAssistant = () => {
                 </form>
             </div>
 
-            {/* ===== 런처 버튼 ===== */}
-            <button
-                type="button"
-                className="ai-assistant__launcher"
-                onClick={() => open ? closeAssistant() : setOpen(true)}
-                aria-label={open ? "AI 어시스턴트 닫기" : "AI 어시스턴트 열기"}
-                aria-expanded={open}
-            >
-                {/* 닫혀 있을 때: 위에 "AI 상담" 말풍선 + 아래 S 로고 원형 버튼 / 열렸을 때: 닫기 화살표 */}
-                <span className="label" aria-hidden="true">AI 상담</span>
-                <img src={LOGO} alt="" className="logo" />
-                <ChevronDown size={24} className="close" />
-            </button>
+            <div className="ai-assistant__actions" ref={actionRoot}>
+                <button
+                    ref={launcherRef}
+                    type="button"
+                    className="ai-assistant__launcher"
+                    onClick={() => {
+                        if (open) closeAssistant();
+                        else if (showTop) setActionsOpen((current) => !current);
+                        else setOpen(true);
+                    }}
+                    aria-label={open ? "AI 어시스턴트 닫기" : showTop ? (actionsOpen ? "빠른 메뉴 닫기" : "빠른 메뉴 열기") : "AI 어시스턴트 열기"}
+                    aria-expanded={open || actionsOpen}
+                    aria-controls={!open && showTop && actionsOpen ? "assistant-quick-actions" : undefined}
+                >
+                    {showTop && !open
+                        ? (actionsOpen ? <X size={24} aria-hidden="true" /> : <Plus size={24} aria-hidden="true" />)
+                        : <>
+                            <span className="label" aria-hidden="true">AI 상담</span>
+                            <img src={LOGO} alt="" className="logo" />
+                            <ChevronDown size={24} className="close" aria-hidden="true" />
+                        </>}
+                </button>
+                {showTop && actionsOpen && !open && (
+                    <div className="ai-assistant__quick-actions" id="assistant-quick-actions" role="group" aria-label="빠른 메뉴">
+                        <button type="button" onClick={() => { setActionsOpen(false); setOpen(true); }}>
+                            <img src={LOGO} alt="" width={18} height={18} />
+                            AI 상담
+                        </button>
+                        <button type="button" onClick={() => {
+                            setActionsOpen(false);
+                            launcherRef.current?.focus({ preventScroll: true });
+                            window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+                        }}>
+                            <img className="ai-assistant__top-icon" src={`${import.meta.env.BASE_URL}images/icons/scroll-top.png`} alt="" width={48} height={48} />
+                            맨 위로
+                        </button>
+                    </div>
+                )}
+            </div>
         </div>
     );
 };

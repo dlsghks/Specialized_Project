@@ -104,6 +104,41 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         .close { opacity: 1; transform: none; }
     }
 
+    &__quick-actions {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 12px);
+        display: grid;
+        gap: 8px;
+        animation: ai-assistant-in 0.2s $ease both;
+
+        button {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            width: max-content;
+            min-width: 116px;
+            padding: 6px 14px 6px 10px;
+            gap: 10px;
+            border: 0;
+            border-radius: 999px;
+            background: #fdfdfd;
+            box-shadow: 0 4px 18px #0002;
+            font-weight: 700;
+
+            &:hover { background: #f4f4f4; }
+            &:focus-visible { outline: 2px solid $red; outline-offset: 2px; }
+        }
+
+        .ai-assistant__top-icon {
+            width: 32px;
+            height: 32px;
+            margin: 0 -7px;
+        }
+
+        @media (prefers-reduced-motion: reduce) { animation: none; }
+    }
+
     // ================= 대화창 =================
     &__window {
         position: absolute;
