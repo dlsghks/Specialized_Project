@@ -68,7 +68,6 @@ img {
 }
 
 .site-header {
-    --site-header-gutter: var(--grid-margin);
     --site-header-icon-height: 40px;
     position: fixed;
     inset: 0 0 auto;
@@ -103,18 +102,7 @@ img {
 
 }
 
-.layout--home[data-over-hero] > .site-header {
-    background: transparent;
-
-    &::after {
-        position: absolute;
-        inset: auto var(--site-header-gutter) 0;
-        height: 1px;
-        background: var(--color-background);
-        pointer-events: none;
-        content: "";
-    }
-}
+.layout--home[data-over-hero] > .site-header { background: transparent; }
 
 .site-header .header-cart { position: relative; }
 .site-header .header-cart__count {
