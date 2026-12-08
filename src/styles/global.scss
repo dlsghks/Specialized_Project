@@ -106,7 +106,7 @@ img {
 
 .header-account__login { display: none; }
 
-.layout--home > .site-header > .header-menu {
+:is(.layout--home > .site-header, .layout--home .site-search__bar) > .header-menu {
     align-items: center;
 
     .header-account[data-signed-in="false"] {
@@ -129,14 +129,14 @@ img {
     .header-account[data-signed-in="true"] .header-account__indicator { background: var(--color-primary); }
 
     @media (max-width: 420px) {
-        .header-icon { width: 26px; }
+        > .header-icon { width: 26px; }
         .header-account[data-signed-in="false"] { width: auto; padding-inline: 6px; }
         .header-account__login { font-size: 12px; }
     }
 }
 
 @media (max-width: 420px) {
-    .layout--home > .site-header > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
+    :is(.layout--home > .site-header, .layout--home .site-search__bar) > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
 }
 
 .site-header .header-cart { position: relative; }
