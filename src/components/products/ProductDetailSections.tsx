@@ -1,5 +1,6 @@
 import { useRef, type RefObject } from "react";
 import { Link } from "react-router-dom";
+import { standardProductSpecs } from "../../data/standardProductSpecs";
 import { studioPhotoProps } from "./removePhotoBackground";
 import { ArrowDownToLine } from "lucide-react";
 import { formatProductPrice, products, won } from "../../data/products";
@@ -11,6 +12,7 @@ type ProductDetailSectionsProps = {
     page?: ProductDetailData;
     detailsUrl?: string;
     size: ProductSize | null;
+    premium: boolean;
     geometryPanel: RefObject<HTMLDetailsElement | null>;
 };
 
@@ -28,7 +30,7 @@ const purchaseChecks: Readonly<Partial<Record<string, readonly [string, string]>
     슈즈: ["착용 사이즈", "발 길이와 클릿 장착 규격을 확인해 보세요."],
 };
 
-export function ProductDetailSections({ product, page = {}, detailsUrl, size, geometryPanel }: ProductDetailSectionsProps) {
+export function ProductDetailSections({ product, page = {}, detailsUrl, size, premium, geometryPanel }: ProductDetailSectionsProps) {
     const { intro, story, features, highlights, specifications, geometry, manual, grades, frames, reviews } = page;
     const specsPanel = useRef<HTMLDetailsElement>(null);
     const recordedSpecs = new Map<string, string>([["분류", product.category]]);
@@ -40,12 +42,18 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
     }
     const options = page.sizes ?? page.colors?.flatMap((color) => color.sizes ?? []);
     if (options?.length) recordedSpecs.set("사이즈", [...new Set(options.map(({ value }) => value))].join(" · "));
-    const specRows = specifications?.length ? specifications : [...recordedSpecs];
-    const hasSpecRows = !!specifications?.length || recordedSpecs.size > 1;
+    const sizes = [...new Set(options?.map(({ value }) => value) ?? [])];
+    const standard = premium ? undefined : standardProductSpecs(product, page, sizes);
+    const specRows = standard?.rows ?? (specifications?.length ? specifications : [...recordedSpecs])
+        .map(([label, value]) => ({ label, value, example: false }));
+    const specHighlights = standard?.highlights ?? highlights?.map(([label, value]) => ({ label, value, example: false }));
+    const hasSpecRows = !!standard || !!specifications?.length || recordedSpecs.size > 1;
+    const specGeometry = geometry?.rows.length ? geometry : standard?.exampleGeometry;
     const hasSpecifications = specifications?.length || geometry?.rows.length || manual;
     const matchingReviews = getRiderReviews().filter((review) => review.productId === product.id).slice(0, 2);
     const related = product.id === "4223511" ? products.find(({ id }) => id === "4223512") : undefined;
-    const technicalSpecs = intro && specifications?.filter(([label]) => /포크|브레이크|타이어|카세트/.test(label));
+    const technicalSpecs = standard?.technical;
+    const exampleBadge = <small className="product-specs__example">예시</small>;
     const [checkLabel, checkText] = purchaseChecks[product.category] ??
         ["옵션 확인", "구매 전에 선택한 옵션과 사용 중인 장비와의 호환 여부를 확인해 보세요."];
 
@@ -100,35 +108,37 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
                         <h2 id="product-specs-title">한눈에 보는 주요 스펙</h2>
                         {hasSpecRows && <button type="button" onClick={showSpecifications}>전체 스펙 보기</button>}
                     </div>
-                    {!!highlights?.length && (
+                    {!!specHighlights?.length && (
                         <dl className="product-specs__grid">
-                            {highlights.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                            {specHighlights.map(({ label, value, example }) => <div key={label}><dt>{label}</dt><dd>{value} {example && exampleBadge}</dd></div>)}
                         </dl>
                     )}
                     {hasSpecRows && (
                         <details ref={specsPanel} open>
-                            <summary>{specifications?.length ? "상세 스펙" : "등록된 상품 정보"}</summary>
-                            <dl className="product-detail__rows">{specRows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                            <summary>{standard || specifications?.length ? "상세 스펙" : "등록된 상품 정보"}</summary>
+                            {standard && (specRows.some(({ example }) => example) || standard.exampleGeometry) &&
+                                <p className="product-specs__example-note">‘예시’ 표시는 화면 구성용으로 넣은 값입니다.</p>}
+                            <dl className="product-detail__rows">{specRows.map(({ label, value, example }) => <div key={label}><dt>{label}</dt><dd>{value} {example && exampleBadge}</dd></div>)}</dl>
                             {!specifications?.length && detailsUrl && <a className="product-specs__source" href={detailsUrl} target="_blank" rel="noreferrer">제조사 상세 스펙 확인</a>}
                         </details>
                     )}
-                    {!!geometry?.rows.length && (
+                    {!!specGeometry?.rows.length && (
                         <details ref={geometryPanel} open>
-                            <summary>{intro ? "사이즈 · 지오메트리" : "지오메트리"}</summary>
+                            <summary><span>{standard ? "사이즈 · 지오메트리" : "지오메트리"} {standard?.exampleGeometry && exampleBadge}</span></summary>
                             <div className="product-specs__table" tabIndex={0} role="region" aria-label="사이즈별 지오메트리">
                                 <table>
-                                    <thead><tr><th scope="col">사이즈</th>{geometry.sizes.map((value) => <th scope="col" key={value} data-selected={value === size}>{value}</th>)}</tr></thead>
-                                    <tbody>{geometry.rows.map(({ label, values }) => (
+                                    <thead><tr><th scope="col">사이즈</th>{specGeometry.sizes.map((value) => <th scope="col" key={value} data-selected={value === size}>{value}</th>)}</tr></thead>
+                                    <tbody>{specGeometry.rows.map(({ label, values }) => (
                                         <tr key={label}>
                                             <th scope="row">{label}</th>
-                                            {geometry.sizes.map((value, index) => <td key={value} data-selected={value === size}>{values[index] ?? "—"}</td>)}
+                                            {specGeometry.sizes.map((value, index) => <td key={value} data-selected={value === size}>{values[index] ?? "—"}</td>)}
                                         </tr>
                                     ))}</tbody>
                                 </table>
                             </div>
                         </details>
                     )}
-                    {!!features?.items.length && (
+                    {premium && !!features?.items.length && (
                         <details>
                             <summary>기술적 특징</summary>
                             <dl>{features.items.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
@@ -137,7 +147,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
                     {!!technicalSpecs?.length && (
                         <div className="product-specs__technical">
                             <h2>기술적 특징</h2>
-                            <dl>{technicalSpecs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                            <dl>{technicalSpecs.map(({ label, value, example }) => <div key={label}><dt>{label}</dt><dd>{value} {example && exampleBadge}</dd></div>)}</dl>
                         </div>
                     )}
                     {manual && (

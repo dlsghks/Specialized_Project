@@ -724,3 +724,33 @@
 .product-gallery__image div:has(> img[data-preparing-photo]) > .product-gallery__loading { display: grid; }
 .product-detail[data-line="s-works"] .product-gallery__loading { color: #fff; }
 .product-gallery__empty { margin: 3rem auto; color: var(--color-text-secondary); }
+
+.product-detail[data-line="standard"] .product-specs {
+    .product-specs__heading { flex-wrap: wrap; column-gap: 1rem; row-gap: .25rem; }
+    .product-specs__heading h2 { margin-bottom: 0; }
+    .product-specs__grid { margin-top: 1rem; }
+    .product-detail__rows > div { padding-block: .65rem; }
+    .product-detail__rows > div:first-child { border-top: 0; }
+    .product-specs__table table { min-width: 28rem; }
+    .product-specs__table thead { background: #efefef; }
+    .product-specs__table th, .product-specs__table td { border-color: var(--detail-border); }
+    .product-specs__technical dl { grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+}
+
+.product-specs__example {
+    display: inline-block;
+    margin-inline-start: .2em;
+    padding: .05rem .35rem;
+    border-radius: .2rem;
+    background: #f1ece3;
+    color: #594a37;
+    font-size: .7rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.product-specs__example-note {
+    margin-top: .65rem;
+    font-size: .8rem;
+    color: var(--color-text-secondary);
+}
