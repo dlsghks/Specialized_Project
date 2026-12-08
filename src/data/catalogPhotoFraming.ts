@@ -1,6 +1,15 @@
 // Fit the visible product silhouette rather than the original studio canvas.
 type Bounds = { left: number; top: number; right: number; bottom: number };
 const fullImage: Bounds = { left: 0, top: 0, right: 1, bottom: 1 };
+// Measured bounds for the sale bike thumbnails. The CDN can serve these
+// images without pixel access, so use the same framing in either case.
+const saleBikeBounds: Readonly<Partial<Record<string, Bounds>>> = {
+    "97226-02": { left: .05, top: .225, right: .9531, bottom: .7719 },
+    "90625-66": { left: .05, top: .225, right: .95, bottom: .7719 },
+    "93126-00": { left: .05, top: .25, right: .95, bottom: .7469 },
+    "90022-74": { left: .05, top: .2313, right: .95, bottom: .7688 },
+    "94926-58": { left: .05, top: .225, right: .95, bottom: .7719 },
+};
 const cache = new Map<string, Bounds | null>();
 const horizontal = new Set(["핸들바", "안장", "슈즈", "헬멧"]);
 const upright = new Set(["휠", "타이어", "물통 케이지", "의류", "펌프"]);
@@ -50,7 +59,10 @@ export function fitCatalogImage(image: HTMLImageElement, category: string): void
     const imageRatio = image.naturalWidth / image.naturalHeight;
     const containedWidth = Math.min(1, imageRatio / slotRatio);
     const containedHeight = Math.min(1, slotRatio / imageRatio);
-    const bounds = measure(image) ?? fullImage;
+    const salePhotoCode = (image.currentSrc || image.src).match(
+        /^https:\/\/resources\.specialized\.com\/image\/(\d+-\d+)_.*_HERO-SQUARE(?:\?|$)/,
+    )?.[1];
+    const bounds = (salePhotoCode ? saleBikeBounds[salePhotoCode] : undefined) ?? measure(image) ?? fullImage;
 
     const [targetWidth, targetHeight] = bikeCategories.has(category) ? [.86, .76]
         : horizontal.has(category) ? [.78, .76]
