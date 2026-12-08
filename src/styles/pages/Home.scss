@@ -6,6 +6,7 @@
 
     > section, .home-sections > section { min-height: var(--home-section-height); }
     > .home-hero { min-height: max(440px, var(--home-section-height)); }
+    > .home-showcase { min-height: min(var(--home-section-height), calc(100svh - var(--site-header-height))); }
     .home-sections > .dealer-finder--home { min-height: 0; }
     :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
 }
@@ -254,14 +255,15 @@
 .home-showcase {
     // 1920 시안 기준 1px. 좁은 화면에서는 비율대로 줄어든다.
     --u: min(1px, calc(100vw / 1920));
-    --showcase-slide: calc(1072 * var(--u));
+    --showcase-slide: clamp(min(40vw, 850px), calc((100svh - 390px) * 2.1), 1072 * var(--u));
+    --showcase-photo-height: calc(var(--showcase-slide) / 2.1);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: calc(24 * var(--u));
+    gap: clamp(12px, 1.25vw, 24px);
     overflow-x: clip;
-    padding: calc(64 * var(--u)) 0;
+    padding: clamp(16px, 2vw, 32px) 0;
     background: var(--color-background-light);
 
     h2 {
@@ -280,7 +282,7 @@
     position: relative;
     flex: none;
     width: 100%;
-    height: calc(682 * var(--u));
+    height: calc(var(--showcase-photo-height) + 46px + 14 * var(--u));
 }
 
 .home-showcase__slider {
@@ -348,7 +350,8 @@
 .home-showcase__arrow {
     position: absolute;
     z-index: 1;
-    top: calc(278.8 * var(--u));
+    top: calc(var(--showcase-photo-height) / 2 + 14 * var(--u));
+    translate: 0 -50%;
     display: grid;
     place-items: center;
     width: max(40px, calc(64 * var(--u)));
@@ -371,7 +374,7 @@
 .home-showcase__count {
     position: absolute;
     z-index: 1;
-    top: calc(654 * var(--u));
+    bottom: 4px;
     left: 50%;
     display: flex;
     gap: 6px;
@@ -990,7 +993,7 @@
     }
     .home-showcase__stage { height: calc(76vw * 9 / 16 + 64px); }
     .home-showcase__slider { top: 0; }
-    .home-showcase__arrow { top: calc(76vw * 9 / 32 - 20px); }
+    .home-showcase__arrow { top: calc(var(--showcase-photo-height) / 2); }
     .home-showcase__arrow--previous { left: var(--space-8); }
     .home-showcase__arrow--next { right: var(--space-8); }
     .home-showcase__count { top: auto; bottom: var(--space-16); }

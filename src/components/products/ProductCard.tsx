@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { removePhotoBackground } from "./removePhotoBackground";
 import { fitCatalogImage } from "../../data/catalogPhotoFraming";
@@ -39,6 +39,18 @@ export function ProductCard({ product, compared = false, compareDisabled = false
     const srcSet = cdnImage ? cardWidths.map((width) => `${cardImageUrl(cdnImage, width)} ${width}w`).join(", ") : undefined;
     const fallback = primaryPhoto?.fallbackImage ?? (image !== cardSource ? image : undefined);
     const url = `/products/${id}`;
+    const photo = useRef<HTMLImageElement>(null);
+
+    useEffect(() => {
+        const current = photo.current;
+        const slot = current?.parentElement;
+        if (!current || !slot) return;
+        const observer = new ResizeObserver(() => {
+            if (current.complete && current.naturalWidth) fitCatalogImage(current, category);
+        });
+        observer.observe(slot);
+        return () => observer.disconnect();
+    }, [src, category]);
 
     const compareChoice = onCompare && <label className="catalog__compare-choice" data-selected={compared}>
         비교
@@ -51,7 +63,7 @@ export function ProductCard({ product, compared = false, compareDisabled = false
     return (
         <li className="catalog__tile">
             <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
-                {src ? <img key={src} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
+                {src ? <img key={src} ref={photo} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
                     onLoad={({ currentTarget }) => {
                         if (primaryPhoto?.preserveForeground && !currentTarget.src.startsWith("data:")) {
                             let transparent: string | undefined;
