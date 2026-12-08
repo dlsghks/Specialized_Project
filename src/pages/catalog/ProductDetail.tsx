@@ -73,6 +73,9 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     }
 
     const geometryPanel = useRef<HTMLDetailsElement>(null);
+    const premium = [product.name, product.grade, page?.badge].some((value) =>
+        /^(?:s[-– ]?works|에스웍스)(?:\b|\s|$)/i.test(value ?? "")
+    );
     const color = colors[colorIndex];
     const sizes = color?.sizes ?? page?.sizes ?? [];
     const gallery = frameColorGallery(product.id, color?.name,
@@ -124,9 +127,9 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     };
 
     return (
-        <article className="product-detail">
+        <article className="product-detail" data-line={premium ? "s-works" : "standard"}>
             <ProductGallery key={galleryVersion} name={product.name} subtitle={page?.subtitle ?? product.detail ?? product.category}
-                badge={page?.badge} colorName={color?.name} gallery={gallery} />
+                badge={premium ? "S-Works" : page?.badge ?? product.category} colorName={color?.name} gallery={gallery} />
 
             <section className="product-order product-detail__content" aria-labelledby="product-name">
                 <div className="product-options">
@@ -203,7 +206,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding}
                             onClick={() => { void addProduct(true); }}>바로 구매</button>
                     </div>
-                    <button className="product-purchase__wish" type="button" aria-pressed={wished} onClick={() => void toggleWishlist()}>{wished ? "위시리스트에서 빼기" : "위시리스트에 저장"}</button>
+                    <button className="product-purchase__wish" type="button" aria-pressed={wished} onClick={() => void toggleWishlist()}>{wished ? "위시리스트에서 삭제" : "위시리스트에 저장"}</button>
                     {wishFeedback && <p role="alert">{wishFeedback}</p>}
                     {purchaseStatus && (
                         <p className="product-purchase__status" role="status">

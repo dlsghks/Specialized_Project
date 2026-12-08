@@ -67,9 +67,11 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
 
     if (screen === "main") return (
         <>
-            <button type="button" className="site-navigation__close" aria-label="메뉴 닫기" onClick={close}>
-                <X size={32} strokeWidth={1.4} aria-hidden="true" />
-            </button>
+            <div className="site-navigation__bar">
+                <button type="button" className="site-navigation__close" aria-label="메뉴 닫기" onClick={close}>
+                    <X size={20} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+            </div>
             <nav className="site-navigation__main" aria-label="쇼핑 및 바로가기">
                 <h2 className="site-navigation__kicker" lang="en">SHOP</h2>
                 <ul className="site-navigation__shop">
@@ -101,10 +103,14 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
 
     return (
         <>
-            <button type="button" className="site-navigation__close site-navigation__close--sub" aria-label="메뉴 닫기" onClick={close}><X size={32} strokeWidth={1.4} aria-hidden="true" /></button>
-            <button ref={back} type="button" className="site-navigation__back" onClick={() => changeScreen("main")}>
-                <ArrowLeft size={18} aria-hidden="true" />메뉴로 돌아가기
-            </button>
+            <div className="site-navigation__bar">
+                <button ref={back} type="button" className="site-navigation__back" onClick={() => changeScreen("main")}>
+                    <ArrowLeft size={17} aria-hidden="true" />메뉴로 돌아가기
+                </button>
+                <button type="button" className="site-navigation__close" aria-label="메뉴 닫기" onClick={close}>
+                    <X size={20} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+            </div>
             <nav className="site-navigation__categories" aria-label={screen === "bikes" ? "자전거 종류" : "장비 종류"}>
                 <h2>{screen === "bikes" ? "자전거" : "장비"}</h2>
                 <ul>
