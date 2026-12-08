@@ -2,14 +2,12 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
 import { useShop } from "../../data/commerce";
 
-import { exampleOrders } from "../../data/orderHistory";
-
 export function OrderDetail() {
     const { id } = useParams();
     const [params] = useSearchParams();
     const showShipping = params.get("view") === "shipping";
-    const { orders } = useShop();
-    const order = orders.find((entry) => entry.id === id) ?? exampleOrders.find((entry) => entry.id === id);
+    const { orders, loading, error } = useShop();
+    const order = orders.find((entry) => entry.id === id);
 
     return (
         <OrderPage step={2} title="주문 상세">
@@ -31,7 +29,7 @@ export function OrderDetail() {
                         </OrderTotals>
                     </div>
                 </>
-            ) : <p className="order-empty">주문을 찾을 수 없어요.</p>}
+            ) : <p className="order-empty">{loading ? "주문 내역을 불러오는 중…" : error ? "주문 내역을 불러오지 못했어요." : "주문을 찾을 수 없어요."}</p>}
         </OrderPage>
     );
 }

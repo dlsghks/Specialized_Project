@@ -19,7 +19,7 @@ const samplePerson = { name: "라이더", family: "테스트", phone: "010000000
 export function Checkout() {
     const navigate = useNavigate();
     const { state } = useLocation();
-    const { cart } = useShop();
+    const { cart, loading: cartLoading, error: cartError } = useShop();
     const selectedIds: unknown = state?.selectedIds;
     const buyNowId: unknown = state?.buyNowId;
     const singleItem = typeof buyNowId === "string";
@@ -96,7 +96,7 @@ export function Checkout() {
     };
 
     return <OrderPage step={1}>
-        {!items.length ? <div className="order-empty order-empty--panel"><strong>주문할 상품이 없어요.</strong><Link className="order-button" to="/cart">장바구니로</Link></div> :
+        {cartLoading ? <p className="order-empty" role="status">장바구니를 불러오는 중…</p> : cartError ? <p className="order-empty" role="alert">장바구니를 불러오지 못했어요.</p> : !items.length ? <div className="order-empty order-empty--panel"><strong>주문할 상품이 없어요.</strong><Link className="order-button" to="/cart">장바구니로</Link></div> :
             <form className="order-checkout" data-invalid={invalid} onSubmit={requestPayment} onInvalid={() => setInvalid(true)}>
                 {invalid && <p className="order-validation" role="alert"><AlertCircle size={18} />{missing || "필수 주문 정보를 확인해 주세요."}</p>}
                 <div className="order-flow__columns">

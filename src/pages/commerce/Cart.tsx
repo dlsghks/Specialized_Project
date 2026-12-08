@@ -17,7 +17,7 @@ const recommendations = ["물통 케이지", "헬멧", "타이어", "안장"].fl
 
 export function Cart() {
     const navigate = useNavigate();
-    const { cart } = useShop();
+    const { cart, loading: cartLoading, error: cartError } = useShop();
     const [excluded, setExcluded] = useState<string[]>([]);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
@@ -77,7 +77,7 @@ export function Cart() {
 
     return (
         <OrderPage step={0}>
-            {cart.length ? <div className="order-flow__columns">
+            {cartLoading ? <p role="status" className="order-empty">장바구니를 불러오는 중…</p> : cartError ? <p role="alert" className="order-empty">장바구니를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p> : cart.length ? <div className="order-flow__columns">
                 <section className="order-cart" aria-label="장바구니 상품">
                     <div className="order-cart__fulfillment" role="group" aria-label="수령 방법">
                         <button className="order-button" type="button" aria-pressed={fulfillment === "delivery"} disabled={pickupOnly} onClick={() => setShipping("delivery")}><Truck size={20} /> 집 배송</button>
