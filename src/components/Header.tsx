@@ -66,6 +66,7 @@ export const Header = () => {
             aria-label={signedIn ? "마이페이지 · 로그인 상태" : "로그인"} title={signedIn ? "로그인됨 · 마이페이지" : "로그인"}
             data-signed-in={signedIn} onClick={closeMenu}>
             <img src={`${iconDirectory}user.png`} alt="" width={24} height={24} />
+            {!signedIn && <span className="header-account__login">로그인</span>}
             <span className="header-account__indicator" aria-hidden="true" />
         </Link>
     </>;
