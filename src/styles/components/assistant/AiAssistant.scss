@@ -107,13 +107,16 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &__floating-menu {
         position: absolute;
         right: 4px;
-        bottom: calc(100% + 12px);
-        display: grid;
-        gap: 8px;
-        animation: ai-assistant-in 0.2s $ease both;
+        bottom: 4px;
+        width: 48px;
+        height: 48px;
+        pointer-events: none;
 
         button {
-            position: relative;
+            position: absolute;
+            inset: 0;
+            visibility: hidden;
+            pointer-events: auto;
             display: grid;
             place-items: center;
             width: 48px;
@@ -159,8 +162,15 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
         }
 
-        @media (prefers-reduced-motion: reduce) { animation: none; }
+        &[inert] button { pointer-events: none; }
     }
+
+    &__radial-toggle {
+        transition: transform 0.22s $ease;
+        @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+
+    &__launcher[aria-expanded="true"] &__radial-toggle { transform: rotate(45deg); }
 
     // ================= 대화창 =================
     &__window {

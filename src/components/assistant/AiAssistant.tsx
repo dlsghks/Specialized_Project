@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, Plus, X } from "lucide-react";
+import { gsap } from "gsap";
 import { useShop } from "../../data/commerce";
 import { formatWon, getReply, quickActions, type BotMessage, type ChatAction, type ChatMessage, type Flow } from "./assistantBrain";
 import { askAi } from "./aiClient";
@@ -142,6 +143,40 @@ export const AiAssistant = () => {
     const [actionsOpen, setActionsOpen] = useState(false);
     const launcherRef = useRef<HTMLButtonElement>(null);
     const actionRoot = useRef<HTMLDivElement>(null);
+    const radialMenu = useRef<HTMLDivElement>(null);
+    const radialAnimation = useRef<gsap.core.Timeline | null>(null);
+    const radialOpen = showTop && actionsOpen && !open;
+
+    useLayoutEffect(() => {
+        const menu = radialMenu.current;
+        if (!menu) return;
+        const items = Array.from(menu.querySelectorAll("button"));
+        const context = gsap.context(() => {
+            gsap.set(items, { autoAlpha: 0, scale: 0.3 });
+            radialAnimation.current = gsap.timeline({ paused: true }).to(items, {
+                autoAlpha: 1,
+                x: (index) => -96 * Math.cos((index === 0 ? 26 : 70) * Math.PI / 180),
+                y: (index) => -96 * Math.sin((index === 0 ? 26 : 70) * Math.PI / 180),
+                scale: 1,
+                duration: 0.36,
+                stagger: 0.065,
+                ease: "back.out(1.45)",
+            });
+        }, menu);
+        return () => {
+            context.revert();
+            radialAnimation.current = null;
+        };
+    }, []);
+
+    useLayoutEffect(() => {
+        const animation = radialAnimation.current;
+        if (!animation) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            animation.progress(radialOpen ? 1 : 0).pause();
+        } else if (radialOpen) animation.play();
+        else animation.reverse();
+    }, [radialOpen]);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
     const [typing, setTyping] = useState(false);
@@ -565,18 +600,17 @@ export const AiAssistant = () => {
                     }}
                     aria-label={open ? "AI 어시스턴트 닫기" : showTop ? (actionsOpen ? "빠른 메뉴 닫기" : "빠른 메뉴 열기") : "AI 어시스턴트 열기"}
                     aria-expanded={open || actionsOpen}
-                    aria-controls={!open && showTop && actionsOpen ? "assistant-quick-actions" : undefined}
+                    aria-controls={!open && showTop ? "assistant-quick-actions" : undefined}
                 >
                     {showTop && !open
-                        ? (actionsOpen ? <X size={24} aria-hidden="true" /> : <Plus size={24} aria-hidden="true" />)
+                        ? <Plus size={24} className="ai-assistant__radial-toggle" aria-hidden="true" />
                         : <>
                             <span className="label" aria-hidden="true">AI 상담</span>
                             <img src={LOGO} alt="" className="logo" />
                             <ChevronDown size={24} className="close" aria-hidden="true" />
                         </>}
                 </button>
-                {showTop && actionsOpen && !open && (
-                    <div className="ai-assistant__floating-menu" id="assistant-quick-actions" role="group" aria-label="빠른 메뉴">
+                <div ref={radialMenu} className="ai-assistant__floating-menu" id="assistant-quick-actions" role="group" aria-label="빠른 메뉴" aria-hidden={!radialOpen} inert={!radialOpen}>
                         <button type="button" onClick={() => { setActionsOpen(false); setOpen(true); }}>
                             <img src={LOGO} alt="" width={18} height={18} />
                             <span className="ai-assistant__action-label">AI 상담</span>
@@ -589,8 +623,7 @@ export const AiAssistant = () => {
                             <img className="ai-assistant__top-icon" src={`${import.meta.env.BASE_URL}images/icons/scroll-top.png`} alt="" width={80} height={80} />
                             <span className="ai-assistant__action-label">맨 위로</span>
                         </button>
-                    </div>
-                )}
+                </div>
             </div>
         </div>
     );
