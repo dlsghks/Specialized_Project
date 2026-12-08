@@ -307,12 +307,12 @@
     > header h2 { line-height: calc(66 / 56); letter-spacing: -.8px; }
     > header p { margin: 0; color: var(--color-text-secondary); line-height: 26px; }
     .dealer-finder__layout {
-        grid-template-columns: minmax(270px, 35fr) minmax(0, 78fr);
+        grid-template-columns: minmax(270px, 560fr) minmax(0, 1248fr);
         gap: var(--grid-gutter);
     }
     .dealer-finder__panel {
-        gap: var(--space-12);
-        padding: clamp(16px, 1.67vw, 32px);
+        gap: 10px;
+        padding: clamp(16px, 1.67vw, 32px) clamp(16px, 1.67vw, 32px) clamp(24px, 2.08vw, 40px);
     }
     .dealer-finder__search-row {
         display: grid;
@@ -349,7 +349,7 @@
         button:disabled:not([aria-pressed]) { color: var(--color-text-secondary); cursor: default; }
     }
     .dealer-finder__intro {
-        padding: clamp(12px, 1.1vw, 24px) clamp(0px, 1.2vw, 24px) 0;
+        padding: 16px 0 0;
 
         h3 { font-size: clamp(16px, 1.04vw, 20px); }
         p { margin-top: var(--space-8); color: var(--color-text-secondary); font-size: .85rem; line-height: 1.5; }

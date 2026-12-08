@@ -7,7 +7,10 @@
     > section, .home-sections > section { min-height: var(--home-section-height); }
     > .home-hero { min-height: max(440px, var(--home-section-height)); }
     > .home-showcase { min-height: min(var(--home-section-height), calc(100svh - var(--site-header-height))); }
-    .home-sections > .dealer-finder--home { min-height: 0; }
+    @media (min-width: 1600px) and (min-height: 1000px) {
+        > .home-showcase { min-height: var(--home-section-height); }
+    }
+    .home-sections > .dealer-finder--home { min-height: min(47.1875vw, 906px); }
     :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
 }
 
@@ -107,7 +110,7 @@
     mix-blend-mode: plus-lighter;
     transition: opacity var(--hero-image-fade) cubic-bezier(.22, .61, .36, 1);
 
-    &[data-slide="customize"] { --hero-image-position: 64%; filter: brightness(1.12); }
+    &[data-slide="customize"] { --hero-image-position: 64%; filter: brightness(1.04); }
     &[data-slide="advisor"] { filter: brightness(1.17); }
     &[data-slide="community"] { --hero-image-position: 78%; }
 
@@ -199,6 +202,11 @@
         &:hover { border-color: var(--home-red); }
     }
     .home-link--outline { color: var(--color-background); }
+
+    @media (min-width: 801px) {
+        .home-link { min-width: 166px; }
+        .home-link--outline { min-width: 196px; }
+    }
 }
 
 .home-hero__controls {
@@ -255,15 +263,20 @@
 .home-showcase {
     // 1920 시안 기준 1px. 좁은 화면에서는 비율대로 줄어든다.
     --u: min(1px, calc(100vw / 1920));
-    --showcase-slide: clamp(min(40vw, 850px), calc((100svh - 390px) * 2.1), 1072 * var(--u));
-    --showcase-photo-height: calc(var(--showcase-slide) / 2.1);
+    --showcase-slide: clamp(min(38vw, 820px), calc((100svh - 390px) * 1.95), 1072 * var(--u));
+    --showcase-photo-height: calc(var(--showcase-slide) / 1.95);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: clamp(12px, 1.25vw, 24px);
+    gap: 16px;
     overflow-x: clip;
-    padding: clamp(16px, 2vw, 32px) 0;
+    padding: clamp(16px, 2vw, 40px) 0 clamp(16px, 2vw, 32px);
+
+    @media (min-width: 1600px) and (min-height: 1000px) {
+        padding: 40px 0 64px;
+        .home-showcase__stage { min-height: 600px; }
+    }
     background: var(--color-background-light);
 
     h2 {
@@ -299,7 +312,7 @@
 
     .home-showcase__photo {
         width: 100%;
-        aspect-ratio: 2.1;
+        aspect-ratio: 1.95;
         overflow: hidden;
         opacity: 0;
         // 양옆 이미지는 880px 크기로, 가운데 이미지보다 조금 아래에 둔다.
@@ -312,7 +325,8 @@
     &[data-model="demo-11"] img { scale: .91; }
     &[data-model="crux-5"] img { scale: .94; }
 
-    &:is(.swiper-slide-prev, .swiper-slide-next) .home-showcase__photo { opacity: .22; }
+    &.swiper-slide-prev .home-showcase__photo { opacity: .22; transform: translate(5%, calc(52 * var(--u))) scale(calc(880 / 1072)); }
+    &.swiper-slide-next .home-showcase__photo { opacity: .22; transform: translate(-5%, calc(52 * var(--u))) scale(calc(880 / 1072)); }
     &.swiper-slide-active .home-showcase__photo { opacity: 1; transform: none; }
 }
 
@@ -499,6 +513,7 @@
         letter-spacing: .05px;
     }
     .home-link {
+        min-width: 182px;
         min-height: 56px;
         padding: 0 28px;
         border: 0;
@@ -650,7 +665,8 @@
         transition: background 160ms ease, color 160ms ease;
     }
     // 호버·키보드 포커스한 카드만 선택 상태로 보인다.
-    a:is(:hover, :focus-visible) {
+    a:is(:hover, :focus-visible),
+    &:not(:has(a:is(:hover, :focus-visible))) > li:first-child a {
         > div { border-top-color: var(--home-red); }
         .home-components__arrow { background: var(--home-red); color: var(--color-background); }
     }
@@ -851,6 +867,7 @@
         display: block;
         height: calc(600 * var(--u));
         min-height: 400px;
+        isolation: isolate;
         margin-top: 48px;
         overflow-x: clip;
     }
@@ -859,9 +876,10 @@
         position: absolute;
         top: calc(40 * var(--u));
         width: calc(420 * var(--u));
+        background: #222;
         height: calc(520 * var(--u));
 
-        img { filter: grayscale(1); }
+        img { filter: grayscale(1) brightness(.72); }
         &--previous { right: calc(50% + 740 * var(--u)); }
         &--next { left: calc(50% + 740 * var(--u)); }
     }

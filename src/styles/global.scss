@@ -104,6 +104,41 @@ img {
 
 .layout--home[data-over-hero] > .site-header { background: transparent; }
 
+.header-account__login { display: none; }
+
+.layout--home > .site-header > .header-menu {
+    align-items: center;
+
+    .header-account[data-signed-in="false"] {
+        width: 75px;
+        min-height: 34px;
+        border: 1px solid currentColor;
+        border-radius: 18px;
+
+        img, .header-account__indicator { display: none; }
+        .header-account__login {
+            display: block;
+            font-size: var(--type-button-medium);
+            font-weight: 700;
+            line-height: 18px;
+            letter-spacing: .9px;
+            white-space: nowrap;
+        }
+    }
+
+    .header-account[data-signed-in="true"] .header-account__indicator { background: var(--color-primary); }
+
+    @media (max-width: 420px) {
+        .header-icon { width: 26px; }
+        .header-account[data-signed-in="false"] { width: auto; padding-inline: 6px; }
+        .header-account__login { font-size: 12px; }
+    }
+}
+
+@media (max-width: 420px) {
+    .layout--home > .site-header > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
+}
+
 .site-header .header-cart { position: relative; }
 .site-header .header-cart__count {
     position: absolute;
