@@ -840,6 +840,7 @@
         height: calc(600 * var(--u));
         min-height: 400px;
         margin-top: 48px;
+        overflow-x: clip;
     }
 
     .home-community__aside {
