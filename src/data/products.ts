@@ -19,7 +19,6 @@ function tarmacComparisonDetail(model: typeof sLevel, badge: string, subtitle: s
     const specifications = model.specs.map((value, index) => [gradeLabels[index], value] as const);
     return {
         presentation: "premium",
-        preserveStudioBackdrop: model.preserveStudioBackdrop,
         badge, subtitle,
         purchaseUrl: model.url,
         story: {
@@ -45,7 +44,7 @@ export const bikes: readonly Product[] = [
         filters: { ...sl9Filters, 컬러: ["회색"] },
         page: {
             ...tarmacComparisonDetail(sLevel, "S-Level", "SRAM RED AXS"),
-            gallery: [studioBikePhoto("tarmac-s-level", sLevel.image, "측면")],
+            gallery: [{ label: "측면", image: sLevel.image, framing: { scale: .9 } }],
         },
     },
     {
@@ -53,7 +52,7 @@ export const bikes: readonly Product[] = [
         filters: { ...sl9Filters, 컬러: ["빨간색"] },
         page: {
             ...tarmacComparisonDetail(comp, "Comp", "SRAM Rival AXS"),
-            gallery: [studioBikePhoto("tarmac-comp", comp.image, "측면")],
+            gallery: [{ label: "측면", image: comp.image, framing: { scale: .9 } }],
         },
     },
     ...roadProducts,
