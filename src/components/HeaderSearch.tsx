@@ -91,67 +91,69 @@ export function HeaderSearch({ icon, menuButton, accountLinks }: HeaderSearchPro
                         {accountLinks}
                     </div>
                 </div>
-                <div className="site-search__body">
-                    <form className="site-search__form" role="search" onSubmit={search}>
-                        <div className="site-search__field">
-                            <button type="submit" aria-label="검색 실행"><Search size={30} strokeWidth={1.8} aria-hidden="true" /></button>
-                            <input ref={input} type="search" aria-label="상품 검색어" placeholder="자전거, 장비, 모델명으로 찾기 (예: Tarmac, 헬멧)"
-                                value={query} autoComplete="off" maxLength={120} onChange={(event) => setQuery(event.target.value)} />
-                            {query && <button type="button" aria-label="검색어 지우기" onClick={() => {
-                                setQuery("");
-                                input.current?.focus();
-                            }}><X size={10} aria-hidden="true" /></button>}
-                        </div>
-                    </form>
-                    {!result ? <div className="site-search__keywords">
-                        {history.length > 0 && <section aria-labelledby="search-recent">
-                            <div className="site-search__section-heading">
-                                <h2 id="search-recent">최근 검색어</h2>
-                                <button className="site-search__clear-history" type="button" onClick={() => {
-                                    updateHistory([]);
+                <div className="site-search__scroll">
+                    <div className="site-search__body">
+                        <form className="site-search__form" role="search" onSubmit={search}>
+                            <div className="site-search__field">
+                                <button type="submit" aria-label="검색 실행"><Search size={30} strokeWidth={1.8} aria-hidden="true" /></button>
+                                <input ref={input} type="search" aria-label="상품 검색어" placeholder="자전거, 장비, 모델명으로 찾기 (예: Tarmac, 헬멧)"
+                                    value={query} autoComplete="off" maxLength={120} onChange={(event) => setQuery(event.target.value)} />
+                                {query && <button type="button" aria-label="검색어 지우기" onClick={() => {
+                                    setQuery("");
                                     input.current?.focus();
-                                }}>전체 삭제</button>
+                                }}><X size={10} aria-hidden="true" /></button>}
                             </div>
-                            <ul className="site-search__chips">
-                                {history.map((value) => <li key={value} className="site-search__recent">
-                                    <button type="button" onClick={() => openResults(value)}>{value}</button>
-                                    <button type="button" aria-label={`${value} 검색 기록 삭제`} onClick={() => {
-                                        updateHistory(history.filter((entry) => entry !== value));
+                        </form>
+                        {!result ? <div className="site-search__keywords">
+                            {history.length > 0 && <section aria-labelledby="search-recent">
+                                <div className="site-search__section-heading">
+                                    <h2 id="search-recent">최근 검색어</h2>
+                                    <button className="site-search__clear-history" type="button" onClick={() => {
+                                        updateHistory([]);
                                         input.current?.focus();
-                                    }}><X size={10} aria-hidden="true" /></button>
-                                </li>)}
-                            </ul>
-                        </section>}
-                        <section aria-labelledby="search-popular">
-                            <h2 id="search-popular">인기 검색어</h2>
-                            <ul className="site-search__chips">
-                                {popularSearches.map((value) => <li key={value}>
-                                    <button type="button" onClick={() => openResults(value)}>{value}</button>
-                                </li>)}
-                            </ul>
-                        </section>
-                    </div> : <div className="site-search__matches">
-                        {suggestions.length > 0 && <section className="site-search__suggestions" aria-labelledby="search-suggest">
-                            <h2 id="search-suggest">추천 검색어</h2>
-                            <ul>{suggestions.map((value) => <li key={value}><button type="button" onClick={() => openResults(value)}>{value}</button></li>)}</ul>
-                        </section>}
-                        <section className="site-search__preview" aria-labelledby="search-preview">
-                            {result.correction && <p className="site-search__correction">‘{term}’ 대신 ‘{result.correction}’ 검색 결과를 보여드려요.</p>}
-                            <div className="site-search__section-heading">
-                                <h2 id="search-preview" role="status">상품 {result.products.length}개</h2>
-                                <BrowseLink onClick={() => openResults(term)} label="전체 결과 보기" />
-                            </div>
-                            {result.products.length === 0 ? <p>검색어와 일치하는 상품이 없어요.</p> :
-                                // 상품 목록과 같은 카드. 상세로 가는 링크를 누르면 검색어를 기록하고 팝업을 닫는다.
-                                <ul className="site-search__products" onClickCapture={(event) => {
-                                    if (!(event.target as Element).closest("a")) return;
-                                    record(term);
-                                    close();
-                                }}>{result.products.slice(0, 4).map((product) => (
-                                    <ProductCard key={product.id} product={product} />
-                                ))}</ul>}
-                        </section>
-                    </div>}
+                                    }}>전체 삭제</button>
+                                </div>
+                                <ul className="site-search__chips">
+                                    {history.map((value) => <li key={value} className="site-search__recent">
+                                        <button type="button" onClick={() => openResults(value)}>{value}</button>
+                                        <button type="button" aria-label={`${value} 검색 기록 삭제`} onClick={() => {
+                                            updateHistory(history.filter((entry) => entry !== value));
+                                            input.current?.focus();
+                                        }}><X size={10} aria-hidden="true" /></button>
+                                    </li>)}
+                                </ul>
+                            </section>}
+                            <section aria-labelledby="search-popular">
+                                <h2 id="search-popular">인기 검색어</h2>
+                                <ul className="site-search__chips">
+                                    {popularSearches.map((value) => <li key={value}>
+                                        <button type="button" onClick={() => openResults(value)}>{value}</button>
+                                    </li>)}
+                                </ul>
+                            </section>
+                        </div> : <div className="site-search__matches">
+                            {suggestions.length > 0 && <section className="site-search__suggestions" aria-labelledby="search-suggest">
+                                <h2 id="search-suggest">추천 검색어</h2>
+                                <ul>{suggestions.map((value) => <li key={value}><button type="button" onClick={() => openResults(value)}>{value}</button></li>)}</ul>
+                            </section>}
+                            <section className="site-search__preview" aria-labelledby="search-preview">
+                                {result.correction && <p className="site-search__correction">‘{term}’ 대신 ‘{result.correction}’ 검색 결과를 보여드려요.</p>}
+                                <div className="site-search__section-heading">
+                                    <h2 id="search-preview" role="status">상품 {result.products.length}개</h2>
+                                    <BrowseLink onClick={() => openResults(term)} label="전체 결과 보기" />
+                                </div>
+                                {result.products.length === 0 ? <p>검색어와 일치하는 상품이 없어요.</p> :
+                                    // 상품 목록과 같은 카드. 상세로 가는 링크를 누르면 검색어를 기록하고 팝업을 닫는다.
+                                    <ul className="site-search__products" onClickCapture={(event) => {
+                                        if (!(event.target as Element).closest("a")) return;
+                                        record(term);
+                                        close();
+                                    }}>{result.products.slice(0, 4).map((product) => (
+                                        <ProductCard key={product.id} product={product} />
+                                    ))}</ul>}
+                            </section>
+                        </div>}
+                    </div>
                 </div>
             </dialog>
         </>
