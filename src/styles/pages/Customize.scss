@@ -984,20 +984,3 @@
         .bike-build__option-photo { width: 50px; }
     }
 }
-
-@media (min-width: 1024px) {
-    .bike-build--detail .bike-build__configurator {
-        grid-template-columns: minmax(0, 1fr) clamp(320px, 31vw, 540px);
-        grid-template-rows: auto minmax(210px, 1fr) minmax(155px, .7fr);
-        gap: var(--space-12);
-        padding-inline: var(--build-gutter);
-
-        .bike-build__workspace { display: contents; }
-        .bike-build__steps { grid-area: 1 / 1 / 2 / -1; }
-        .bike-build__preview { grid-area: 2 / 1 / 4 / 2; }
-        .bike-build__options { grid-area: 2 / 2 / 3 / 3; overflow: auto; padding: var(--space-16); }
-        .bike-build__summary-slot { grid-area: 3 / 2 / 4 / 3; }
-        .bike-build__workspace[data-summary="false"] .bike-build__summary { transform: none; }
-        .bike-build__options-heading { flex-wrap: wrap; padding-inline-end: 0; }
-    }
-}
