@@ -553,7 +553,7 @@ export const AiAssistant = () => {
                 </form>
             </div>
 
-            <div className="ai-assistant__actions" ref={actionRoot}>
+            <div ref={actionRoot}>
                 <button
                     ref={launcherRef}
                     type="button"
@@ -576,18 +576,18 @@ export const AiAssistant = () => {
                         </>}
                 </button>
                 {showTop && actionsOpen && !open && (
-                    <div className="ai-assistant__quick-actions" id="assistant-quick-actions" role="group" aria-label="빠른 메뉴">
+                    <div className="ai-assistant__floating-menu" id="assistant-quick-actions" role="group" aria-label="빠른 메뉴">
                         <button type="button" onClick={() => { setActionsOpen(false); setOpen(true); }}>
                             <img src={LOGO} alt="" width={18} height={18} />
-                            AI 상담
+                            <span className="ai-assistant__action-label">AI 상담</span>
                         </button>
-                        <button type="button" onClick={() => {
+                        <button className="ai-assistant__top-action" type="button" onClick={() => {
                             setActionsOpen(false);
                             launcherRef.current?.focus({ preventScroll: true });
                             window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
                         }}>
-                            <img className="ai-assistant__top-icon" src={`${import.meta.env.BASE_URL}images/icons/scroll-top.png`} alt="" width={48} height={48} />
-                            맨 위로
+                            <img className="ai-assistant__top-icon" src={`${import.meta.env.BASE_URL}images/icons/scroll-top.png`} alt="" width={80} height={80} />
+                            <span className="ai-assistant__action-label">맨 위로</span>
                         </button>
                     </div>
                 )}
