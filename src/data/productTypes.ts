@@ -19,6 +19,7 @@ export type ProductDetailData = {
     pickupOnly?: boolean;
     priceFrom?: boolean;
     purchaseUrl?: string;
+    intro?: { title: string; subtitle: string; description: string };
     story?: { title: string; description: string; image: string };
     features?: { title: string; items: readonly ProductFeature[] };
     highlights?: readonly Spec[];

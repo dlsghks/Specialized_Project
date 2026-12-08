@@ -1,13 +1,14 @@
 import { useRef, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownToLine } from "lucide-react";
-import { won } from "../../data/products";
+import { formatProductPrice, products, won } from "../../data/products";
+import { getRiderReviews, riderReviewImage, riderReviewPath, riderReviews } from "../../data/riderReviews";
 import type { Product, ProductDetailData, ProductSize } from "../../data/productTypes";
 
 type ProductDetailSectionsProps = {
     product: Product;
     page?: ProductDetailData;
-    variant?: NonNullable<ProductDetailData["colors"]>[number];
+    detailsUrl?: string;
     size: ProductSize | null;
     geometryPanel: RefObject<HTMLDetailsElement | null>;
 };
@@ -26,20 +27,13 @@ const purchaseChecks: Readonly<Partial<Record<string, readonly [string, string]>
     슈즈: ["착용 사이즈", "발 길이와 클릿 장착 규격을 확인해 보세요."],
 };
 
-export function ProductDetailSections({ product, page = {}, variant, size, geometryPanel }: ProductDetailSectionsProps) {
-    const { story, features, highlights, specifications, geometry, manual, grades, frames, reviews } = page;
+export function ProductDetailSections({ product, page = {}, detailsUrl, size, geometryPanel }: ProductDetailSectionsProps) {
+    const { intro, story, features, highlights, specifications, geometry, manual, grades, frames, reviews } = page;
     const specsPanel = useRef<HTMLDetailsElement>(null);
     const hasSpecifications = specifications?.length || geometry?.rows.length || manual;
-    const detailsUrl = variant?.purchaseUrl ?? page.purchaseUrl;
-    const availableSizes = (variant?.sizes ?? page.sizes)?.filter((option) => option.available !== false).map(({ value }) => value).join(" · ");
-    const attributes = new Map<string, string>([["모델명", product.name], ["분류", product.category]]);
-    if (product.detail) attributes.set("제품 정보", product.detail);
-    if (page.subtitle) attributes.set("구성", page.subtitle);
-    for (const [label, values] of Object.entries(product.filters ?? {})) {
-        if (values.length) attributes.set(label, values.join(" · "));
-    }
-    if (variant) attributes.set("현재 색상", variant.name);
-    if (availableSizes) attributes.set(variant ? "이 색상의 사이즈" : "선택 가능한 사이즈", availableSizes);
+    const matchingReviews = getRiderReviews().filter((review) => review.productId === product.id).slice(0, 2);
+    const related = product.id === "4223511" ? products.find(({ id }) => id === "4223512") : undefined;
+    const technicalSpecs = intro && specifications?.filter(([label]) => /포크|브레이크|타이어|카세트/.test(label));
     const [checkLabel, checkText] = purchaseChecks[product.category] ??
         ["옵션 확인", "구매 전에 선택한 옵션과 사용 중인 장비와의 호환 여부를 확인해 보세요."];
 
@@ -51,6 +45,21 @@ export function ProductDetailSections({ product, page = {}, variant, size, geome
 
     return (
         <div className="product-detail__content product-detail__sections">
+            <section className="product-shopping" aria-labelledby="product-shopping-title">
+                <h2 id="product-shopping-title">쇼핑 안내</h2>
+                <dl className="product-detail__rows">
+                    <div><dt>상품 재고 및 수령</dt><dd>컬러와 사이즈를 선택한 후 매장별 재고와 수령 가능 여부를 확인해 주세요.</dd></div>
+                    <div><dt>배송 및 픽업</dt><dd>{page.pickupOnly ? "매장 수령 상품입니다. 방문 전에 선택한 대리점에 문의해 주세요." : "주문 시 선택 가능한 배송 방법을 확인해 주세요."}</dd></div>
+                    <div><dt>교환 · 반품 및 보증</dt><dd>교환·반품 조건과 보증 범위는 구매처에서 확인해 주세요. {detailsUrl && <a href={detailsUrl} target="_blank" rel="noreferrer">공식 상품 정보 보기</a>}</dd></div>
+                    {!hasSpecifications && <div><dt>{checkLabel}</dt><dd>{checkText}</dd></div>}
+                </dl>
+                {product.price !== null && <p>장바구니와 바로 구매는 가상 주문 기능입니다.{page.priceFrom && " 가상 주문에는 표시된 시작가가 적용됩니다."}{page.officialPriceReference && " 실제 가격과 재고는 공식몰에서 확인해 주세요."}</p>}
+            </section>
+            {intro && (
+                <section className="product-intro">
+                    <h2>{intro.title}</h2><p>{intro.subtitle}</p><p>{intro.description}</p>
+                </section>
+            )}
             {story && (
                 <section className="product-story" aria-labelledby="product-story-title">
                     <img src={story.image} alt="" loading="lazy" width={1500} height={844} />
@@ -84,14 +93,14 @@ export function ProductDetailSections({ product, page = {}, variant, size, geome
                         </dl>
                     )}
                     {!!specifications?.length && (
-                        <details ref={specsPanel}>
+                        <details ref={specsPanel} open>
                             <summary>상세 스펙</summary>
-                            <dl>{specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                            <dl className="product-detail__rows">{specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
                         </details>
                     )}
                     {!!geometry?.rows.length && (
                         <details ref={geometryPanel} open>
-                            <summary>지오메트리</summary>
+                            <summary>{intro ? "사이즈 · 지오메트리" : "지오메트리"}</summary>
                             <div className="product-specs__table" tabIndex={0} role="region" aria-label="사이즈별 지오메트리">
                                 <table>
                                     <thead><tr><th scope="col">사이즈</th>{geometry.sizes.map((value) => <th scope="col" key={value} data-selected={value === size}>{value}</th>)}</tr></thead>
@@ -111,6 +120,12 @@ export function ProductDetailSections({ product, page = {}, variant, size, geome
                             <dl>{features.items.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
                         </details>
                     )}
+                    {!!technicalSpecs?.length && (
+                        <div className="product-specs__technical">
+                            <h2>기술적 특징</h2>
+                            <dl>{technicalSpecs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                        </div>
+                    )}
                     {manual && (
                         <div className="product-specs__manual">
                             <strong>설명서 다운로드</strong>
@@ -120,30 +135,6 @@ export function ProductDetailSections({ product, page = {}, variant, size, geome
                 </section>
             )}
 
-
-            <section className="product-shopping" aria-labelledby="product-shopping-title">
-                <h2 id="product-shopping-title">상품 정보 및 구매 안내</h2>
-                <div className="product-shopping__grid">
-                    <div>
-                        <h3>제품 정보</h3>
-                        <dl>
-                            {[...attributes].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                        </dl>
-                    </div>
-                    <div>
-                        <h3>구매 전 확인</h3>
-                        <dl>
-                            <div><dt>{checkLabel}</dt><dd>{checkText}</dd></div>
-                            <div><dt>수령 방법</dt><dd>{page.pickupOnly ? "매장에서 수령하는 상품이에요." :
-                                product.price === null ? "공식 상품 페이지 또는 대리점에서 구매·수령 방법을 확인해 주세요." :
-                                    "주문 단계에서 배송 또는 매장 픽업을 선택할 수 있어요."}</dd></div>
-                        </dl>
-                        {detailsUrl
-                            ? <a href={detailsUrl} target="_blank" rel="noreferrer">공식 상품 정보 보기</a>
-                            : <Link to="/dealers">가까운 대리점 찾기</Link>}
-                    </div>
-                </div>
-            </section>
 
             {!!grades?.items.length && (
                 <section aria-labelledby="product-grades-title">
@@ -178,13 +169,34 @@ export function ProductDetailSections({ product, page = {}, variant, size, geome
                     </div>
                 </section>
             )}
-            {reviews && (
+            {(reviews || matchingReviews.length > 0) && (
                 <section id="product-reviews" aria-labelledby="product-reviews-title">
                     <h2 id="product-reviews-title">라이더 구매 후기</h2>
-                    <div className="product-reviews">
-                        <p>{reviews.label}에서 이 모델의 구매 후기를 확인할 수 있어요.</p>
-                        <a href={reviews.url} target="_blank" rel="noreferrer">공식 구매 후기 보기</a>
-                    </div>
+                    {matchingReviews.length > 0 ? <div className="product-reviews__cards">
+                        {matchingReviews.map((review) => (
+                            <Link key={review.id} to={riderReviewPath(review.id)}>
+                                <img src={riderReviewImage(review.image)} alt="" loading="lazy" />
+                                <div>
+                                    <small>{riderReviews.some(({ id }) => id === review.id) ? "예시 후기" : "라이더 후기"}{review.rider[2] && review.rider[2] !== "—" && ` / ${review.rider[2]} 사이즈`}</small>
+                                    <h3>{review.title}</h3><p>{review.body}</p>
+                                    <small>{review.author} {review.date}</small>
+                                </div>
+                                <span aria-hidden="true">→</span>
+                            </Link>
+                        ))}
+                    </div> : <div className="product-reviews">
+                        <p>아직 등록된 라이더 구매 후기가 없어요.</p>
+                        {reviews && <a href={reviews.url} target="_blank" rel="noreferrer">공식 상품 페이지 보기</a>}
+                    </div>}
+                </section>
+            )}
+            {related && (
+                <section className="product-related">
+                    <h2>함께 살펴볼 그래블 자전거</h2>
+                    <Link to={`/products/${related.id}`}>
+                        <img src={related.image} alt="" loading="lazy" />
+                        <div><h3>{related.name}</h3><p>{related.page?.colors?.[0]?.name}</p><strong>{formatProductPrice(related.price)}</strong></div>
+                    </Link>
                 </section>
             )}
         </div>
