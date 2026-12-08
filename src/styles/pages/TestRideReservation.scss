@@ -195,3 +195,6 @@
 @media (max-width: 900px) {
     .test-ride__schedule--dates { grid-template-columns: minmax(0, 1fr); }
 }
+
+.test-ride__member-info { margin-bottom: var(--space-16); }
+.test-ride__store-sizes { margin-top: var(--space-24); }
