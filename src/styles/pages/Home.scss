@@ -5,6 +5,8 @@
     background: var(--color-background);
 
     > section, .home-sections > section { min-height: var(--home-section-height); }
+    > .home-hero { min-height: max(440px, var(--home-section-height)); }
+    .home-sections > .dealer-finder--home { min-height: 0; }
     :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
 }
 
@@ -58,7 +60,7 @@
     isolation: isolate;
     display: grid;
     overflow: clip;
-    background: #221d1d;
+    background: var(--home-red);
     color: var(--color-on-dark);
 }
 
@@ -114,7 +116,7 @@
 .home-hero__content {
     --u: min(1px, calc(100vw / 1920));
     position: absolute;
-    top: 532px;
+    top: 49.26%;
     left: max(var(--home-gutter), calc(164 * var(--u)));
     right: var(--home-gutter);
     display: flex;
@@ -201,7 +203,7 @@
 .home-hero__controls {
     position: absolute;
     // 진행 트랙 중심이 1080 기준 988px에 오도록 한다.
-    inset: auto var(--home-gutter) calc(91px - .9rem);
+    inset: auto var(--home-gutter) calc(clamp(36px, 4.74vw, 91px) - .9rem);
     display: grid;
     grid-template-columns: min(384px, 100%);
     justify-content: center;
@@ -258,7 +260,7 @@
     justify-content: center;
     align-items: center;
     gap: calc(24 * var(--u));
-    overflow: hidden;
+    overflow-x: clip;
     padding: calc(64 * var(--u)) 0;
     background: var(--color-background-light);
 
@@ -390,6 +392,7 @@
     z-index: 1;
     flex: none;
     width: min(1200px, calc(100% - var(--home-gutter) * 2));
+    margin-inline: auto;
 }
 
 .home-showcase__category {
@@ -403,13 +406,6 @@
     letter-spacing: 1.1px;
 }
 
-.home-showcase__info {
-    width: min(calc(100% - var(--home-gutter) * 2), 62.5vw, 1200px);
-    margin: clamp(16px, 1.67vw, 32px) auto 0;
-
-    > p { margin-bottom: var(--space-8); color: var(--color-text-secondary); font-size: .75rem; font-weight: 800; letter-spacing: .08em; }
-}
-
 .home-showcase__bar {
     display: flex;
     justify-content: space-between;
@@ -417,6 +413,7 @@
     gap: var(--space-16);
     margin-top: 1px;
     padding: 22px 28px;
+    min-width: 0;
     background: var(--color-background);
 }
 
@@ -426,9 +423,10 @@
     align-items: center;
     gap: var(--space-12) var(--space-40);
 
-    > div { display: flex; align-items: center; gap: 10px; }
+    > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     dt {
+        flex: none;
         color: var(--color-text-secondary);
         font-size: var(--type-heading-6);
         font-weight: 700;
@@ -443,6 +441,7 @@
         font-weight: 500;
         line-height: 22px;
         letter-spacing: .8px;
+        overflow-wrap: anywhere;
     }
 }
 
@@ -482,7 +481,7 @@
     img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; z-index: -2; pointer-events: none; }
     &::before { position: absolute; inset: 0; z-index: -1; background: #00000052; content: ""; }
 
-    > div { margin-top: -32px; }
+    > div { margin-top: clamp(-32px, -1.67vw, -16px); }
     h2 {
         color: var(--color-background);
         font-size: var(--type-display-large);
@@ -556,13 +555,14 @@
 
 // 메인 · 04 제품 목록 (1920 기준 높이 960, 콘텐츠 728 가운데 정렬)
 .home .home-sections > .home-products {
-    height: 960px;
+    min-height: min(50vw, 960px);
+    padding-block: clamp(48px, 6.04vw, 116px);
     background: var(--color-background);
 
     .home-section-heading {
         gap: var(--space-16);
-        min-height: 136px;
-        margin: 0 0 48px;
+        min-height: clamp(88px, 7.08vw, 136px);
+        margin: 0 0 clamp(24px, 2.5vw, 48px);
 
         > div { display: flex; flex-direction: column; gap: 14px; }
         h2 {
@@ -822,7 +822,7 @@
     .home .home-sections > .home-community {
         --u: min(1px, calc(100vw / 1920));
         display: block;
-        padding-top: 48px;
+        padding-block: clamp(32px, 2.5vw, 48px) clamp(48px, 4.17vw, 80px);
         background: var(--color-background);
 
         .home-section-heading {
@@ -980,6 +980,10 @@
     }
 }
 
+@media (max-width: 1100px) {
+    .home-hero__content { top: 43%; gap: var(--space-16); }
+}
+
 @media (max-width: 800px) {
     .home-showcase {
         --showcase-slide: 76vw;
@@ -991,6 +995,7 @@
     .home-showcase__arrow--next { right: var(--space-8); }
     .home-showcase__count { top: auto; bottom: var(--space-16); }
     .home-showcase__bar { padding: var(--space-16); }
+    .home-showcase__specs { gap: var(--space-12); }
     .home-community__carousel { grid-template-columns: minmax(0, 1fr); padding-inline: var(--home-gutter); }
     .home-community__carousel .home-carousel-button { top: 50%; }
     .home-community__aside { display: none; }
@@ -1012,5 +1017,11 @@
     .home-hero__image[data-slide="customize"] { --hero-image-position: 72%; }
     .home-hero__viewport::before { background: linear-gradient(0deg, #141414a6, #1414144d 52%, transparent 75%); }
     .home-hero__content { inset: calc(50% - 3rem) var(--home-gutter) auto; translate: 0 -50%; gap: var(--space-24); }
-    .home-components { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-components {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        a > div { padding: 12px; }
+        strong { font-size: clamp(16px, 4.2vw, 26px); }
+        &__arrow { width: 30px; height: 30px; }
+    }
 }

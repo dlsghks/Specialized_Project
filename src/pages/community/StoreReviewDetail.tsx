@@ -122,7 +122,7 @@ function Detail({ review: r }: { review: StoreReview }) {
                         <img src={r.image} alt="" loading="lazy" />
                         <div><small>방문한 매장</small><h2>{r.store}</h2>
                             {store && <p>{store.address} · {store.hours}</p>}
-                            <Link className="rider-review-button rider-review-button--dark" to="/dealers">매장 정보 보기</Link>
+                            <Link className="rider-review-button rider-review-button--dark" to={`/dealers?${new URLSearchParams({ store: r.store })}`}>매장 정보 보기</Link>
                             <Link className="rider-review-button" to="/dealers/reserve" state={{ store: { name: r.store, address: store?.address ?? "" } }}>방문 예약</Link>
                         </div>
                     </aside>

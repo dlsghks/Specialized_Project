@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { studioPhotoProps } from "./removePhotoBackground";
-import { fitEquipmentImage, isEquipmentImage } from "../../data/catalogEquipmentFraming";
+import { removePhotoBackground } from "./removePhotoBackground";
+import { fitCatalogImage } from "../../data/catalogPhotoFraming";
 import { catalogBikeTransform } from "../../data/catalogBikeFraming";
 import { formatProductPrice } from "../../data/products";
 import type { Product } from "../../data/productTypes";
@@ -39,7 +39,6 @@ export function ProductCard({ product, compared = false, compareDisabled = false
     const srcSet = cdnImage ? cardWidths.map((width) => `${cardImageUrl(cdnImage, width)} ${width}w`).join(", ") : undefined;
     const fallback = primaryPhoto?.fallbackImage ?? (image !== cardSource ? image : undefined);
     const url = `/products/${id}`;
-    const fitEquipment = isEquipmentImage(category);
 
     const compareChoice = onCompare && <label className="catalog__compare-choice" data-selected={compared}>
         비교
@@ -51,23 +50,42 @@ export function ProductCard({ product, compared = false, compareDisabled = false
 
     return (
         <li className="catalog__tile">
-            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src} data-equipment={fitEquipment || undefined}>
-                {src ? <img key={src} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={fitEquipment && cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
-                    onLoad={(event) => {
-                        if (fitEquipment) fitEquipmentImage(event.currentTarget, category, id);
-                        else if (primaryPhoto?.preserveForeground) studioPhotoProps(primaryPhoto).onLoad(event);
+            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
+                {src ? <img key={src} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
+                    onLoad={({ currentTarget }) => {
+                        if (primaryPhoto?.preserveForeground && !currentTarget.src.startsWith("data:")) {
+                            let transparent: string | undefined;
+                            try { transparent = removePhotoBackground(currentTarget, true); } catch { /* An external image may disallow pixel access. */ }
+                            if (transparent) {
+                                currentTarget.removeAttribute("srcset");
+                                currentTarget.src = transparent;
+                                return;
+                            }
+                        }
+                        if (!fitCatalogImage(currentTarget, category)) {
+                            const isFallback = currentTarget.getAttribute("src") === fallback;
+                            if (!isFallback && primaryPhoto?.fallbackImage === fallback && fallback?.startsWith(import.meta.env.BASE_URL + "images/")) {
+                                currentTarget.removeAttribute("srcset");
+                                currentTarget.src = fallback;
+                                return;
+                            }
+                            currentTarget.style.transform = catalogBikeTransform(id, isFallback) ?? "scale(.8)";
+                        }
                     }}
-                    data-preparing-photo={primaryPhoto?.preserveForeground ? true : undefined}
                     onError={({ currentTarget }) => {
-                        if (fitEquipment && currentTarget.crossOrigin && !currentTarget.dataset.corsRetry) {
+                        if (currentTarget.crossOrigin && !currentTarget.dataset.corsRetry) {
                             currentTarget.dataset.corsRetry = "true";
                             currentTarget.removeAttribute("crossorigin");
-                            currentTarget.src = src ?? "";
+                            if (fallback && fallback !== src) {
+                                currentTarget.removeAttribute("srcset");
+                                currentTarget.src = fallback;
+                            } else {
+                                currentTarget.src = src ?? "";
+                            }
                             return;
                         }
                         if (!fallback || currentTarget.getAttribute("src") === fallback) return;
                         currentTarget.removeAttribute("srcset");
-                        currentTarget.style.transform = catalogBikeTransform(id, true) ?? "";
                         currentTarget.src = fallback;
                     }} /> : <>제품 이미지<span aria-hidden="true">● ● ●</span></>}
             </Link>

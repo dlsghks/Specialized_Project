@@ -42,6 +42,8 @@
     border: var(--border-width) solid var(--color-text-secondary);
 
     input { flex: 1; min-width: 0; padding-block: .65rem; border: 0; background: transparent; font-size: .9rem; }
+    input:focus-visible { outline: none; }
+    &:focus-within { outline: 2px solid var(--color-text); outline-offset: -2px; }
     button { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; color: var(--color-text); background: transparent; }
 }
 
@@ -107,6 +109,7 @@
 
     > button { display: flex; justify-self: start; gap: .4rem; align-items: center; background: none; border: 0; color: #313131; font-size: .83rem; }
     h3 { font-size: 1.15rem; }
+    .dealer-finder__detail-actions { display: grid; gap: var(--space-8); }
     dl div { display: flex; gap: var(--space-16); padding-block: var(--space-8); border-top: var(--border-width) solid var(--color-border-light); font-size: .85rem; }
     dt { width: 2.5rem; color: #4d4d4d; }
 }
@@ -205,14 +208,88 @@
     .dealer-finder__map-image { transition: none; }
 }
 
-.dealer-finder--page .dealer-finder__layout { grid-template-columns:minmax(18rem, 1fr) minmax(0, 2.25fr); }
-.dealer-finder--page .dealer-finder__panel { padding:clamp(var(--space-16),1.5vw,1.75rem); }
-.dealer-finder--page .dealer-finder__results ul { max-height:24rem; }
-.dealer-finder--page .dealer-finder__results li button { padding:var(--space-16) .65rem; }
-.dealer-finder--page .dealer-finder__detail { gap:var(--space-16); }
+.dealer-finder--page {
+    padding-top: clamp(24px, 1.93vw, 37px);
+
+    .dealer-finder__breadcrumb {
+        margin-bottom: clamp(20px, 1.88vw, 36px);
+        color: var(--color-text-secondary);
+    }
+    > header {
+        display: grid;
+        gap: clamp(12px, .94vw, 18px);
+        margin-bottom: clamp(24px, 2.5vw, 48px);
+    }
+    > header h1 { font-size: var(--type-display-italic-medium); line-height: 1.11; }
+    > header p { margin: 0; font-size: var(--type-body-large); line-height: 30px; }
+
+    .dealer-finder__layout {
+        grid-template-columns: minmax(280px, 35fr) minmax(0, 78fr);
+        gap: var(--grid-gutter);
+    }
+    .dealer-finder__panel {
+        gap: var(--space-12);
+        padding: clamp(16px, 1.67vw, 32px) clamp(16px, 1.67vw, 32px) clamp(20px, 2.08vw, 40px);
+        border-color: var(--color-border);
+        border-radius: 6px;
+    }
+    .dealer-finder__search-row:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-8); }
+    .dealer-finder__search, .dealer-finder__location { min-height: 48px; border: 1px solid var(--color-border); border-radius: 4px; }
+    .dealer-finder__location { align-self: stretch; padding-inline: var(--space-12); font-size: .875rem; }
+    .dealer-finder__filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+
+        button {
+            min-height: 42px;
+            padding: 0 var(--space-8);
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            background: var(--color-background);
+            color: var(--color-text);
+            font-size: .8rem;
+        }
+        button[aria-pressed="true"] { background: var(--color-text); color: var(--color-on-dark); }
+        button:disabled:not([aria-pressed]) { color: var(--color-text-secondary); cursor: default; }
+    }
+    .dealer-finder__intro {
+        display: grid;
+        gap: var(--space-8);
+        margin-top: var(--space-24);
+        padding-inline: clamp(0px, 1.25vw, 24px);
+        h3 { font-size: var(--type-heading-6); }
+        p { color: var(--color-text-secondary); font-size: var(--type-body-small); }
+    }
+    .dealer-finder__action { min-height: 48px; margin-top: 0; }
+    .dealer-finder__results {
+        margin-top: var(--space-16);
+        ul { display: grid; gap: var(--space-8); max-height: 382px; border: 0; }
+        li + li { border: 0; }
+        li button { min-height: 122px; padding: var(--space-16); border: 1px solid var(--color-border); border-radius: 4px; text-align: start; }
+        li button > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+        li button > span:last-child { text-align: end; }
+    }
+    .dealer-finder__detail {
+        gap: 20px;
+        h3 { font-size: var(--type-heading-4); }
+        dl div { min-height: 40px; align-items: center; }
+        dd { min-width: 0; overflow-wrap: anywhere; }
+    }
+    .dealer-finder__detail-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+    .dealer-finder__distance { color: var(--color-text-secondary); }
+    .dealer-finder__map { width: 100%; aspect-ratio: 1248 / 640; border-radius: 6px; }
+
+    @media (max-width: 900px) { .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 480px) {
+        .dealer-finder__results li button { grid-template-columns: auto minmax(0, 1fr); }
+        .dealer-finder__results li button > span:last-child { grid-column: 2; text-align: start; }
+        .dealer-finder__detail-actions { grid-template-columns: minmax(0, 1fr); }
+    }
+}
+
 @media (max-width: 900px) {
-    .dealer-finder__layout,
-    .dealer-finder--page .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }
+    .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 .dealer-finder__search-stack {
@@ -224,9 +301,13 @@
 }
 
 .dealer-finder--home {
-    > header { margin-bottom: clamp(24px, 2.6vw, 52px); }
+    padding-block: clamp(32px, 2.5vw, 48px) clamp(40px, 3.33vw, 64px);
+
+    > header { display: grid; gap: 14px; margin-bottom: clamp(24px, 2.5vw, 48px); }
+    > header h2 { line-height: calc(66 / 56); letter-spacing: -.8px; }
+    > header p { margin: 0; color: var(--color-text-secondary); line-height: 26px; }
     .dealer-finder__layout {
-        grid-template-columns: minmax(270px, .45fr) minmax(0, 1fr);
+        grid-template-columns: minmax(270px, 35fr) minmax(0, 78fr);
         gap: var(--grid-gutter);
     }
     .dealer-finder__panel {
@@ -280,6 +361,8 @@
         &:hover:enabled { background: #860000; }
     }
     .dealer-finder__map { aspect-ratio: 1.95; }
+    .dealer-finder__search input:focus-visible { outline: none; }
+    .dealer-finder__search:focus-within { border-color: var(--color-text-secondary); }
 
     @media (max-width: 760px) {
         .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }
