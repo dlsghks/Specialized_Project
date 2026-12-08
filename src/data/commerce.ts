@@ -32,18 +32,20 @@ export type Order = {
     items: CartItem[];
     shipping: ShippingMethod;
     pickupStore?: string;
+    deliveryNote?: string;
     payment: PaymentMethod;
     totals: Totals;
 };
 
 type Shop = { cart: CartItem[]; orders: Order[] };
-type ShopSnapshot = Shop & { loading: boolean; error: boolean };
+type ShopSnapshot = Shop & { loading: boolean; error: boolean; member?: boolean };
 export type OrderRequest = {
     id: string;
     items: CartItem[];
     singleItem?: boolean;
     shipping: ShippingMethod;
     pickupStore?: string;
+    deliveryNote?: string;
     payment: PaymentMethod;
     coupon: boolean;
     points: number;
@@ -201,7 +203,7 @@ export function useShop(): ShopSnapshot {
     const member = useSyncExternalStore(subscribe, () => activeUid === null ? null : cloud);
     const guest = useSyncExternalStore(subscribe, guestSnapshot);
     return useMemo(() => {
-        if (member) return member;
+        if (member) return { ...member, member: Boolean(activeUid) };
         const { cart, orders } = parseShop(guest);
         return { cart, orders: orders.filter((order) => !order.ownerId), loading: false, error: false };
     }, [member, guest]);
@@ -255,6 +257,18 @@ export function addCartItem(item: CartItem, once = false) {
     });
 }
 
+export function replaceCartItem(previousId: string, item: CartItem) {
+    return updateShop((state) => {
+        const previous = state.cart.find(({ id }) => id === previousId);
+        if (!previous) throw new CartChangedError("장바구니에서 기존 구성을 찾을 수 없어요.");
+        const existing = state.cart.find(({ id }) => id === item.id && id !== previousId);
+        const quantity = previous.quantity + (existing?.quantity ?? 0);
+        if (quantity > maxQuantity) throw new CartChangedError("같은 구성의 최대 주문 수량을 넘었어요.");
+        return { ...state, cart: state.cart.flatMap((line) => line.id === previousId
+            ? [{ ...item, quantity }] : line === existing ? [] : [line]) };
+    });
+}
+
 export function changeCartQuantity(id: string, delta: number) {
     return updateShop((state) => ({
         ...state,
@@ -297,6 +311,7 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
             items,
             shipping: request.shipping,
             ...(request.pickupStore ? { pickupStore: request.pickupStore } : {}),
+            ...(request.shipping === "delivery" && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
             payment: request.payment,
             totals: calculateTotals(items, request.coupon, request.points),
         };

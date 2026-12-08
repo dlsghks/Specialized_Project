@@ -64,7 +64,7 @@ function CommunityGuides() {
 
 export function Community() {
     const [params, setParams] = useSearchParams();
-    const { hash } = useLocation();
+    const { hash, key, state } = useLocation();
     const requestedTab = params.get("tab");
     const tab = requestedTab === "athletes" || requestedTab === "stories" || requestedTab === "store-reviews" || requestedTab === "rider-reviews" ? requestedTab : "all";
     const hero = communityHeroes[tab];
@@ -85,10 +85,13 @@ export function Community() {
     const previousTab = useRef<string>(undefined);
 
     useLayoutEffect(() => {
-        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+        const filterPosition = state?.filterScrollY;
+        if (typeof filterPosition === "number" && Number.isFinite(filterPosition)) {
+            window.scrollTo({ top: filterPosition, behavior: "instant" });
+        } else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
         else if (previousTab.current !== tab) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         previousTab.current = tab;
-    }, [hash, tab]);
+    }, [hash, key, state, tab]);
 
     useLayoutEffect(() => {
         const nav = menu.current;
@@ -130,10 +133,10 @@ export function Community() {
                         <header className="review-list__heading"><h2 id="athlete-list-title">선수</h2><p>스페셜라이즈드와 함께 달리는 선수들을 만나보세요.</p></header>
                         <div className="review-list__toolbar">
                         <div className="review-list__filters"><div role="group" aria-label="선수 종목">
-                            <Link to="?tab=athletes" aria-current={!discipline ? "page" : undefined}>전체</Link>
-                            {athleteGroups.map(group => <Link key={group.id} to={athleteQuery(group.id)} aria-current={discipline?.id === group.id ? "page" : undefined}>{group.label}</Link>)}
+                            <Link to="?tab=athletes" preventScrollReset aria-current={!discipline ? "page" : undefined}>전체</Link>
+                            {athleteGroups.map(group => <Link key={group.id} to={athleteQuery(group.id)} preventScrollReset aria-current={discipline?.id === group.id ? "page" : undefined}>{group.label}</Link>)}
                         </div><div className="review-list__meta"><span className="review-list__count" aria-live="polite">선수 {discipline?.athletes.length ?? athleteCount}명</span>
-                            <SortSelect label="선수 정렬" value={athleteSort} options={[{ value: "default", label: "기본순" }, { value: "name", label: "이름순" }]} onChange={(sort) => setParams(athleteQuery(discipline?.id, sort).slice(1))} />
+                            <SortSelect label="선수 정렬" value={athleteSort} options={[{ value: "default", label: "기본순" }, { value: "name", label: "이름순" }]} onChange={(sort) => setParams(athleteQuery(discipline?.id, sort).slice(1), { state: { filterScrollY: window.scrollY }, preventScrollReset: true })} />
                         </div></div></div>
                         <div className="community-roster">
                         {visibleGroups.map((group) => <AthleteRow key={`${group.id}-${athleteSort}`} group={group} />)}

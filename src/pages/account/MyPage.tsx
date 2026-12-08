@@ -1,3 +1,4 @@
+import { demoCardIssuers, demoCardNumber } from "../../data/demoCards";
 import { saveAccountBooking, useAccountBookings } from "../../data/accountBookings";
 import { Breadcrumbs } from "../../components/ui/Breadcrumbs";
 import { BrowseLink } from "../../components/ui/BrowseLink";
@@ -159,6 +160,15 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         if (!editor || pending) return;
         const form = new FormData(event.currentTarget);
         const fields = Object.fromEntries(editor.fields.map((field) => [field, field === "연락처" ? formatContactPhone(String(form.get(field) ?? "")) : String(form.get(field) ?? "").trim()]));
+        if (editor.list === "payments") {
+            const digits = fields["테스트 카드 번호"].replace(/\D/g, "");
+            if (digits !== demoCardNumber || !demoCardIssuers.includes(fields["카드 종류"])) {
+                setError("카드사를 선택하고 안내된 시연용 번호를 입력해 주세요.");
+                return;
+            }
+            fields["끝 4자리"] = digits.slice(-4);
+            delete fields["테스트 카드 번호"];
+        }
         if (!fields[editor.fields[0]]) { setError("첫 번째 항목을 입력해 주세요."); return; }
         setPending(true);
         setError("");
@@ -351,7 +361,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         const entries = list(name);
         return <>
             <div className="my-account__toolbar"><button className="my-account__button" type="button" onClick={() => edit(title, name, fields)}>{title}</button></div>
-            {name === "payments" && <p className="my-account__muted">포트폴리오용 결제 수단 표시입니다. 카드 전체 번호와 보안코드는 입력하지 않습니다.</p>}
+            {name === "payments" && <p className="my-account__muted">시연용 결제 수단은 선택한 카드사와 테스트 번호의 끝 4자리만 저장해요.</p>}
             {entries.length ? <div className="my-account__details">{entries.map((entry, index) => <article key={entry.id} className="my-account__info">
                 <h3>{entry.title} {index === 0 && <span className="my-account__status">기본</span>}</h3><FieldList fields={entry.fields?.연락처 !== undefined ? { ...entry.fields, 연락처: formatContactPhone(entry.fields.연락처) } : entry.fields} />
                 <div className="my-account__actions">
@@ -479,7 +489,9 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         </div></AccountDialog>}
         {editor && <AccountDialog title={editor.title} onClose={closeModal} variant={editor.fixedId ?? editor.list}><form onSubmit={(event) => void submitEditor(event)}>
             {editor.fields.map((field, index) => <label key={field}>{field}
-                {field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
+                {field === "카드 종류" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""} required><option value="">카드사 선택</option>{demoCardIssuers.map((name) => <option key={name}>{name}</option>)}</select> :
+                    field === "테스트 카드 번호" ? <><input name={field} inputMode="numeric" autoComplete="off" maxLength={19} required /><small>시연용 번호 {demoCardNumber}만 입력해 주세요.</small></> :
+                    field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
                     field === "문의 내용" ? <textarea name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={500} required /> :
                         field === "연락처" ? <PhoneInput name={field} autoComplete="tel" placeholder="010-0000-0000" defaultValue={editor.entry?.fields?.[field]} /> :
                         <input name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={field === "끝 4자리" ? 4 : 120}

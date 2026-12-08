@@ -42,7 +42,9 @@ export const TestRideReservation = () => {
         }).catch(unavailable);
         return () => { active = false; stop?.(); };
     }, []);
-    const preferredStore = location.state?.store?.name;
+    const preferredStore: string | undefined = location.state?.store?.name;
+    const storeKey = (name: string) => name.normalize("NFKC").replace(/\s+/g, "").replace(/^스페셜라이즈드/, "");
+    const preferredId = preferredStore ? testRideStores.find((entry) => storeKey(entry.name) === storeKey(preferredStore))?.id : undefined;
     const requestedModel = new URLSearchParams(location.search).get("model");
     const [service, setService] = useState<TestRideService>(draft?.service ?? "시승 + 피팅");
     const [storeId, setStoreId] = useState(draft?.storeId ?? "");
@@ -69,7 +71,7 @@ export const TestRideReservation = () => {
         .filter((entry) => entry.models.includes(model) && entry.services.includes(service))
         .map((entry) => ({ ...entry, distance: coordinates ? dealerDistanceMeters(coordinates, entry) : undefined }))
         .sort((a, b) => coordinates ? (a.distance ?? Infinity) - (b.distance ?? Infinity)
-            : Number(b.name === preferredStore) - Number(a.name === preferredStore));
+            : Number(b.id === preferredId) - Number(a.id === preferredId));
     const store = availableStores.find(({ id }) => id === storeId);
 
     const findNearby = () => {
@@ -123,6 +125,7 @@ export const TestRideReservation = () => {
     const advance = async () => {
         if (!ready) return;
         if (step !== 3) {
+            if (step === 0 && preferredId && availableStores.some(({ id }) => id === preferredId)) selectStore(preferredId);
             setStep((current) => current + 1);
             window.scrollTo(0, 0);
             return;
@@ -159,7 +162,8 @@ export const TestRideReservation = () => {
         {step===0&&<section><h2>모델 · 사이즈 선택</h2><p>{requestedModel && !aiModel ? "추천 모델의 시승 일정이 등록되지 않았어요. 예약 가능한 다른 모델을 선택해 주세요." : "시승할 모델과 사이즈를 선택해 주세요."}</p><h3>모델 선택</h3><div className="test-ride__models">{models.map(b=><button key={b.id} type="button" aria-pressed={model===b.id} onClick={()=>{if (model !== b.id) { setModel(b.id); setSize(""); selectStore(""); }}}><img src={b.image} alt=""/><strong>{b.name}</strong><span>{model===b.id?"●":"○"}</span></button>)}</div><h3>사이즈 선택</h3><div className="test-ride__sizes">{sizes.map(s=><button key={s.value} type="button" disabled={s.available===false} aria-pressed={size===String(s.value)} onClick={()=>{ if (size !== String(s.value)) { setSize(String(s.value)); selectStore(""); } }}>{s.value}{!s.available&&<small className="test-ride__soldout">품절</small>}</button>)}</div>{bike&&<small className="test-ride__demo-note">일부 사이즈의 품절 상태는 시연용 예시입니다.</small>}{!bike&&<p>먼저 모델을 선택해 주세요.</p>}</section>}
         {step === 1 && <section>
             <h2>시승 가능 매장 선택</h2>
-            <p>{bike?.name} · 사이즈 {size}</p>
+            <p>{bike?.name}{size ? ` · 사이즈 ${size}` : ""}</p>
+            {preferredStore && preferredId && !availableStores.some(({ id }) => id === preferredId) && <p>선택한 모델은 {preferredStore}에 시승 가능 일정이 등록되지 않았어요.</p>}
             <div className="test-ride__store-toolbar">
                 <div className="test-ride__services" aria-label="예약 서비스">{testRideServices.map((value) =>
                     <button type="button" key={value} aria-pressed={service === value} onClick={() => {

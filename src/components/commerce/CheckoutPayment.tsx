@@ -2,6 +2,7 @@ import { OrderDialogClose } from "./OrderDialogClose";
 import { useEffect, useRef, useState } from "react";
 import { CreditCard, Plus } from "lucide-react";
 import { getAccountUser, readAccountList, saveAccountEntry, type AccountEntry } from "../../data/accountActivity";
+import { demoCardIssuers, demoCardNumber } from "../../data/demoCards";
 import type { PaymentMethod } from "../../data/commerce";
 
 export const checkoutBanks = ["국민은행", "신한은행", "우리은행", "하나은행", "농협은행", "기업은행", "카카오뱅크", "토스뱅크"];
@@ -19,6 +20,7 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
     const [uid, setUid] = useState("");
     const [cards, setCards] = useState<AccountEntry[]>([]);
     const [alias, setAlias] = useState("");
+    const [issuer, setIssuer] = useState("");
     const [digits, setDigits] = useState("");
     const [verify, setVerify] = useState(false);
     const [error, setError] = useState("");
@@ -35,7 +37,7 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
     }, []);
 
     const saveCard = () => {
-        const entry: AccountEntry = { id: crypto.randomUUID(), title: alias.trim(), fields: { "별칭": alias.trim(), "카드 종류": "테스트 카드", "끝 4자리": digits } };
+        const entry: AccountEntry = { id: crypto.randomUUID(), title: alias.trim(), fields: { "별칭": alias.trim(), "카드 종류": issuer, "끝 4자리": digits.slice(-4) } };
         try {
             if (uid) saveAccountEntry(uid, "payments", entry);
             setCards((list) => [...list, entry]);
@@ -53,13 +55,13 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
                         <input type="radio" name="checkout-payment" checked={method === option.id} onChange={() => onMethodChange(option.id)} />
                         <span>{option.label}</span><small>{option.guide}</small>
                     </label>
-                    {method === option.id && method === "신용카드" && <div className="order-payment__cards">
+                    {method === option.id && method === "신용카드" && <div className="order-payment__cards" data-checkout-field="payment">
                         {cards.map((card) => <button className="order-button" aria-pressed={cardId === card.id} key={card.id} type="button" onClick={() => onCardChange(card.id)}>
                             <CreditCard size={22} /><span>{card.title}<small>•••• {card.fields?.["끝 4자리"]}</small></span>
                         </button>)}
-                        <button className="order-button" type="button" onClick={() => { setAlias(""); setDigits(""); setVerify(false); setError(""); cardDialog.current?.showModal(); }}><Plus size={16} /> 카드 등록하기</button>
+                        <button className="order-button" type="button" onClick={() => { setAlias(""); setIssuer(""); setDigits(""); setVerify(false); setError(""); cardDialog.current?.showModal(); }}><Plus size={16} /> 카드 등록하기</button>
                     </div>}
-                    {method === option.id && method === "계좌이체" && <button className="order-button order-payment__bank" type="button" onClick={() => bankDialog.current?.showModal()}>{bank || "출금 은행 선택"} ›</button>}
+                    {method === option.id && method === "계좌이체" && <button data-checkout-field="payment" className="order-button order-payment__bank" type="button" onClick={() => bankDialog.current?.showModal()}>{bank || "출금 은행 선택"} ›</button>}
                 </div>)}
             </div>
         </section>
@@ -67,15 +69,16 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
             onKeyDown={(event) => { if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault(); }}>
             <OrderDialogClose onClose={() => cardDialog.current?.close()} />
             <h2>{verify ? "카드 등록 확인" : "카드 등록"}</h2>
-            {verify ? <p>{alias} · 끝 번호 {digits}를 테스트 결제 수단으로 등록합니다.</p> : <>
-                <p>테스트용 별칭과 끝 4자리만 입력해 주세요.</p>
+            {verify ? <p>{alias} · {issuer} · 끝 번호 {digits.slice(-4)}를 테스트 결제 수단으로 등록합니다.</p> : <>
+                <p>시연용 번호 {demoCardNumber}를 입력해 주세요. 실제 카드 정보는 입력하지 마세요.</p>
                 <label className="order-field">카드 별칭<input value={alias} maxLength={24} onChange={(event) => setAlias(event.target.value)} /></label>
-                <label className="order-field">끝 4자리<input value={digits} inputMode="numeric" maxLength={4} onChange={(event) => setDigits(event.target.value.replace(/\D/g, ""))} /></label>
+                <label className="order-field">카드사<select value={issuer} onChange={(event) => setIssuer(event.target.value)}><option value="">선택</option>{demoCardIssuers.map((name) => <option key={name}>{name}</option>)}</select></label>
+                <label className="order-field">테스트 카드 번호<input value={digits} autoComplete="off" inputMode="numeric" maxLength={19} onChange={(event) => setDigits(event.target.value.replace(/\D/g, "").slice(0, 16))} /></label>
             </>}
             {error && <p className="order-error" role="alert">{error}</p>}
             <div className="order-dialog__actions">
                 {verify && <button className="order-button" type="button" onClick={() => setVerify(false)}>이전</button>}
-                <button className="order-button order-button--primary" type="button" disabled={!alias.trim() || digits.length !== 4}
+                <button className="order-button order-button--primary" type="button" disabled={!alias.trim() || !issuer || digits !== demoCardNumber}
                     onClick={() => verify ? saveCard() : setVerify(true)}>{verify ? "등록 완료" : "다음"}</button>
             </div>
         </dialog>

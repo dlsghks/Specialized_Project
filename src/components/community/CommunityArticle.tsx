@@ -25,7 +25,7 @@ function StoryContents({ sections }: { sections: readonly { id: string; name: st
             <nav aria-labelledby="article-contents-title">
                 <h2 id="article-contents-title">목차</h2>
                 {sections.map(({ id, name }) => (
-                    <Link to={`#${id}`} key={id} aria-current={active === id ? "location" : undefined}>
+                    <Link to={`#${id}`} preventScrollReset key={id} aria-current={active === id ? "location" : undefined}>
                         {name}
                     </Link>
                 ))}
