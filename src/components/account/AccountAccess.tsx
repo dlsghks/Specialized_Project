@@ -78,7 +78,8 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
     const reviewDestination = requested ?? (review ? riderReviewPath(review.id) + "#review-comments" : null);
     const productDestination = typeof state?.returnTo === "string" && /^\/products\/[a-zA-Z0-9-]+$/.test(state.returnTo) ? state.returnTo : null;
     const cartDestination = state?.returnTo === "/cart" ? "/cart" : null;
-    const returnTo = reviewDestination ?? productDestination ?? cartDestination ?? "/mypage";
+    const bookingDestination = state?.returnTo === "/dealers/reserve" ? "/dealers/reserve" : null;
+    const returnTo = reviewDestination ?? productDestination ?? cartDestination ?? bookingDestination ?? "/mypage";
 
     const inFlight = useRef(false);
     const [pending, setPending] = useState<"email" | "google" | "reset" | null>(null);
@@ -142,7 +143,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                     // Storage can be unavailable in private or restricted browsers.
                 }
             }
-            navigate(returnTo, { replace: true });
+            navigate(returnTo, { replace: true, state: bookingDestination ? { bookingDraft: state.bookingDraft } : undefined });
         } catch (cause) {
             setError(method === "reset" ? "재설정 이메일을 보내지 못했어요. 다시 시도해 주세요." : authMessage(cause, signup));
         } finally {
