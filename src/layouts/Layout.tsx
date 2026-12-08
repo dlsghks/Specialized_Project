@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation, useMatch } from "react-router-dom";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
@@ -36,14 +36,6 @@ export const Layout = () => {
         };
     }, [isHome]);
 
-    const [showTop, setShowTop] = useState(false);
-
-    useEffect(() => {
-        const update = () => setShowTop(window.scrollY > 400);
-        update();
-        window.addEventListener("scroll", update, { passive: true });
-        return () => window.removeEventListener("scroll", update);
-    }, []);
 
     return (
         <div ref={layoutRef} className={isHome ? "layout layout--home" : "layout"}>
@@ -54,11 +46,6 @@ export const Layout = () => {
             </main>
 
             <Footer />
-            {showTop && <button className="site-scroll-top" type="button" aria-label="맨 위로 이동" title="맨 위로 이동"
-                onClick={() => window.scrollTo({
-                    top: 0,
-                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-                })}><img src={`${import.meta.env.BASE_URL}images/icons/scroll-top.png`} alt="" width={80} height={80} /></button>}
         </div>
     );
 };
