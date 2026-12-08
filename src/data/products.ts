@@ -19,6 +19,7 @@ function tarmacComparisonDetail(model: typeof sLevel, badge: string, subtitle: s
     const specifications = model.specs.map((value, index) => [gradeLabels[index], value] as const);
     return {
         presentation: "premium",
+        preserveStudioBackdrop: model.preserveStudioBackdrop,
         badge, subtitle,
         purchaseUrl: model.url,
         story: {

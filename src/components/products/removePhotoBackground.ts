@@ -136,13 +136,14 @@ export function preparePhoto(image: HTMLImageElement, photo: Pick<ProductPhoto, 
 export function studioPhotoProps(
     photo: Pick<ProductPhoto, "image" | "fallbackImage" | "removeBackground" | "preserveForeground" | "backgroundSeeds">,
     source = photo.image,
+    preserveStudioBackdrop = false,
 ) {
     return {
-        crossOrigin: source.startsWith("https://") ? "anonymous" as const : undefined,
-        "data-preparing-photo": true,
+        crossOrigin: !preserveStudioBackdrop && source.startsWith("https://") ? "anonymous" as const : undefined,
+        "data-preparing-photo": !preserveStudioBackdrop || undefined,
         onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
             const image = event.currentTarget;
-            if (preparePhoto(image, photo)) return;
+            if (!preserveStudioBackdrop && preparePhoto(image, photo)) return;
             delete image.dataset.preparingPhoto;
         },
         onError: (event: SyntheticEvent<HTMLImageElement>) => {
