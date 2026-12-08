@@ -75,7 +75,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     }
 
     const geometryPanel = useRef<HTMLDetailsElement>(null);
-    const premium = [product.name, product.grade, page?.badge].some((value) =>
+    const premium = page?.presentation === "premium" || [product.name, product.grade, page?.badge].some((value) =>
         /^(?:s[-– ]?works|에스웍스)(?:\b|\s|$)/i.test(value ?? "")
     );
     const color = colors[colorIndex];
@@ -148,7 +148,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     return (
         <article className="product-detail" data-line={premium ? "s-works" : "standard"}>
             <ProductGallery key={galleryVersion} name={product.name} subtitle={page?.subtitle ?? product.detail ?? product.category}
-                badge={premium ? "S-Works" : page?.badge ?? product.category}
+                badge={page?.badge ?? (premium ? "S-Works" : product.category)}
                 category={premium || !page?.badge ? undefined : [product.category, product.model].filter(Boolean).join(" / ")}
                 colorName={color?.name} gallery={gallery}
                 actions={<>
