@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useMatch } from "react-router-dom";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { ArrowUp } from "lucide-react";
 
 export const Layout = () => {
     const { pathname, search, hash } = useLocation();
@@ -59,7 +58,7 @@ export const Layout = () => {
                 onClick={() => window.scrollTo({
                     top: 0,
                     behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-                })}><ArrowUp size={20} aria-hidden="true" /></button>}
+                })}><img src={`${import.meta.env.BASE_URL}images/icons/scroll-top.png`} alt="" width={80} height={80} /></button>}
         </div>
     );
 };

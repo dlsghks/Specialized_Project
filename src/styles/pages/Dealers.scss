@@ -382,3 +382,10 @@
     box-shadow: 0 2px 5px #0004;
     pointer-events: none;
 }
+
+
+.dealer-finder .dealer-finder__accuracy {
+    color: var(--color-text-secondary);
+    font-size: .75rem;
+    line-height: 1.5;
+}

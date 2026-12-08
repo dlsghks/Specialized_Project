@@ -267,7 +267,7 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "", i
                     {!selected && filter !== "전체" && <p className="dealer-finder__distance">{filter === "연락처 있음"
                         ? "연락처가 등록된 매장만 표시합니다." : "시승·피팅 필터는 사이트에 등록된 시연용 매장 정보를 기준으로 표시합니다."}</p>}
                     {!selected && places.length > 0 && visiblePlaces.length === 0 && <p role="status">선택한 필터에 해당하는 매장이 없어요.</p>}
-                    {origin && <p className="dealer-finder__distance">{approximate ? "정확도가 낮아 기기가 알려준 대략적인 위치로 검색했어요. " : "지도에서 내 위치를 확인하세요. "}브라우저 위치 오차 약 {formatDealerDistance(origin.accuracy)}</p>}
+                    {origin && <p className="dealer-finder__accuracy">{approximate ? "정확도가 낮아 기기가 알려준 대략적인 위치로 검색했어요. " : "지도에서 내 위치를 확인하세요. "}브라우저 위치 오차 약 {formatDealerDistance(origin.accuracy)}</p>}
                     {!selected && visiblePlaces.length > 0 && <div className="dealer-finder__results"><h3>{approximate ? "대략적인 위치 주변 매장" : nearby ? "가까운 매장" : "검색 결과"} {visiblePlaces.length}곳</h3>{nearby && <p className="dealer-finder__distance">{approximate ? "추정 위치" : "현재 위치"} 기준 · 직선거리 가까운 순</p>}<ul>{visiblePlaces.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{nearby ? index + 1 : "•"}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? formatDealerDistance(Number(place.distance)) + " · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
                     {linkedStore && !selected && <div className="dealer-finder__detail">
                         <h3>{linkedStore}</h3>
