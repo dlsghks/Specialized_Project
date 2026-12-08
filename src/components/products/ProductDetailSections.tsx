@@ -30,6 +30,17 @@ const purchaseChecks: Readonly<Partial<Record<string, readonly [string, string]>
 export function ProductDetailSections({ product, page = {}, detailsUrl, size, geometryPanel }: ProductDetailSectionsProps) {
     const { intro, story, features, highlights, specifications, geometry, manual, grades, frames, reviews } = page;
     const specsPanel = useRef<HTMLDetailsElement>(null);
+    const recordedSpecs = new Map<string, string>([["분류", product.category]]);
+    const subtitle = page.subtitle ?? product.detail;
+    if (subtitle) recordedSpecs.set("제품 정보", subtitle);
+    for (const [label, value] of highlights ?? []) recordedSpecs.set(label, value);
+    for (const [label, values] of Object.entries(product.filters ?? {})) {
+        if (values.length && !recordedSpecs.has(label)) recordedSpecs.set(label, values.join(" · "));
+    }
+    const options = page.sizes ?? page.colors?.flatMap((color) => color.sizes ?? []);
+    if (options?.length) recordedSpecs.set("사이즈", [...new Set(options.map(({ value }) => value))].join(" · "));
+    const specRows = specifications?.length ? specifications : [...recordedSpecs];
+    const hasSpecRows = !!specifications?.length || recordedSpecs.size > 1;
     const hasSpecifications = specifications?.length || geometry?.rows.length || manual;
     const matchingReviews = getRiderReviews().filter((review) => review.productId === product.id).slice(0, 2);
     const related = product.id === "4223511" ? products.find(({ id }) => id === "4223512") : undefined;
@@ -40,7 +51,8 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
     const showSpecifications = () => {
         if (!specsPanel.current) return;
         specsPanel.current.open = true;
-        specsPanel.current.scrollIntoView();
+        specsPanel.current.querySelector("summary")?.focus({ preventScroll: true });
+        specsPanel.current.scrollIntoView({ block: "start" });
     };
 
     return (
@@ -81,21 +93,22 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, ge
                 </section>
             )}
 
-            {(!!highlights?.length || hasSpecifications) && (
+            {(hasSpecRows || hasSpecifications) && (
                 <section className="product-specs" aria-labelledby="product-specs-title">
                     <div className="product-specs__heading">
                         <h2 id="product-specs-title">한눈에 보는 주요 스펙</h2>
-                        {!!specifications?.length && <button type="button" onClick={showSpecifications}>전체 스펙 보기</button>}
+                        {hasSpecRows && <button type="button" onClick={showSpecifications}>전체 스펙 보기</button>}
                     </div>
                     {!!highlights?.length && (
                         <dl className="product-specs__grid">
                             {highlights.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                         </dl>
                     )}
-                    {!!specifications?.length && (
+                    {hasSpecRows && (
                         <details ref={specsPanel} open>
-                            <summary>상세 스펙</summary>
-                            <dl className="product-detail__rows">{specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                            <summary>{specifications?.length ? "상세 스펙" : "등록된 상품 정보"}</summary>
+                            <dl className="product-detail__rows">{specRows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                            {!specifications?.length && detailsUrl && <a className="product-specs__source" href={detailsUrl} target="_blank" rel="noreferrer">제조사 상세 스펙 확인</a>}
                         </details>
                     )}
                     {!!geometry?.rows.length && (

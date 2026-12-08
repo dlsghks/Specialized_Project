@@ -72,7 +72,7 @@ export function ProductCard({ product, compared = false, compareDisabled = false
                     onLoad={({ currentTarget }) => {
                         if (primaryPhoto?.preserveForeground && !currentTarget.src.startsWith("data:")) {
                             let transparent: string | undefined;
-                            try { transparent = removePhotoBackground(currentTarget, true); } catch { /* An external image may disallow pixel access. */ }
+                            try { transparent = removePhotoBackground(currentTarget, true, primaryPhoto.backgroundSeeds); } catch { /* An external image may disallow pixel access. */ }
                             if (transparent) {
                                 currentTarget.removeAttribute("srcset");
                                 currentTarget.src = transparent;

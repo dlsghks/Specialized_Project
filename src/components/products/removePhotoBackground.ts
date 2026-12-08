@@ -1,8 +1,8 @@
 import type { SyntheticEvent } from "react";
-import type { ProductPhoto } from "../../data/productTypes";
+import type { PhotoBackgroundSeed, ProductPhoto } from "../../data/productTypes";
 
 // Sample the studio backdrop and unblend the antialiased foreground edges.
-export function removePhotoBackground(image: HTMLImageElement, preserveForeground = false): string | undefined {
+export function removePhotoBackground(image: HTMLImageElement, preserveForeground = false, backgroundSeeds: readonly PhotoBackgroundSeed[] = []): string | undefined {
     const canvas = document.createElement("canvas");
     const { naturalWidth: width, naturalHeight: height } = image;
     canvas.width = width;
@@ -43,6 +43,7 @@ export function removePhotoBackground(image: HTMLImageElement, preserveForegroun
         };
         for (let x = 0; x < width; x++) { visit(x); visit((height - 1) * width + x); }
         for (let y = 0; y < height; y++) { visit(y * width); visit(y * width + width - 1); }
+        for (const [x, y] of backgroundSeeds) visit(Math.floor(y * height) * width + Math.floor(x * width));
         while (head < tail) {
             const p = queue[head++];
             if (p % width > 0) visit(p - 1);
@@ -71,14 +72,14 @@ export function removePhotoBackground(image: HTMLImageElement, preserveForegroun
     return canvas.toDataURL("image/webp", 0.94);
 }
 
-export function studioPhotoProps(photo: Pick<ProductPhoto, "image" | "fallbackImage" | "removeBackground" | "preserveForeground">) {
+export function studioPhotoProps(photo: Pick<ProductPhoto, "image" | "fallbackImage" | "removeBackground" | "preserveForeground" | "backgroundSeeds">) {
     return {
         crossOrigin: photo.removeBackground && photo.image.startsWith("https://") ? "anonymous" as const : undefined,
         "data-preparing-photo": photo.removeBackground || undefined,
         onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
             const image = event.currentTarget;
             if (!image.src.startsWith("data:") && image.dataset.preparingPhoto === "true") {
-                const transparent = removePhotoBackground(image, photo.preserveForeground);
+                const transparent = removePhotoBackground(image, photo.preserveForeground, photo.backgroundSeeds);
                 if (transparent) {
                     image.src = transparent;
                     return;
