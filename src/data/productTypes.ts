@@ -11,6 +11,7 @@ type ProductGrade = { productId: string; name: string; price: number; image: str
 type ProductFrame = { name: string; detail: string; price: number; image: string; url: string };
 
 export type ProductDetailData = {
+    presentation?: "premium";
     officialPriceReference?: boolean;
     badge?: string;
     subtitle?: string;
