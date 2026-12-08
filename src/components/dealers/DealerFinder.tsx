@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, LocateFixed, Minus, Plus, Search, Store } from "lucide-react";
+import { Breadcrumbs } from "../ui/Breadcrumbs";
 import "../../styles/pages/Dealers.scss";
 
 type Place = { id: string; place_name: string; address_name: string; road_address_name: string; phone: string; x: string; y: string; distance: string; place_url: string };
@@ -52,7 +53,8 @@ export function DealerFinder({ home = false, onSelectStore }: { home?: boolean; 
     const request = useRef(0);
     const headingId = home ? "home-dealers-heading" : "dealers-heading";
     const Heading = home ? "h2" : "h1";
-    const PanelHeading = home ? "h3" : "h2";
+    const standalone = !home && !onSelectStore;
+    const showSearchPanel = home || standalone;
 
     const choose = useCallback((place: Place) => {
         setSelected(place);
@@ -155,40 +157,42 @@ export function DealerFinder({ home = false, onSelectStore }: { home?: boolean; 
 
     return (
         <section className={home ? "dealer-finder dealer-finder--home" : onSelectStore ? "dealer-finder" : "dealer-finder dealer-finder--page"} aria-labelledby={headingId}>
-            <header><Heading id={headingId}>{onSelectStore ? "수령 매장 찾기" : "FIND A STORE"}</Heading>{!onSelectStore && <p>가까운 매장에서 직접 타 보고 결정하세요.</p>}</header>
+            {standalone && <Breadcrumbs className="dealer-finder__breadcrumb" items={[{ label: "대리점 찾기" }]} />}
+            <header><Heading id={headingId}>{onSelectStore ? "수령 매장 찾기" : "FIND A STORE"}</Heading>{!onSelectStore && <p>{standalone ? "대리점 찾기" : "가까운 매장에서 직접 타 보고 결정하세요."}</p>}</header>
             <div className="dealer-finder__layout">
                 <div className="dealer-finder__panel">
-                    {!home && <PanelHeading>대리점 찾기</PanelHeading>}
-                    <div className={home ? "dealer-finder__search-row" : "dealer-finder__search-stack"}>
-                        <form className="dealer-finder__search" id={home ? "home-dealer-search" : undefined} onSubmit={search}>
+                    {!showSearchPanel && <h2>대리점 찾기</h2>}
+                    <div className={showSearchPanel ? "dealer-finder__search-row" : "dealer-finder__search-stack"} hidden={standalone && Boolean(selected)}>
+                        <form className="dealer-finder__search" id={home ? "home-dealer-search" : standalone ? "dealer-page-search" : undefined} onSubmit={search}>
                             <Search size={17} aria-hidden="true" />
                             <input aria-label="지역 또는 매장명" placeholder="지역 · 매장명 검색" value={query} onChange={(event) => setQuery(event.target.value)} />
-                            {!home && <button type="submit" disabled={!ready} aria-label="매장 검색"><ArrowRight size={18} /></button>}
+                            {!showSearchPanel && <button type="submit" disabled={!ready} aria-label="매장 검색"><ArrowRight size={18} /></button>}
                         </form>
-                        <button className="dealer-finder__location" type="button" disabled={!ready} onClick={findNearby}>{home ? "내 위치로 찾기" : <><LocateFixed size={17} /> 내 주변 매장 보기</>}</button>
+                        <button className="dealer-finder__location" type="button" disabled={!ready} onClick={findNearby}>{showSearchPanel ? "내 위치로 찾기" : <><LocateFixed size={17} /> 내 주변 매장 보기</>}</button>
                     </div>
-                    {home && <div className="dealer-finder__filters" role="group" aria-label="매장 검색 필터">
+                    {showSearchPanel && !(standalone && selected) && <div className="dealer-finder__filters" role="group" aria-label="매장 검색 필터">
                         <button type="button" aria-pressed="true" onClick={() => lookup(query.trim())} disabled={!ready}>전체</button>
                         {["시승 가능", "피팅 가능", "지금 영업 중"].map((label) => (
                             <button key={label} type="button" disabled title="카카오맵 검색에서 제공하지 않는 정보예요.">{label}</button>
                         ))}
                     </div>}
-                    {home && !selected && places.length === 0 && <div className="dealer-finder__intro">
+                    {showSearchPanel && !selected && places.length === 0 && <div className="dealer-finder__intro">
                         <h3>지역이나 매장명을 입력해 주세요.</h3>
                         <p>가까운 매장의 위치를 검색하고 매장 상세 정보를 확인할 수 있어요.</p>
                     </div>}
-                    {message && (!home || message !== "지역 또는 매장명을 검색해 주세요.") && <p className="dealer-finder__message" role="status">{message}</p>}
-                    {home && !selected && <button className="dealer-finder__action dealer-finder__action--red" type="submit" form="home-dealer-search" disabled={!ready}>대리점 찾기</button>}
+                    {message && (!showSearchPanel || message !== "지역 또는 매장명을 검색해 주세요.") && <p className="dealer-finder__message" role="status">{message}</p>}
+                    {showSearchPanel && !selected && (home || places.length === 0) && <button className="dealer-finder__action dealer-finder__action--red" type="submit" form={home ? "home-dealer-search" : "dealer-page-search"} disabled={!ready}>대리점 찾기</button>}
                     {!selected && places.length > 0 && <div className="dealer-finder__results"><h3>검색 결과 {places.length}곳</h3><ul>{places.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{index + 1}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? (Number(place.distance) / 1000).toFixed(1) + " km · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
                     {selected && <div className="dealer-finder__detail">
                         <button type="button" onClick={() => setSelected(null)}><ArrowLeft size={15} /> 매장 목록</button>
                         <h3>{selected.place_name}</h3>
+                        {standalone && nearby && selected.distance && <p className="dealer-finder__distance">현재 위치에서 {(Number(selected.distance) / 1000).toFixed(1)} km</p>}
                         <dl><div><dt>주소</dt><dd>{selected.road_address_name || selected.address_name}</dd></div>{selected.phone && <div><dt>전화</dt><dd>{selected.phone}</dd></div>}</dl>
-                        <a className="dealer-finder__action dealer-finder__action--red" href={"https://map.kakao.com/link/to/" + encodeURIComponent(selected.place_name) + "," + selected.y + "," + selected.x} target="_blank" rel="noreferrer">길 찾기 <ArrowRight size={16} /></a>
-                        {onSelectStore ? <button type="button" className="dealer-finder__action dealer-finder__action--red" onClick={() => onSelectStore(selected.place_name)}>이 매장 선택 <ArrowRight size={16} /></button> : <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: selected.place_name, address: selected.road_address_name || selected.address_name } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>}
+                        <div className="dealer-finder__detail-actions"><a className="dealer-finder__action" href={"https://map.kakao.com/link/to/" + encodeURIComponent(selected.place_name) + "," + selected.y + "," + selected.x} target="_blank" rel="noreferrer">길 찾기 <ArrowRight size={16} /></a>
+                        {onSelectStore ? <button type="button" className="dealer-finder__action dealer-finder__action--red" onClick={() => onSelectStore(selected.place_name)}>이 매장 선택 <ArrowRight size={16} /></button> : <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: selected.place_name, address: selected.road_address_name || selected.address_name } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>}</div>
                         <a href={selected.place_url} target="_blank" rel="noreferrer">카카오맵 상세보기</a>
                     </div>}
-                    {!home && !selected && places.length === 0 && <button className="dealer-finder__action" type="button" disabled={!ready} onClick={() => lookup("")}><Store size={16} /> 대리점 찾기 <ArrowRight size={16} /></button>}
+                    {!showSearchPanel && !selected && places.length === 0 && <button className="dealer-finder__action" type="button" disabled={!ready} onClick={() => lookup("")}><Store size={16} /> 대리점 찾기 <ArrowRight size={16} /></button>}
                     {(!home || places.length > 0) && <p className="dealer-finder__note">카카오맵 장소 검색 결과이며 공식 대리점 여부는 방문 전 확인해 주세요.</p>}
                 </div>
                 <div className="dealer-finder__map" role="group" aria-label="카카오맵 매장 지도">
