@@ -100,6 +100,7 @@ export const grades = [
     },
     {
         productId: "4293534",
+        preserveStudioBackdrop: true,
         name: "Tarmac SL9 S-Level",
         price: 13_500_000,
         image: photo("s-level"),
@@ -108,6 +109,7 @@ export const grades = [
     },
     {
         productId: "4293529",
+        preserveStudioBackdrop: true,
         name: "Tarmac SL9 Comp",
         price: 5_900_000,
         image: photo("comp"),
