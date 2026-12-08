@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, LocateFixed, Minus, Plus, Search, Store } from "lucide-react";
 import { dealerDistanceMeters, formatDealerDistance } from "../../utils/dealerDistance";
+import { testRideStores } from "../../data/testRideStores";
 import { Breadcrumbs } from "../ui/Breadcrumbs";
 import "../../styles/pages/Dealers.scss";
 
@@ -41,6 +42,8 @@ function loadMaps(): Promise<Maps> {
 }
 
 const normalizeStoreName = (value: string) => value.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+const dealerFilters = ["전체", "시승 가능", "피팅 가능", "연락처 있음"] as const;
+type DealerFilter = typeof dealerFilters[number];
 const storeNameWithoutBrand = (value: string) => normalizeStoreName(value).replace(/^스페셜라이즈드/, "");
 
 export function DealerFinder({ home = false, onSelectStore, initialStore = "" }: {
@@ -52,6 +55,8 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "" }:
     const [selected, setSelected] = useState<Place | null>(null);
     const [message, setMessage] = useState("지도를 불러오는 중이에요.");
     const [ready, setReady] = useState(false);
+    const [filter, setFilter] = useState<DealerFilter>("전체");
+    const [searched, setSearched] = useState(false);
     const [nearby, setNearby] = useState(false);
     const container = useRef<HTMLDivElement>(null);
     const map = useRef<MapInstance | null>(null);
@@ -62,6 +67,14 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "" }:
     const Heading = home ? "h2" : "h1";
     const standalone = !home && !onSelectStore;
     const showSearchPanel = home || standalone;
+
+    const visiblePlaces = useMemo(() => {
+        if (filter === "전체") return places;
+        if (filter === "연락처 있음") return places.filter(({ phone }) => Boolean(phone?.trim()));
+        const service = filter === "시승 가능" ? "시승" : "피팅";
+        return places.filter(({ place_name }) => testRideStores.some((store) =>
+            storeNameWithoutBrand(store.name) === storeNameWithoutBrand(place_name) && store.services.includes(service)));
+    }, [places, filter]);
 
     const choose = useCallback((place: Place) => {
         setSelected(place);
@@ -104,7 +117,7 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "" }:
         if (!maps || !instance) return;
         overlays.current.forEach((overlay) => overlay.setMap(null));
         const bounds = new maps.LatLngBounds();
-        overlays.current = places.map((place, index) => {
+        overlays.current = visiblePlaces.map((place, index) => {
             const position = new maps.LatLng(Number(place.y), Number(place.x));
             bounds.extend(position);
             const button = document.createElement("button");
@@ -118,10 +131,10 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "" }:
             overlay.setMap(instance);
             return overlay;
         });
-        if (places.length > 1) instance.setBounds(bounds);
-        else if (places.length === 1) instance.panTo(new maps.LatLng(Number(places[0].y), Number(places[0].x)));
+        if (visiblePlaces.length > 1) instance.setBounds(bounds);
+        else if (visiblePlaces.length === 1) instance.panTo(new maps.LatLng(Number(visiblePlaces[0].y), Number(visiblePlaces[0].x)));
         return () => { overlays.current.forEach((overlay) => overlay.setMap(null)); overlays.current = []; };
-    }, [places, choose]);
+    }, [visiblePlaces, choose]);
 
     const lookup = useCallback((term: string, coordinates?: GeolocationCoordinates, openStore = false) => {
         const maps = sdk.current;
@@ -129,6 +142,8 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "" }:
         const token = ++request.current;
         const location = coordinates && new maps.LatLng(coordinates.latitude, coordinates.longitude);
         setSelected(null);
+        setSearched(true);
+        if (openStore) setFilter("전체");
         if (!openStore) setLinkedStore("");
         setNearby(Boolean(coordinates));
         setPlaces([]);
@@ -195,18 +210,23 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "" }:
                         <button className="dealer-finder__location" type="button" disabled={!ready} onClick={findNearby}>{showSearchPanel ? "내 위치로 찾기" : <><LocateFixed size={17} /> 내 주변 매장 보기</>}</button>
                     </div>
                     {showSearchPanel && !(standalone && selected) && <div className="dealer-finder__filters" role="group" aria-label="매장 검색 필터">
-                        <button type="button" aria-pressed="true" onClick={() => lookup(query.trim())} disabled={!ready}>전체</button>
-                        {["시승 가능", "피팅 가능", "지금 영업 중"].map((label) => (
-                            <button key={label} type="button" disabled title="카카오맵 검색에서 제공하지 않는 정보예요.">{label}</button>
-                        ))}
+                        {dealerFilters.map((label) => <button key={label} type="button" aria-pressed={filter === label}
+                            disabled={!ready} onClick={() => {
+                                setFilter(label);
+                                setSelected(null);
+                                if (!searched) lookup(query.trim());
+                            }}>{label}</button>)}
                     </div>}
-                    {showSearchPanel && !selected && !linkedStore && places.length === 0 && <div className="dealer-finder__intro">
+                    {showSearchPanel && !searched && !selected && !linkedStore && <div className="dealer-finder__intro">
                         <h3>지역이나 매장명을 입력해 주세요.</h3>
                         <p>가까운 매장의 위치를 검색하고 매장 상세 정보를 확인할 수 있어요.</p>
                     </div>}
                     {message && (!showSearchPanel || message !== "지역 또는 매장명을 검색해 주세요.") && <p className="dealer-finder__message" role="status">{message}</p>}
                     {showSearchPanel && !selected && (home || places.length === 0) && <button className="dealer-finder__action dealer-finder__action--red" type="submit" form={home ? "home-dealer-search" : "dealer-page-search"} disabled={!ready}>대리점 찾기</button>}
-                    {!selected && places.length > 0 && <div className="dealer-finder__results"><h3>{nearby ? "가까운 매장" : "검색 결과"} {places.length}곳</h3>{nearby && <p className="dealer-finder__distance">현재 위치 기준 · 직선거리 가까운 순</p>}<ul>{places.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{index + 1}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? formatDealerDistance(Number(place.distance)) + " · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
+                    {!selected && filter !== "전체" && <p className="dealer-finder__distance">{filter === "연락처 있음"
+                        ? "연락처가 등록된 매장만 표시합니다." : "시승·피팅 필터는 사이트에 등록된 시연용 매장 정보를 기준으로 표시합니다."}</p>}
+                    {!selected && places.length > 0 && visiblePlaces.length === 0 && <p role="status">선택한 필터에 해당하는 매장이 없어요.</p>}
+                    {!selected && visiblePlaces.length > 0 && <div className="dealer-finder__results"><h3>{nearby ? "가까운 매장" : "검색 결과"} {visiblePlaces.length}곳</h3>{nearby && <p className="dealer-finder__distance">현재 위치 기준 · 직선거리 가까운 순</p>}<ul>{visiblePlaces.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{index + 1}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? formatDealerDistance(Number(place.distance)) + " · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
                     {linkedStore && !selected && <div className="dealer-finder__detail">
                         <h3>{linkedStore}</h3>
                         <div className="dealer-finder__detail-actions">
