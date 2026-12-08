@@ -47,8 +47,8 @@ const dealerFilters = ["전체", "시승 가능", "피팅 가능", "연락처 �
 type DealerFilter = typeof dealerFilters[number];
 const storeNameWithoutBrand = (value: string) => normalizeStoreName(value).replace(/^스페셜라이즈드/, "");
 
-export function DealerFinder({ home = false, onSelectStore, initialStore = "" }: {
-    home?: boolean; onSelectStore?: (name: string) => void; initialStore?: string;
+export function DealerFinder({ home = false, onSelectStore, initialStore = "", initialAddress = "" }: {
+    home?: boolean; onSelectStore?: (name: string) => void; initialStore?: string; initialAddress?: string;
 }) {
     const [query, setQuery] = useState(initialStore);
     const [linkedStore, setLinkedStore] = useState(initialStore);
@@ -271,9 +271,10 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "" }:
                     {!selected && visiblePlaces.length > 0 && <div className="dealer-finder__results"><h3>{approximate ? "대략적인 위치 주변 매장" : nearby ? "가까운 매장" : "검색 결과"} {visiblePlaces.length}곳</h3>{nearby && <p className="dealer-finder__distance">{approximate ? "추정 위치" : "현재 위치"} 기준 · 직선거리 가까운 순</p>}<ul>{visiblePlaces.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{nearby ? index + 1 : "•"}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? formatDealerDistance(Number(place.distance)) + " · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
                     {linkedStore && !selected && <div className="dealer-finder__detail">
                         <h3>{linkedStore}</h3>
+                        {initialAddress && <p>{initialAddress}</p>}
                         <div className="dealer-finder__detail-actions">
-                            <a className="dealer-finder__action" href={`https://map.kakao.com/link/search/${encodeURIComponent(linkedStore)}`} target="_blank" rel="noreferrer">카카오맵에서 길 찾기 <ArrowRight size={16} /></a>
-                            <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: linkedStore } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>
+                            <a className="dealer-finder__action" href={`https://map.kakao.com/link/search/${encodeURIComponent(initialAddress || linkedStore)}`} target="_blank" rel="noreferrer">카카오맵에서 길 찾기 <ArrowRight size={16} /></a>
+                            <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: linkedStore, address: initialAddress } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>
                         </div>
                     </div>}
                     {selected && <div className="dealer-finder__detail">

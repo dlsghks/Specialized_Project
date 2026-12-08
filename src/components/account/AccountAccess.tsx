@@ -258,6 +258,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                         </>}
                     </>}
                 </div>
+                {signup && !resetMode && <p className="account-access__switch">회원으로 주문하면 주문 내역을 계정에서 확인하고, 결제 시 시연용 쿠폰과 포인트를 사용할 수 있어요.</p>}
                 <p className="account-access__switch">
                     {resetMode ? <button type="button" className="account-access__text-button" disabled={pending !== null}
                         onClick={() => { setNotice(""); setError(""); setResetMode(false); }}>로그인으로 돌아가기</button> : <>
