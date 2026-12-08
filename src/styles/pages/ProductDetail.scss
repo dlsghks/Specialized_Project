@@ -756,10 +756,3 @@
     font-size: .8rem;
     color: var(--color-text-secondary);
 }
-
-
-.product-gallery__image[data-studio-backdrop="true"],
-.product-detail__dialog-photo[data-studio-backdrop="true"],
-.product-grades img[data-studio-backdrop="true"] {
-    background: #f1f1f1;
-}
