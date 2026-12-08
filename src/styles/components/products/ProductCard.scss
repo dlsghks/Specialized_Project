@@ -17,7 +17,7 @@
     span { position: absolute; bottom: .5rem; color: #aaa; font-size: .55rem; }
     span::first-letter { color: var(--color-text-secondary); }
     &[data-image="true"] { background: var(--color-background-light); }
-    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scale(.86); }
 }
 
 .catalog__tile {
