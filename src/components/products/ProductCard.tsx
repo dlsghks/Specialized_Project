@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { removePhotoBackground } from "./removePhotoBackground";
+import { preparePhoto } from "./removePhotoBackground";
 import { fitCatalogImage } from "../../data/catalogPhotoFraming";
 import { formatProductPrice } from "../../data/products";
 import type { Product } from "../../data/productTypes";
@@ -70,26 +70,22 @@ export function ProductCard({ product, compared = false, compareDisabled = false
             <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
                 {src ? <img key={src} ref={photo} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async"
                     onLoad={({ currentTarget }) => {
-                        if (primaryPhoto?.preserveForeground && !currentTarget.src.startsWith("data:")) {
-                            let transparent: string | undefined;
-                            try { transparent = removePhotoBackground(currentTarget, true, primaryPhoto.backgroundSeeds); } catch { /* An external image may disallow pixel access. */ }
-                            if (transparent) {
-                                currentTarget.removeAttribute("srcset");
-                                currentTarget.src = transparent;
-                                return;
-                            }
-                        }
+                        if (preparePhoto(currentTarget, primaryPhoto)) return;
                         fitCatalogImage(currentTarget, category);
                     }}
                     onError={({ currentTarget }) => {
-                        if (currentTarget.crossOrigin && !currentTarget.dataset.corsRetry) {
-                            currentTarget.dataset.corsRetry = "true";
+                        if (currentTarget.crossOrigin && !currentTarget.dataset.photoWithoutCors) {
+                            currentTarget.dataset.photoWithoutCors = "true";
                             currentTarget.removeAttribute("crossorigin");
                             currentTarget.removeAttribute("srcset");
                             currentTarget.src = src;
                             return;
                         }
-                        if (!fallback || currentTarget.getAttribute("src") === fallback) return;
+                        if (!fallback || currentTarget.getAttribute("src") === fallback) {
+                            currentTarget.dataset.photoUnavailable = "true";
+                            return;
+                        }
+                        if (!fallback.startsWith("https://")) delete currentTarget.dataset.photoWithoutCors;
                         currentTarget.removeAttribute("srcset");
                         currentTarget.src = fallback;
                     }} /> : <>제품 이미지<span aria-hidden="true">● ● ●</span></>}
