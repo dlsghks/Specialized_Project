@@ -7,7 +7,7 @@ export type ProductSize = number | string;
 type SizeOption = { value: ProductSize; available?: boolean };
 type Spec = readonly [label: string, value: string];
 type ProductFeature = { title: string; text: string; image: string };
-type ProductGrade = { name: string; price: number; image: string; specs: readonly string[]; url?: string };
+type ProductGrade = { productId: string; name: string; price: number; image: string; specs: readonly string[]; url?: string };
 type ProductFrame = { name: string; detail: string; price: number; image: string; url: string };
 
 export type ProductDetailData = {
