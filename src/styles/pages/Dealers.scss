@@ -368,3 +368,17 @@
         .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }
     }
 }
+
+.dealer-finder__origin-marker {
+    display: inline-block;
+    padding: 4px 9px;
+    border: 2px solid white;
+    border-radius: 999px;
+    background: #1757b8;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px #0004;
+    pointer-events: none;
+}
