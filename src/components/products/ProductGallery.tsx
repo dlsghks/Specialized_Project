@@ -1,6 +1,6 @@
 import { CarouselArrow } from "../ui/CarouselArrow";
 import { useHorizontalSwipe } from "../../hooks/useHorizontalSwipe";
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 import { photoFramingStyle } from "../../data/photoFraming";
 import { studioPhotoProps } from "./removePhotoBackground";
@@ -10,11 +10,13 @@ type ProductGalleryProps = {
     name: string;
     subtitle: string;
     badge?: string;
+    category?: string;
+    actions?: ReactNode;
     colorName?: string;
     gallery: readonly ProductPhoto[];
 };
 
-export function ProductGallery({ name, subtitle, badge, colorName, gallery }: ProductGalleryProps) {
+export function ProductGallery({ name, subtitle, badge, category, actions, colorName, gallery }: ProductGalleryProps) {
     const [{ view, direction, previousView }, setGallery] = useState({
         view: 0, direction: 0, previousView: null as number | null,
     });
@@ -86,10 +88,12 @@ export function ProductGallery({ name, subtitle, badge, colorName, gallery }: Pr
         <div className="product-detail__hero">
             <section className="product-gallery" aria-label="상품 이미지">
                 <header className="product-gallery__heading">
-                    {badge && <span>{badge}</span>}
+                    {badge && <div className="product-gallery__eyebrow">{category && <span>{category}</span>}<strong>{badge}</strong></div>}
                     <h1 id="product-name">{name}</h1>
                     <p>{subtitle}</p>
                 </header>
+
+                {actions && <div className="product-gallery__actions">{actions}</div>}
 
                 {selected && <>
                     <div className="product-gallery__image" data-swipe={hasMultipleViews} data-direction={direction}

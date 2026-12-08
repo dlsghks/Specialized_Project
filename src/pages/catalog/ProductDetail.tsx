@@ -1,3 +1,4 @@
+import { Heart, Share } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CartAddedDrawer } from "../../components/commerce/CartAddedDrawer";
@@ -7,6 +8,7 @@ import { getAccountUser, readAccountList, saveAccountEntry, writeAccountList } f
 import { addCartItem, type CartItem } from "../../data/commerce";
 import { frameColorGallery } from "../../data/productColorFraming";
 import { bikes, formatProductPrice, products } from "../../data/products";
+import { showcaseProductIds } from "../../data/showcaseProducts";
 import { productDetailPage } from "../../data/verifiedProductOptions";
 import type { Product, ProductDetailData, ProductSize } from "../../data/productTypes";
 import { NotFound } from "../errors/NotFound";
@@ -25,7 +27,7 @@ export function ProductDetail() {
 }
 
 function ProductDetailView({ product, page, initialColor }: { product: Product; page?: ProductDetailData; initialColor: number }) {
-    const { hash } = useLocation();
+    const { hash, pathname, search } = useLocation();
     const navigate = useNavigate();
     const purchasePending = useRef(false);
     const colors = page?.colors ?? [];
@@ -57,7 +59,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         try {
             const account = await getAccountUser();
             if (!account) {
-                navigate("/login", { state: { returnTo: `/products/${product.id}` } });
+                navigate("/login", { state: { returnTo: pathname + search } });
                 return;
             }
             const list = readAccountList(account.uid, "wishlist");
@@ -81,6 +83,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const gallery = frameColorGallery(product.id, color?.name,
         color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : []));
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
+    const customModel = Object.entries(showcaseProductIds).find(([, id]) => id === product.id)?.[0];
     const canPurchase = product.price !== null;
     const needsSize = sizes.length > 0 && size === null;
     const summary = [color?.name, sizes.length ? size ?? "사이즈 미선택" : null, page?.pickupOnly ? "매장 수령" : null]
@@ -91,6 +94,22 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         if (section) section.scrollIntoView();
         else window.scrollTo(0, 0);
     }, [hash]);
+
+    const shareProduct = async () => {
+        setWishFeedback("");
+        const url = new URL(window.location.href);
+        url.hash = "";
+        if (color) url.searchParams.set("color", color.name);
+        try {
+            if (navigator.share) await navigator.share({ title: product.name, url: url.href });
+            else {
+                await navigator.clipboard.writeText(url.href);
+                setWishFeedback("상품 링크를 복사했어요.");
+            }
+        } catch (error) {
+            if (!(error instanceof DOMException && error.name === "AbortError")) setWishFeedback("상품 링크를 공유하지 못했어요.");
+        }
+    };
 
     const showGeometry = () => {
         if (!geometryPanel.current) return;
@@ -129,7 +148,16 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     return (
         <article className="product-detail" data-line={premium ? "s-works" : "standard"}>
             <ProductGallery key={galleryVersion} name={product.name} subtitle={page?.subtitle ?? product.detail ?? product.category}
-                badge={premium ? "S-Works" : page?.badge ?? product.category} colorName={color?.name} gallery={gallery} />
+                badge={premium ? "S-Works" : page?.badge ?? product.category}
+                category={premium || !page?.badge ? undefined : [product.category, product.model].filter(Boolean).join(" / ")}
+                colorName={color?.name} gallery={gallery}
+                actions={<>
+                    <button type="button" aria-label={wished ? "위시리스트에서 삭제" : "위시리스트에 저장"} aria-pressed={wished} onClick={() => void toggleWishlist()}>
+                        <Heart size={18} fill={wished ? "currentColor" : "none"} aria-hidden="true" />
+                    </button>
+                    <button type="button" aria-label="상품 공유" onClick={() => void shareProduct()}><Share size={18} aria-hidden="true" /></button>
+                    {wishFeedback && <p role="status">{wishFeedback}</p>}
+                </>} />
 
             <section className="product-order product-detail__content" aria-labelledby="product-name">
                 <div className="product-options">
@@ -155,6 +183,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         {sizes.length > 0 ? <>
                             <div className="product-options__heading">
                                 <h2>사이즈</h2>
+                                {!!page?.geometry?.rows.length && <Link className="product-options__guide" to="/bike-finder">나의 사이즈 알아보기</Link>}
                                 {!!page?.geometry?.rows.length && <button type="button" className="product-options__guide" onClick={showGeometry}>사이즈 가이드</button>}
                             </div>
                             <div className="product-options__choices product-options__sizes">
@@ -186,8 +215,8 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                             </div>
                         </fieldset>
                         <div className="product-fulfillment__store">
-                            <div><strong>대리점에서 수령하기</strong><p>매장별 재고와 수령 가능 여부를 확인해 보세요.</p></div>
-                            <Link to="/dealers">가까운 매장 찾기</Link>
+                            <div><strong>대리점에서 수령하기</strong><p>가까운 대리점에서 수령할 수 있어요.</p><Link to="/dealers">가까운 매장 찾기</Link></div>
+                            <div><strong>오늘 수령 가능 여부</strong><p>{size ? `${size} 사이즈 재고를 매장에 문의해 주세요.` : "사이즈 선택 후 수령할 매장에 재고를 문의해 주세요."}</p></div>
                         </div>
                     </div>
                 )}
@@ -195,19 +224,15 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                     <div>
                         <h2>{summary ? "선택 요약" : "구매 안내"}</h2>
                         {summary && <p>{summary}</p>}
-                        {page?.officialPriceReference && <p>표시 가격과 재고는 달라질 수 있어요. 최신 정보는 공식몰에서 확인해 주세요.</p>}
-                        {!canPurchase && <p>가격이 등록되면 장바구니와 바로 구매를 이용할 수 있어요.</p>}
-                        {canPurchase && needsSize && <p>장바구니에 담거나 구매하려면 사이즈를 선택해 주세요.</p>}
-                        {canPurchase && <p>{page?.priceFrom ? "가상 주문에는 표시된 시작가가 적용됩니다." : "장바구니와 바로 구매는 가상 주문 기능입니다."}</p>}
-                        {purchaseUrl && <a className="product-purchase__official" href={purchaseUrl} target="_blank" rel="noreferrer">공식몰에서 구매</a>}
+                        {!canPurchase && <p>가격 미등록 상품입니다.</p>}
                     </div>
                     <div className="product-purchase__actions">
+                        {customModel ? <Link to={`/customize/${customModel}`}>3D 커스텀</Link> :
+                            bikes.includes(product) && <button type="button" disabled title="이 상품은 3D 커스텀을 지원하지 않아요.">3D 커스텀</button>}
                         <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
                         <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding}
                             onClick={() => { void addProduct(true); }}>바로 구매</button>
                     </div>
-                    <button className="product-purchase__wish" type="button" aria-pressed={wished} onClick={() => void toggleWishlist()}>{wished ? "위시리스트에서 삭제" : "위시리스트에 저장"}</button>
-                    {wishFeedback && <p role="alert">{wishFeedback}</p>}
                     {purchaseStatus && (
                         <p className="product-purchase__status" role="status">
                             상품을 담지 못했어요. 다시 시도해 주세요.
@@ -217,7 +242,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
             </section>
 
             {addedItem && <CartAddedDrawer item={addedItem} isBike={bikes.includes(product)} onClose={() => setAddedItem(null)} />}
-            <ProductDetailSections product={product} page={page} variant={color} size={size} geometryPanel={geometryPanel} />
+            <ProductDetailSections product={product} page={page} detailsUrl={purchaseUrl} size={size} geometryPanel={geometryPanel} />
         </article>
     );
 }
