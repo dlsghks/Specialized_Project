@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { getAccountUser } from "../../data/accountActivity";
+import { getAccountUser, readAccountList } from "../../data/accountActivity";
 import { saveAccountBooking } from "../../data/accountBookings";
 import { PhoneInput } from "../../components/forms/PhoneInput";
 import { isContactPhone } from "../../utils/contactPhone";
@@ -52,7 +52,8 @@ export const TestRideReservation = () => {
     const [showConfirmation,setShowConfirmation] = useState(false);
     const dialog = useRef<HTMLDialogElement>(null);
     useEffect(() => { if (showConfirmation && !dialog.current?.open) dialog.current?.showModal(); }, [showConfirmation]);
-    const [step,setStep] = useState(draft ? 3 : 0);
+    const aiModel = models.find(({ id }) => id === requestedModel);
+    const [step,setStep] = useState(draft ? 3 : aiModel ? 1 : 0);
     const [model,setModel] = useState(() => models.find(({ id }) => id === (draft?.model ?? requestedModel))?.id ?? "");
     const [size,setSize] = useState(draft?.size ?? "");
     const [date,setDate] = useState(draft?.date ?? "");
@@ -97,7 +98,7 @@ export const TestRideReservation = () => {
     const validModel = Boolean(bike && sizes.some((entry) => String(entry.value) === size && entry.available));
     const validSchedule = Boolean(store && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= dateKeyFor(today) &&
         times.includes(time) && !demoUnavailableDays.has(Number(date.slice(-2))) && !demoBooked.has(time));
-    const ready = [validModel, Boolean(store), validSchedule, validModel && validSchedule && Boolean(name.trim()) && phoneValid && consent][step];
+    const ready = [validModel, Boolean(store) && validModel, validSchedule, validModel && validSchedule && Boolean(name.trim()) && phoneValid && consent][step];
     const bookingSaved = useRef(false);
     const bookingId = useRef<string | undefined>(undefined);
     const [saving, setSaving] = useState(false);
@@ -106,6 +107,19 @@ export const TestRideReservation = () => {
         state: { returnTo: "/dealers/reserve", bookingDraft: { model, size, service, storeId, date, time } satisfies BookingDraft },
     });
     const [saveError, setSaveError] = useState("");
+    const fillMemberInfo = async () => {
+        setSaveError("");
+        try {
+            const user = await getAccountUser();
+            if (!user) return;
+            const fields = readAccountList(user.uid, "profile")[0]?.fields;
+            setName((current) => fields?.이름 || user.displayName || current);
+            setPhone((current) => fields?.연락처 || user.phoneNumber || current);
+            if (!(fields?.연락처 || user.phoneNumber)) setSaveError("저장된 연락처가 없어요. 연락처를 직접 입력해 주세요.");
+        } catch {
+            setSaveError("회원 정보를 불러오지 못했어요. 직접 입력해 주세요.");
+        }
+    };
     const advance = async () => {
         if (!ready) return;
         if (step !== 3) {
@@ -142,7 +156,7 @@ export const TestRideReservation = () => {
     const summary = <dl><div><dt>예약 유형</dt><dd>{service}</dd></div><div><dt>모델</dt><dd>{bike?.name ?? "미선택"}</dd></div><div><dt>사이즈</dt><dd>{size || "미선택"}</dd></div><div><dt>매장</dt><dd>{store?.name ?? "미선택"}</dd></div><div><dt>일정</dt><dd>{date} {time}</dd></div></dl>;
     return <main className="test-ride"><Link to="/dealers" className="test-ride__back">‹ 대리점 찾기</Link><header><h1>TEST RIDE BOOKING</h1><p>시승 + 피팅 예약</p></header>
         <ol className="test-ride__steps">{steps.map((label,i)=><li key={label} aria-current={step===i ? "step" : undefined} data-active={step===i} data-done={step>i}><b>{step>i?"✓":i+1}</b>{label}</li>)}</ol>
-        {step===0&&<section><h2>모델 · 사이즈 선택</h2><p>시승할 모델과 사이즈를 선택해 주세요.</p><h3>모델 선택</h3><div className="test-ride__models">{models.map(b=><button key={b.id} type="button" aria-pressed={model===b.id} onClick={()=>{if (model !== b.id) { setModel(b.id); setSize(""); selectStore(""); }}}><img src={b.image} alt=""/><strong>{b.name}</strong><span>{model===b.id?"●":"○"}</span></button>)}</div><h3>사이즈 선택</h3><div className="test-ride__sizes">{sizes.map(s=><button key={s.value} type="button" disabled={s.available===false} aria-pressed={size===String(s.value)} onClick={()=>{ if (size !== String(s.value)) { setSize(String(s.value)); selectStore(""); } }}>{s.value}{!s.available&&<small className="test-ride__soldout">품절</small>}</button>)}</div>{bike&&<small className="test-ride__demo-note">일부 사이즈의 품절 상태는 시연용 예시입니다.</small>}{!bike&&<p>먼저 모델을 선택해 주세요.</p>}</section>}
+        {step===0&&<section><h2>모델 · 사이즈 선택</h2><p>{requestedModel && !aiModel ? "추천 모델의 시승 일정이 등록되지 않았어요. 예약 가능한 다른 모델을 선택해 주세요." : "시승할 모델과 사이즈를 선택해 주세요."}</p><h3>모델 선택</h3><div className="test-ride__models">{models.map(b=><button key={b.id} type="button" aria-pressed={model===b.id} onClick={()=>{if (model !== b.id) { setModel(b.id); setSize(""); selectStore(""); }}}><img src={b.image} alt=""/><strong>{b.name}</strong><span>{model===b.id?"●":"○"}</span></button>)}</div><h3>사이즈 선택</h3><div className="test-ride__sizes">{sizes.map(s=><button key={s.value} type="button" disabled={s.available===false} aria-pressed={size===String(s.value)} onClick={()=>{ if (size !== String(s.value)) { setSize(String(s.value)); selectStore(""); } }}>{s.value}{!s.available&&<small className="test-ride__soldout">품절</small>}</button>)}</div>{bike&&<small className="test-ride__demo-note">일부 사이즈의 품절 상태는 시연용 예시입니다.</small>}{!bike&&<p>먼저 모델을 선택해 주세요.</p>}</section>}
         {step === 1 && <section>
             <h2>시승 가능 매장 선택</h2>
             <p>{bike?.name} · 사이즈 {size}</p>
@@ -165,6 +179,13 @@ export const TestRideReservation = () => {
                     </button>
                 </li>)}
             </ul> : <p>이 모델과 서비스로 예약할 수 있는 매장이 없어요. 서비스를 바꾸거나 다른 모델을 선택해 주세요.</p>}
+            {store && aiModel && <div className="test-ride__store-sizes">
+                <h3>시승 사이즈</h3>
+                <div className="test-ride__sizes">{sizes.map(({ value, available }) =>
+                    <button type="button" key={value} disabled={!available} aria-pressed={size === String(value)}
+                        onClick={() => { setSize(String(value)); resetSchedule(); }}>{value}{!available && <small className="test-ride__soldout">품절</small>}</button>
+                )}</div>
+            </div>}
         </section>}
         {step===2&&<section><h2>날짜 · 시간 선택</h2><p>{store?.name} · {bike?.name} · 사이즈 {size}</p><div className="test-ride__schedule test-ride__schedule--dates"><article><h3>날짜 선택</h3><div className="test-ride__month"><b>{month.getFullYear()}년 {month.getMonth()+1}월</b><div><button type="button" disabled={month.getFullYear()===today.getFullYear()&&month.getMonth()===today.getMonth()} onClick={()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()-1,1))}>‹</button><button type="button" onClick={()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()+1,1))}>›</button></div></div><div className="test-ride__calendar">{["일","월","화","수","목","금","토"].map(d=><span key={d}>{d}</span>)}{Array.from({length:month.getDay()},(_,i)=><span key={"empty"+i}/>)}{Array.from({length:days},(_,i)=>i+1).map(d=><button key={d} type="button" disabled={new Date(month.getFullYear(),month.getMonth(),d)<today || demoUnavailableDays.has(d)} title={demoUnavailableDays.has(d)?"예약 불가 (예시)":undefined} data-unavailable={demoUnavailableDays.has(d)} data-today={new Date(month.getFullYear(),month.getMonth(),d).getTime()===today.getTime()} aria-pressed={date===dateKey(d)} onClick={()=>{setDate(dateKey(d));setTime("");}}>{d}</button>)}</div><div className="test-ride__legend"><span><i className="selected"/> 선택</span><span><i className="today"/> 오늘</span><span><s>1</s> 예약 불가</span></div></article><article><h3>시간 선택</h3><p>{date || "날짜를 먼저 선택해 주세요."}</p><div className="test-ride__times">{times.map(t=><button key={t} type="button" disabled={!date||demoBooked.has(t)} aria-pressed={time===t} onClick={()=>setTime(t)}>{t}{demoBooked.has(t)&&<small>예약 완료</small>}</button>)}</div><small className="test-ride__time-note">예시 예약 날짜 및 시간입니다. 실제 매장 예약 가능 여부와 무관합니다.</small></article></div></section>}
         {step===3&&<section><h2>예약자 정보</h2><p>방문 정보를 확인하고 예약을 완료해 주세요.</p>
@@ -176,6 +197,8 @@ export const TestRideReservation = () => {
                         {account === "unavailable" && <p role="alert">로그인 상태를 확인하지 못했어요. 로그인 화면에서 다시 시도해 주세요.</p>}
                     </div> : <>
                     <div className="test-ride__basic-heading"><h3>기본 정보</h3><small><em>*</em> 필수 입력</small></div>
+                    <button className="test-ride__member-info" type="button" disabled={saving}
+                        onClick={() => void fillMemberInfo()}>회원 정보 불러오기</button>
                     <div className="test-ride__identity">
                         <label><span>이름 <em>*</em></span><input required autoComplete="name" maxLength={100} placeholder="홍길동" value={name} onChange={e=>setName(e.target.value)} /></label>
                         <label><span>연락처 <em>*</em></span><PhoneInput required autoComplete="tel" placeholder="010-0000-0000" value={phone} aria-invalid={!!phone&&!phoneValid} onValueChange={setPhone} />{phone&&!phoneValid?<small className="test-ride__error" role="alert">연락처 번호를 확인해 주세요.</small>:<small>숫자만 입력하면 하이픈(-)이 자동으로 추가됩니다.</small>}</label>
