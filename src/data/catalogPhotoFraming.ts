@@ -1,5 +1,6 @@
 // Fit the visible product silhouette rather than the original studio canvas.
 type Bounds = { left: number; top: number; right: number; bottom: number };
+const fullImage: Bounds = { left: 0, top: 0, right: 1, bottom: 1 };
 const cache = new Map<string, Bounds | null>();
 const horizontal = new Set(["핸들바", "안장", "슈즈", "헬멧"]);
 const upright = new Set(["휠", "타이어", "물통 케이지", "의류", "펌프"]);
@@ -41,16 +42,15 @@ function measure(image: HTMLImageElement): Bounds | null {
 }
 
 // Set a shared visual baseline for each shape while keeping its original proportions.
-export function fitCatalogImage(image: HTMLImageElement, category: string): boolean {
+export function fitCatalogImage(image: HTMLImageElement, category: string): void {
     const slot = image.parentElement;
-    if (!slot || !image.naturalWidth || !image.naturalHeight || !slot.clientWidth || !slot.clientHeight) return false;
+    if (!slot || !image.naturalWidth || !image.naturalHeight || !slot.clientWidth || !slot.clientHeight) return;
 
     const slotRatio = slot.clientWidth / slot.clientHeight;
     const imageRatio = image.naturalWidth / image.naturalHeight;
     const containedWidth = Math.min(1, imageRatio / slotRatio);
     const containedHeight = Math.min(1, slotRatio / imageRatio);
-    const bounds = measure(image);
-    if (!bounds) return false;
+    const bounds = measure(image) ?? fullImage;
 
     const [targetWidth, targetHeight] = bikeCategories.has(category) ? [.86, .76]
         : horizontal.has(category) ? [.78, .76]
@@ -62,5 +62,4 @@ export function fitCatalogImage(image: HTMLImageElement, category: string): bool
     const x = (.5 - (bounds.left + bounds.right) / 2) * containedWidth * scale * 100;
     const y = (.5 - (bounds.top + bounds.bottom) / 2) * containedHeight * scale * 100;
     image.style.transform = `translate(${x}%, ${y}%) scale(${scale})`;
-    return true;
 }
