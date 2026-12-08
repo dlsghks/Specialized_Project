@@ -794,9 +794,18 @@
 }
 
 .home-community__detail {
-    min-height: 2.75rem;
+    box-sizing: border-box;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    width: 148px;
+    min-height: 50px;
     margin-inline-start: auto;
-    padding-inline: .85rem;
+    padding: 16px 12px;
+    overflow: hidden;
+    line-height: 18px;
+    text-align: center;
 }
 
 .home-community__progress {
@@ -952,12 +961,8 @@
     }
 
     .home-community__detail {
-        flex: none;
-        min-height: 50px;
-        padding: 16px 12px;
         border-radius: 5px;
         font-size: var(--type-button-medium);
-        line-height: 18px;
         letter-spacing: .9px;
     }
 
