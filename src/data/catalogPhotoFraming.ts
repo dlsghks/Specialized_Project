@@ -1,10 +1,9 @@
 // Fit the visible product silhouette rather than the original studio canvas.
 type Bounds = { left: number; top: number; right: number; bottom: number };
 const cache = new Map<string, Bounds | null>();
-const horizontal = new Set(["핸들바", "안장", "슈즈"]);
-const upright = new Set(["휠", "타이어", "물통 케이지", "의류"]);
+const horizontal = new Set(["핸들바", "안장", "슈즈", "헬멧"]);
+const upright = new Set(["휠", "타이어", "물통 케이지", "의류", "펌프"]);
 const bikeCategories = new Set(["로드", "산악", "그래블", "액티브", "아동용", "프레임셋"]);
-
 
 
 function measure(image: HTMLImageElement): Bounds | null {
@@ -35,7 +34,7 @@ function measure(image: HTMLImageElement): Bounds | null {
         const last = (a: Uint32Array) => { for (let i = a.length - 1; i >= 0; i--) if (a[i] >= 2) return i; return -1; };
         const l = first(cols), r = last(cols), t = first(rows), b = last(rows);
         const bounds = l >= 0 && t >= 0 && r - l >= 5 && b - t >= 5 ? { left:l/width, right:(r+1)/width, top:t/height, bottom:(b+1)/height } : null;
-        if (cache.size >= 256) cache.clear();
+        if (cache.size >= 256) cache.delete(cache.keys().next().value ?? key);
         cache.set(key, bounds);
         return bounds;
     } catch { return null; }
