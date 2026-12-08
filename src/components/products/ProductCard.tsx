@@ -64,6 +64,11 @@ export function ProductCard({ product, compared = false, compareDisabled = false
                         }
                         if (!fitCatalogImage(currentTarget, category)) {
                             const isFallback = currentTarget.getAttribute("src") === fallback;
+                            if (!isFallback && primaryPhoto?.fallbackImage === fallback && fallback?.startsWith(import.meta.env.BASE_URL + "images/")) {
+                                currentTarget.removeAttribute("srcset");
+                                currentTarget.src = fallback;
+                                return;
+                            }
                             currentTarget.style.transform = catalogBikeTransform(id, isFallback) ?? "scale(.8)";
                         }
                     }}
