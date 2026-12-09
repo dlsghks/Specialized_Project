@@ -108,7 +108,14 @@ export function Cart() {
                         <Link className="order-button" to="/guest-orders">비회원 주문 조회</Link>
                     </OrderTotals>
                 </aside>
-            </div> : <div className="order-empty order-empty--panel"><ShoppingBag size={30} aria-hidden="true" /><strong>장바구니에 담긴 상품이 없어요.</strong><Link className="order-button order-button--primary" to="/products">쇼핑 계속하기</Link><Link className="order-button" to="/guest-orders">비회원 주문 조회</Link></div>}
+            </div> : <div className="order-empty order-empty--panel">
+                <ShoppingBag size={30} aria-hidden="true" />
+                <strong>장바구니에 담긴 상품이 없어요.</strong>
+                <div className="order-empty__actions">
+                    <Link className="order-button order-button--primary" to="/products">쇼핑 계속하기</Link>
+                    <Link className="order-button" to="/guest-orders">비회원 주문 조회</Link>
+                </div>
+            </div>}
             {error && !removeOpen && <p className="order-error" role="alert">{error}</p>}
             <CartMerchandise wishlist={wishlist} pending={pending} onAdd={(item) => {
                 if (!pending) void update(() => addCartItem({ ...item, quantity: 1 }));
