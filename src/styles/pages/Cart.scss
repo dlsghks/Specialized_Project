@@ -395,9 +395,20 @@
     padding: clamp(24px, 2.45vw, 47px);
     padding-top: clamp(52px, 4.58vw, 88px);
 
-    .dealer-finder__layout { grid-template-columns: minmax(260px, 560fr) minmax(0, 994fr); gap: var(--space-32); }
-    .dealer-finder__panel { padding: clamp(16px, 2.5vw, 48px); border-color: var(--color-border); }
-    .dealer-finder__map { min-height: clamp(340px, 33.33vw, 640px); }
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    .dealer-finder__layout { grid-template-columns: minmax(0, 560fr) minmax(0, 994fr); gap: var(--space-32); }
+    .dealer-finder__panel {
+        padding: clamp(16px, 2.5vw, 48px);
+        border-color: var(--color-border);
+        overflow-wrap: anywhere;
+    }
+    .dealer-finder__map {
+        width: 100%;
+        aspect-ratio: auto;
+        min-height: clamp(340px, 33.33vw, 640px);
+    }
     > .dealer-finder { margin: 0; width: 100%; }
     .dealer-finder__panel > h2 { font-size: clamp(1.5rem, 2.08vw, 40px); line-height: 1.1; }
 }
@@ -416,7 +427,7 @@
     > .order-button { display: flex; margin-inline: var(--space-16); padding: var(--space-8); }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
     .order-dialog--store .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }
     .order-dialog--store .dealer-finder__map { min-height: 280px; }
 }
