@@ -22,7 +22,7 @@ export function OrderComplete() {
                     <div className="order-flow__receipt">
                         <OrderReceipt order={order} />
                         {order.deliveryNote && <p className="order-note">배송 요청사항 · {order.deliveryNote}</p>}
-                        <OrderTotals totals={order.totals}>
+                        <OrderTotals shipping={order.shipping} totals={order.totals}>
                             <div className="order-flow__actions">
                                 <Link className="order-button" to="/products">쇼핑 계속하기</Link>
                                 <Link className="order-button order-button--primary" to={`/${order.ownerId ? "mypage/orders" : "guest-orders"}/${order.id}`}>{order.ownerId ? "주문 내역 보기" : "비회원 주문 상세 보기"}</Link>

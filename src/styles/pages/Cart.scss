@@ -12,7 +12,6 @@
 .order-flow { min-height: 65svh; background: var(--color-background); }
 .order-flow__container { width: min(1440px, var(--content-width)); margin-inline: auto; padding-block: var(--space-40) var(--space-120); }
 .order-flow[data-step="1"] .order-flow__container { padding-block-end: var(--space-80); }
-.order-flow[data-step="2"] .order-flow__container { width: min(880px, var(--content-width)); }
 
 .order-flow__heading {
     display: grid;
@@ -40,7 +39,7 @@
     a:hover { text-decoration: underline; }
 }
 .order-flow[data-step="2"] .order-flow__heading { padding: 0; margin-bottom: var(--space-32); border: 0; }
-.order-flow[data-step="2"] .order-flow__steps { margin-inline: auto; }
+.order-flow[data-step="2"] .order-flow__steps { margin-inline: auto 0; }
 
 .order-flow__columns { display: grid; grid-template-columns: minmax(0, 960fr) minmax(280px, 448fr); align-items: start; gap: var(--space-32); }
 .order-block, .order-summary {
@@ -274,7 +273,7 @@
 }
 .order-number { margin-top: var(--space-16); padding: var(--space-8) var(--space-16); background: var(--color-background-light); border-radius: 4px; font-size: .875rem; overflow-wrap: anywhere; }
 .order-number b { margin-inline-start: var(--space-4); }
-.order-flow__receipt { display: grid; gap: var(--space-32); }
+.order-flow__receipt { display: grid; gap: var(--space-32); width: min(100%, 880px); margin-inline: auto; }
 .order-receipt__steps {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); text-align: center;
     padding-bottom: var(--space-24); border-bottom: 1px solid var(--order-border); color: var(--order-muted); font-size: .875rem;
@@ -352,4 +351,72 @@
     .order-payment__cards { padding-inline-start: 0; }
     .order-receipt .order-item { grid-template-columns: 56px minmax(0, 1fr); }
     .order-receipt .order-item__amount { grid-column: 2; text-align: start; }
+}
+
+.order-account-note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    background: var(--color-background-light);
+    font-size: .875rem;
+
+    a { margin-inline-start: auto; text-decoration: underline; }
+}
+
+.order-saved-addresses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: var(--space-12);
+
+    .order-button {
+        min-height: 80px;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: start;
+        border-color: var(--order-border);
+        overflow-wrap: anywhere;
+    }
+    .order-button[aria-pressed="true"] { background: transparent; color: inherit; border-color: var(--order-red); }
+    .order-button small { margin-inline-start: var(--space-8); color: var(--order-red); }
+    > a { grid-column: 1 / -1; justify-self: start; font-size: .875rem; }
+}
+
+.order-pickup__address { display: block; color: var(--order-muted); font-size: .8125rem; }
+.order-pickup-benefit {
+    padding: var(--space-16);
+    background: var(--color-background-light);
+
+    small { display: block; margin-top: var(--space-4); color: var(--order-muted); }
+}
+
+.order-dialog--store {
+    padding: clamp(24px, 2.45vw, 47px);
+    padding-top: clamp(52px, 4.58vw, 88px);
+
+    .dealer-finder__layout { grid-template-columns: minmax(260px, 560fr) minmax(0, 994fr); gap: var(--space-32); }
+    .dealer-finder__panel { padding: clamp(16px, 2.5vw, 48px); border-color: var(--color-border); }
+    .dealer-finder__map { min-height: clamp(340px, 33.33vw, 640px); }
+    > .dealer-finder { margin: 0; width: 100%; }
+    .dealer-finder__panel > h2 { font-size: clamp(1.5rem, 2.08vw, 40px); line-height: 1.1; }
+}
+
+.order-merch__card {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--space-8);
+    overflow: hidden;
+    border: 1px solid var(--order-border);
+    border-radius: 8px;
+    padding-bottom: var(--space-16);
+
+    > a:first-child { border: 0; border-radius: 0; }
+    > .order-button { display: flex; margin-inline: var(--space-16); padding: var(--space-8); }
+}
+
+@media (max-width: 800px) {
+    .order-dialog--store .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }
+    .order-dialog--store .dealer-finder__map { min-height: 280px; }
 }
