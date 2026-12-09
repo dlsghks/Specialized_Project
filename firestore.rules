@@ -5,6 +5,39 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    match /guestOrders/{orderId} {
+      function validOrderId() {
+        return orderId.matches('SP-[0-9]{8}-[0-9A-F]{32}');
+      }
+
+      function validTotals(totals) {
+        return totals.keys().hasAll(['subtotal', 'discount', 'total'])
+          && totals.keys().hasOnly(['subtotal', 'discount', 'total'])
+          && totals.subtotal is int && totals.subtotal >= 0
+          && totals.discount is int && totals.discount >= 0 && totals.discount <= totals.subtotal
+          && totals.total is int && totals.total == totals.subtotal - totals.discount;
+      }
+
+      allow get: if validOrderId();
+      allow create: if validOrderId()
+        && request.resource.data.keys().hasAll(['date', 'itemsJson', 'shipping', 'payment', 'totals'])
+        && request.resource.data.keys().hasOnly(['date', 'itemsJson', 'shipping', 'pickupStore', 'pickupAddress', 'pickupFitting', 'payment', 'totals'])
+        && request.resource.data.date is string && request.resource.data.date.size() == 24
+        && request.resource.data.itemsJson is string
+        && request.resource.data.itemsJson.size() > 2 && request.resource.data.itemsJson.size() <= 200000
+        && request.resource.data.shipping in ['delivery', 'pickup']
+        && (!('pickupStore' in request.resource.data)
+          || (request.resource.data.shipping == 'pickup' && request.resource.data.pickupStore is string
+             && request.resource.data.pickupStore.size() <= 250))
+        && (!('pickupAddress' in request.resource.data)
+          || (request.resource.data.shipping == 'pickup' && request.resource.data.pickupAddress is string
+             && request.resource.data.pickupAddress.size() <= 500))
+        && (!('pickupFitting' in request.resource.data)
+          || (request.resource.data.shipping == 'pickup' && request.resource.data.pickupFitting is bool))
+        && request.resource.data.payment in ['신용카드', '무통장입금', '카카오페이', '네이버페이', '토스페이', '계좌이체']
+        && request.resource.data.totals is map && validTotals(request.resource.data.totals);
+    }
+
     match /memberCommerce/{uid}/cart/current {
       allow get: if owns(uid);
       allow create, update: if owns(uid)

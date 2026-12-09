@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation, useMatch } from "react-router-dom";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { PageLoading } from "../components/ui/PageLoading";
 
 export const Layout = () => {
     const { pathname, search, hash } = useLocation();
@@ -42,7 +43,9 @@ export const Layout = () => {
             <Header />
 
             <main className="main-content">
-                <Outlet />
+                <Suspense fallback={<PageLoading />}>
+                    <Outlet />
+                </Suspense>
             </main>
 
             <Footer />

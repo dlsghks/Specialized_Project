@@ -1,0 +1,36 @@
+.page-loading {
+    display: grid;
+    min-height: 65vh;
+    place-items: center;
+}
+
+.page-loading__logo {
+    display: grid;
+    width: 40px;
+    aspect-ratio: 496 / 1098;
+    background: #ebebeb;
+    mask: url("/images/assistant/specialized-s.png") center / contain no-repeat;
+}
+
+.page-loading__logo::after {
+    content: "";
+    background: #a80000;
+    transform-origin: bottom;
+    animation: page-loading-fill 1.35s ease-in-out infinite;
+}
+
+@keyframes page-loading-fill {
+    0% {
+        transform: scaleY(0);
+    }
+
+    75%, 100% {
+        transform: scaleY(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-loading__logo::after {
+        animation: none;
+    }
+}

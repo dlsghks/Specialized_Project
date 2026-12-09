@@ -5,6 +5,7 @@ export type TestRideStore = {
     id: string;
     name: string;
     address: string;
+    aliases?: readonly string[];
     latitude: number;
     longitude: number;
     phone: string;
@@ -86,3 +87,14 @@ export const testRideStores: readonly TestRideStore[] = [
     { id: "4972336", name: "벨로웍스-부산", address: "부산광역시 해운대구 해운대로 600, 1층(우동)", latitude: 35.162269, longitude: 129.156981, phone: "010-3742-9674" },
     { id: "499119", name: "제주프로샵-제주", address: "제주특별자치도 제주시 연삼로 374 (이도이동)", latitude: 33.500071, longitude: 126.538358, phone: "064-702-8243" },
 ];
+
+// 매장명 비교용 키: 공백·대소문자·브랜드 접두어("스페셜라이즈드", "specialized")를 무시한다.
+const bookingStoreKey = (name: string) => name.normalize("NFKC").toLowerCase().replace(/\s+/g, "").replace(/^스페셜라이즈드|^specialized/, "");
+
+/** 매장 id 또는 이름(별칭 포함)으로 등록된 시승·피팅 매장을 찾는다. */
+export function findTestRideStore(name?: string, id?: string) {
+    const key = name ? bookingStoreKey(name) : "";
+    return testRideStores.find((store) => store.id === id ||
+        Boolean(key && [store.name, ...(store.aliases ?? [])].some((alias) => bookingStoreKey(alias) === key)));
+}
+

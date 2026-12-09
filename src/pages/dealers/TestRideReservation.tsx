@@ -7,7 +7,7 @@ import { Breadcrumbs } from "../../components/ui/Breadcrumbs";
 import { SizeChartDialog, SizeFinderDialog } from "../../components/products/SizeGuideDialogs";
 import { TestRideStoreDialog, formatStoreDistance } from "../../components/dealers/TestRideStoreDialog";
 import { isContactPhone } from "../../utils/contactPhone";
-import { testRideStores, type TestRideService, type TestRideStore } from "../../data/testRideStores";
+import { findTestRideStore, testRideStores, type TestRideService, type TestRideStore } from "../../data/testRideStores";
 import { dealerDistanceMeters } from "../../utils/dealerDistance";
 import { bikes } from "../../data/products";
 import "../../styles/pages/TestRideReservation.scss";
@@ -28,7 +28,7 @@ const dateKeyFor = (date: Date) => [
     date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0"),
 ].join("-");
 
-type LinkedStore = { name: string; address?: string; latitude?: number; longitude?: number };
+type LinkedStore = { name: string; address?: string; id?: string; latitude?: number; longitude?: number };
 type BookingDraft = {
     store?: LinkedStore;
     model: string;
@@ -59,8 +59,10 @@ export const TestRideReservation = () => {
     const linkedPoint = linkedStore && Number.isFinite(linkedStore.latitude) && Number.isFinite(linkedStore.longitude)
         ? { latitude: Number(linkedStore.latitude), longitude: Number(linkedStore.longitude) } : undefined;
     // 대리점 찾기(카카오맵)에서 고른 매장은 이름이나 위치(300m 이내)로 공식 매장 목록과 맞춘다.
-    const linkedMatch = linkedStore && testRideStores.find((entry) => storeKey(entry.name) === storeKey(linkedStore.name)
-        || (linkedPoint && dealerDistanceMeters(linkedPoint, entry) < 300));
+    // 대리점 찾기에서 넘어온 매장: id·이름(별칭) → 이름 → 300m 이내 순으로 등록 매장과 연결한다.
+    const linkedMatch = linkedStore && (findTestRideStore(linkedStore.name, linkedStore.id)
+        ?? testRideStores.find((entry) => storeKey(entry.name) === storeKey(linkedStore.name)
+            || (linkedPoint && dealerDistanceMeters(linkedPoint, entry) < 300)));
     // 목록에 없는 매장이면 모든 모델·서비스로 예약할 수 있게 목록 앞에 더한다.
     const reservableStores: readonly TestRideStore[] = linkedStore && !linkedMatch
         ? [{ id: "linked-store", name: linkedStore.name, address: linkedStore.address ?? "", latitude: linkedPoint?.latitude ?? NaN,
@@ -131,7 +133,7 @@ export const TestRideReservation = () => {
     const [saving, setSaving] = useState(false);
     const [confirmedId, setConfirmedId] = useState("");
     const goToLogin = () => navigate("/login", {
-        state: { returnTo: "/dealers/reserve", bookingDraft: { store: linkedStore, model, size, service, storeId, date, time } satisfies BookingDraft },
+        state: { returnTo: "/dealers/reserve", store: linkedStore, bookingDraft: { store: linkedStore, model, size, service, storeId, date, time } satisfies BookingDraft },
     });
     const [saveError, setSaveError] = useState("");
     // 예약자 정보 단계에 들어오면 회원 정보로 비어 있는 이름·연락처를 채운다.
@@ -199,6 +201,7 @@ export const TestRideReservation = () => {
     return <main className="test-ride">
         <Breadcrumbs className="test-ride__breadcrumb" items={[{ label: "대리점 찾기", to: "/dealers" }, { label: "시승·피팅 예약" }]} />
         <header><h1>TEST RIDE BOOKING</h1><p>시승·피팅 예약</p></header>
+        {!confirmedId && location.state?.resumedBooking && preferredStore && <p className="test-ride__resume" role="status">{preferredStore} 시승·피팅 예약을 이어서 진행해 주세요.</p>}
         {confirmedId ? <section className="test-ride__done" aria-labelledby="reservation-complete-title">
             <div className="test-ride__done-message">
                 <b aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M7 15.5l5.25 5L23 9.5" /></svg></b>
