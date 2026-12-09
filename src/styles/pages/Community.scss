@@ -101,6 +101,25 @@
     nav [aria-current] { border-color: var(--community-accent); color: var(--community-accent); }
 }
 
+#community-menu {
+    padding-block-start: 0;
+
+    nav > a {
+        position: relative;
+        min-height: calc(clamp(3rem, 2.92vw, 56px) + clamp(8px, .94vw, 18px));
+        border-block-end: 0;
+        text-align: center;
+    }
+
+    nav > a[aria-current]::after {
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: var(--community-accent);
+        content: "";
+    }
+}
+
 .community-content { padding: clamp(1.15rem, 1.85vw, var(--space-32)) 0 clamp(3.6rem, 7vw, 8rem); }
 
 .community-content[data-tab="all"] {
