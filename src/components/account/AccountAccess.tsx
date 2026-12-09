@@ -67,19 +67,28 @@ function authMessage(error: unknown, signup: boolean) {
     }
 }
 
+function internalReturnPath(value: unknown): string | null {
+    if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin || url.pathname.startsWith("//")) return null;
+    try {
+        if (/^\/(login|signup)\/*$/i.test(decodeURIComponent(url.pathname))) return null;
+    } catch {
+        return null;
+    }
+    return url.pathname + url.search + url.hash;
+}
+
 export function AccountAccess({ signup = false }: { signup?: boolean }) {
     const { state } = useLocation();
     const navigate = useNavigate();
     useLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, [signup]);
-    const requested = typeof state?.returnTo === "string" &&
-        /^\/community\/(?:reviews|store-reviews)\/[a-zA-Z0-9-]+(?:#review-comments)?$/.test(state.returnTo)
-        ? state.returnTo : null;
     const review = state?.reviewId ? getRiderReviews().find(({ id }) => id === state.reviewId) : null;
-    const reviewDestination = requested ?? (review ? riderReviewPath(review.id) + "#review-comments" : null);
-    const productDestination = typeof state?.returnTo === "string" && /^\/products\/[a-zA-Z0-9-]+$/.test(state.returnTo) ? state.returnTo : null;
-    const cartDestination = state?.returnTo === "/cart" ? "/cart" : null;
-    const bookingDestination = state?.returnTo === "/dealers/reserve" ? "/dealers/reserve" : null;
-    const returnTo = reviewDestination ?? productDestination ?? cartDestination ?? bookingDestination ?? "/mypage";
+    const reviewDestination = review ? riderReviewPath(review.id) + "#review-comments" : null;
+    const returnTo = internalReturnPath(state?.returnTo) ?? reviewDestination ?? (signup ? "/mypage" : "/");
+    const returnState = state?.returnTo === "/dealers/reserve" && state.returnState === undefined
+        ? { bookingDraft: state.bookingDraft, store: state.store, resumedBooking: state.resumedBooking }
+        : state?.returnState;
 
     const inFlight = useRef(false);
     const [pending, setPending] = useState<"email" | "google" | "reset" | null>(null);
@@ -143,7 +152,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                     // Storage can be unavailable in private or restricted browsers.
                 }
             }
-            navigate(returnTo, { replace: true, state: bookingDestination ? { bookingDraft: state.bookingDraft, store: state.store, resumedBooking: state.resumedBooking } : undefined });
+            navigate(returnTo, { replace: true, state: returnState });
         } catch (cause) {
             setError(method === "reset" ? "재설정 이메일을 보내지 못했어요. 다시 시도해 주세요." : authMessage(cause, signup));
         } finally {
