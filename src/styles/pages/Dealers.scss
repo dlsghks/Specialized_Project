@@ -389,3 +389,80 @@
     font-size: .75rem;
     line-height: 1.5;
 }
+
+.dealer-finder--page {
+    .dealer-finder__result-card {
+        display: grid;
+        gap: var(--space-8);
+        padding: var(--space-12);
+        border: 1px solid var(--color-border-light);
+        border-radius: 4px;
+    }
+
+    .dealer-finder__results:has(.dealer-finder__result-card) ul {
+        max-height: min(52vh, 472px);
+        display: grid;
+        gap: var(--space-8);
+    }
+
+    .dealer-finder__results .dealer-finder__result-book {
+        display: block;
+        justify-self: end;
+        width: auto;
+        background: var(--color-text);
+        color: var(--color-on-dark);
+        border-radius: 4px;
+        padding: var(--space-8) var(--space-12);
+    }
+}
+
+.dealer-finder__member-note {
+    padding: var(--space-16);
+    background: var(--color-background-light);
+    font-size: .875rem;
+
+    strong { color: var(--color-primary); }
+    p { margin-top: var(--space-8); }
+}
+
+.dealer-booking-dialog {
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: clamp(16px, 2.08vw, 40px);
+    border: 0;
+    border-radius: 6px;
+    color: var(--color-text);
+    background: var(--color-background);
+
+    &::backdrop { background: #0006; }
+    h2 { font-size: clamp(1.125rem, 1.4vw, 1.5rem); }
+    p { margin-block: var(--space-8) var(--space-16); font-size: .875rem; }
+    &__eyebrow { color: var(--color-primary); font-weight: 900; }
+    &__store { padding: var(--space-16); margin-bottom: var(--space-16); background: var(--color-background-light); }
+    .dealer-finder__action { display: flex; width: 100%; justify-content: center; margin-top: var(--space-8); }
+    &__cancel { display: block; margin: var(--space-16) auto 0; padding: var(--space-8); border: 0; background: transparent; }
+}
+
+.dealer-finder__map-card {
+    position: absolute;
+    z-index: 4;
+    inset-inline-start: 50%;
+    inset-block-end: calc(50% + 36px);
+    transform: translateX(-50%);
+    width: min(320px, calc(100% - 64px));
+    padding: var(--space-16);
+    border: 1px solid var(--dealer-border);
+    border-radius: 4px;
+    background: var(--color-background);
+    box-shadow: 0 4px 16px #0002;
+    overflow-wrap: anywhere;
+
+    p, small { color: var(--color-text-secondary); font-size: .8125rem; }
+    .dealer-finder__detail-actions { margin-top: var(--space-8); }
+    .dealer-finder__action { padding-inline: var(--space-8); }
+}
+
+@media (max-width: 560px) {
+    .dealer-finder__map-card { inset-block-end: var(--space-24); }
+}

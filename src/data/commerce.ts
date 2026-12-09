@@ -32,6 +32,8 @@ export type Order = {
     items: CartItem[];
     shipping: ShippingMethod;
     pickupStore?: string;
+    pickupAddress?: string;
+    pickupFitting?: boolean;
     deliveryNote?: string;
     payment: PaymentMethod;
     totals: Totals;
@@ -45,6 +47,8 @@ export type OrderRequest = {
     singleItem?: boolean;
     shipping: ShippingMethod;
     pickupStore?: string;
+    pickupAddress?: string;
+    pickupFitting?: boolean;
     deliveryNote?: string;
     payment: PaymentMethod;
     coupon: boolean;
@@ -112,6 +116,8 @@ function isOrder(value: unknown): value is Order {
         Array.isArray(order.items) && order.items.every(isCartItem) &&
         (order.shipping === "delivery" || order.shipping === "pickup") &&
         (order.pickupStore === undefined || typeof order.pickupStore === "string") &&
+        (order.pickupAddress === undefined || typeof order.pickupAddress === "string") &&
+        (order.pickupFitting === undefined || typeof order.pickupFitting === "boolean") &&
         order.payment !== undefined && paymentMethods.includes(order.payment) &&
         typeof order.totals?.subtotal === "number" && typeof order.totals.discount === "number" && typeof order.totals.total === "number";
 }
@@ -310,7 +316,11 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
             date: new Date().toISOString(),
             items,
             shipping: request.shipping,
-            ...(request.pickupStore ? { pickupStore: request.pickupStore } : {}),
+            ...(request.shipping === "pickup" && request.pickupStore ? {
+                pickupStore: request.pickupStore,
+                ...(request.pickupAddress ? { pickupAddress: request.pickupAddress } : {}),
+                ...(request.pickupFitting ? { pickupFitting: true } : {}),
+            } : {}),
             ...(request.shipping === "delivery" && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
             payment: request.payment,
             totals: calculateTotals(items, request.coupon, request.points),
