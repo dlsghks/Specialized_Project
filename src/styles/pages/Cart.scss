@@ -81,6 +81,12 @@
 .order-empty { padding: var(--space-40) 0; color: var(--order-muted); text-align: center; }
 .order-empty--panel { display: grid; justify-items: center; align-content: center; gap: var(--space-24); min-height: clamp(280px, 24vw, 392px); padding-inline: var(--space-16); border: 1px solid var(--order-border); border-radius: 8px; background: var(--color-background); color: var(--color-text); }
 .order-empty--panel strong { font-size: var(--type-heading-5); }
+.order-empty__actions {
+    display: grid;
+    width: min(100%, 180px);
+    gap: var(--space-24);
+}
+
 .order-error, .order-validation { color: var(--order-red); }
 .order-hint { color: var(--order-muted); font-size: .875rem; line-height: 1.55; }
 .order-text-button { border: 0; background: transparent; color: inherit; text-decoration: underline; text-underline-offset: 3px; }

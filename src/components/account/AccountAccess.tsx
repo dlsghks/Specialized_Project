@@ -85,7 +85,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
     useLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, [signup]);
     const review = state?.reviewId ? getRiderReviews().find(({ id }) => id === state.reviewId) : null;
     const reviewDestination = review ? riderReviewPath(review.id) + "#review-comments" : null;
-    const returnTo = internalReturnPath(state?.returnTo) ?? reviewDestination ?? (signup ? "/mypage" : "/");
+    const returnTo = internalReturnPath(state?.returnTo) ?? reviewDestination ?? "/";
     const returnState = state?.returnTo === "/dealers/reserve" && state.returnState === undefined
         ? { bookingDraft: state.bookingDraft, store: state.store, resumedBooking: state.resumedBooking }
         : state?.returnState;
