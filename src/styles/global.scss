@@ -68,7 +68,6 @@ img {
 }
 
 .site-header {
-    --site-header-gutter: var(--grid-margin);
     --site-header-icon-height: 40px;
     position: fixed;
     inset: 0 0 auto;
@@ -103,17 +102,41 @@ img {
 
 }
 
-.layout--home[data-over-hero] > .site-header {
-    background: transparent;
+.layout--home[data-over-hero] > .site-header { background: transparent; }
 
-    &::after {
-        position: absolute;
-        inset: auto var(--site-header-gutter) 0;
-        height: 1px;
-        background: var(--color-background);
-        pointer-events: none;
-        content: "";
+.header-account__login { display: none; }
+
+.site-header > .header-menu {
+    align-items: center;
+
+    .header-account[data-signed-in="false"] {
+        width: 75px;
+        min-height: 34px;
+        border: 1px solid currentColor;
+        border-radius: 18px;
+
+        img, .header-account__indicator { display: none; }
+        .header-account__login {
+            display: block;
+            font-size: var(--type-button-medium);
+            font-weight: 700;
+            line-height: 18px;
+            letter-spacing: .9px;
+            white-space: nowrap;
+        }
     }
+
+    .header-account[data-signed-in="true"] .header-account__indicator { background: var(--color-primary); }
+
+    @media (max-width: 420px) {
+        > .header-icon { width: 26px; }
+        .header-account[data-signed-in="false"] { width: auto; padding-inline: 6px; }
+        .header-account__login { font-size: 12px; }
+    }
+}
+
+@media (max-width: 420px) {
+    .site-header > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
 }
 
 .site-header .header-cart { position: relative; }
@@ -133,4 +156,38 @@ img {
     font-weight: 700;
     line-height: 1;
     pointer-events: none;
+}
+
+.site-header .header-account { position: relative; }
+
+.header-account__indicator {
+    position: absolute;
+    top: 5px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: inherit;
+    background: var(--color-text-secondary);
+    pointer-events: none;
+}
+
+.header-account[data-signed-in="true"] .header-account__indicator {
+    width: 10px;
+    height: 10px;
+    background: #1b9a57;
+}
+
+:is(.account-access, .account-profile, .order-flow, .order-dialog, .my-account, .test-ride, .review-write, .bike-finder)
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.dealer-finder .dealer-finder__search {
+    input:focus-visible { outline: none; }
+    &:focus-within { outline: 2px solid var(--color-text); outline-offset: -2px; }
 }

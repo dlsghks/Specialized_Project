@@ -23,7 +23,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 .ai-assistant {
     position: fixed;
     right: 24px;
-    bottom: 24px;
+    --assistant-bottom: max(24px, env(safe-area-inset-bottom));
+    --assistant-button-size: 48px;
+    --assistant-button-gap: 12px;
+    --assistant-launcher-space: calc(var(--assistant-button-size) + var(--assistant-button-gap));
+    bottom: var(--assistant-bottom);
     z-index: 900;
     font-family: inherit;
     font-size: 14px;
@@ -38,50 +42,22 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     // ================= 런처 =================
-    // 피그마: 56x56 원형, #FDFDFD, Shadow/Popup(0 8px 24px rgba(0,0,0,.12)), 위에 "AI 상담" 말풍선
     &__launcher {
         position: relative;
         display: grid;
         place-items: center;
         margin-left: auto;
-        width: 56px;
-        height: 56px;
+        width: var(--assistant-button-size);
+        height: var(--assistant-button-size);
         padding: 0;
         border: none;
-        border-radius: 28px;
+        border-radius: 50%;
         background: #fdfdfd;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         transition: transform 0.25s $ease;
 
-        // 말풍선 (버튼 위 가운데, 아래쪽 꼬리)
-        .label {
-            position: absolute;
-            bottom: calc(100% + 10px);
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 4px 10px;
-            border-radius: 4px;
-            background: #222;
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            line-height: 20px;
-            white-space: nowrap;
-            pointer-events: none;
-            transition: opacity 0.2s, transform 0.3s $ease;
-            &::after {
-                content: "";
-                position: absolute;
-                top: 100%;
-                left: 50%;
-                margin-left: -5px;
-                border: 5px solid transparent;
-                border-top-color: #222;
-                border-bottom: 0;
-            }
-        }
         .logo {
-            height: 24px;
+            height: 18px;
             width: auto;
             transition: transform 0.35s $ease, opacity 0.2s;
         }
@@ -97,18 +73,38 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
     }
     &[data-open="true"] &__launcher {
-        .label { opacity: 0; transform: translate(-50%, 6px); }
         .logo { opacity: 0; transform: translateY(-14px); }
         .close { opacity: 1; transform: none; }
+    }
+
+    &__top-action {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + var(--assistant-button-gap));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: var(--assistant-button-size);
+        height: var(--assistant-button-size);
+        padding: 0;
+        border: 1px solid #e6e6e6;
+        border-radius: 50%;
+        background: #fdfdfd;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
+
+        span { font-size: 11px; line-height: 1.1; font-weight: 700; letter-spacing: .06em; }
+
+        &:focus-visible { outline: 2px solid $red; outline-offset: 2px; }
     }
 
     // ================= 대화창 =================
     &__window {
         position: absolute;
         right: 0;
-        bottom: 72px; // 런처(56px) + 간격 16px
+        bottom: var(--assistant-launcher-space);
         width: 400px;
-        height: min(760px, calc(100dvh - 120px));
+        height: min(680px, calc(100dvh - var(--site-header-height) - 16px - var(--assistant-launcher-space) - var(--assistant-bottom)));
         background: #fdfdfd;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         border-radius: 16px;
@@ -801,6 +797,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         border-radius: 24px;
         background: #f5f5f5;
         padding: 6px 6px 6px 18px;
+        &:focus-within { outline: 2px solid $black; outline-offset: -2px; }
         input {
             flex: 1;
             min-width: 0;
@@ -832,23 +829,21 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     // ================= 다른 화면의 하단 고정 요소 피하기 =================
     // 상품 목록에서 비교 바가 열리면 그 위로 이동 (해당 페이지 코드는 수정하지 않음)
     &[data-page="products"] {
-        body:has(.catalog-compare) & { bottom: calc(9rem + 12px); }
+        body:has(.catalog-compare) & { --assistant-bottom: calc(9rem + 12px); }
     }
 
     // AI 바이크 어드바이저는 전용 풀화면 시안이라 상담 버튼을 숨김
     &[data-page="bike-finder"] { display: none; }
 
-    // ================= 모바일: 전체 화면 =================
+    // ================= 모바일 =================
     @media (max-width: 600px) {
         right: 16px;
-        bottom: 16px;
+        --assistant-bottom: max(16px, env(safe-area-inset-bottom));
         &__window {
             position: fixed;
-            inset: 0;
+            inset: calc(var(--site-header-height) + 12px) 12px max(12px, env(safe-area-inset-bottom));
             width: auto;
-            height: 100dvh;
-            border-radius: 0;
-            box-shadow: none;
+            height: auto;
         }
         &__head-btns .close { display: grid !important; }
         &__input > p { white-space: normal; }

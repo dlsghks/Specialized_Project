@@ -9,12 +9,29 @@ import { showcaseProducts } from "./showcaseProducts";
 import { equipmentDetails } from "./equipmentDetails";
 import { radialTires } from "./radialTires";
 import { customizeParts, partImage, partSteps } from "./customize/customizeParts";
-import { frames, gradeLabels, grades, tarmacProduct } from "./catalog/productTarmac";
-import type { Product } from "./productTypes";
+import { bannerImage, frames, gradeLabels, grades, tarmacProduct } from "./catalog/productTarmac";
+import type { Product, ProductDetailData } from "./productTypes";
 
 const gearAssets = `${import.meta.env.BASE_URL}images/customize/gear/`;
 const [sWorksFrame] = frames;
 const [, sLevel, comp] = grades;
+function tarmacComparisonDetail(model: typeof sLevel, badge: string, subtitle: string): ProductDetailData {
+    const specifications = model.specs.map((value, index) => [gradeLabels[index], value] as const);
+    return {
+        presentation: "premium",
+        badge, subtitle,
+        purchaseUrl: model.url,
+        story: {
+            title: "타막 SL9 로드 레이스 라인업",
+            description: `타막 SL9의 ${badge} 등급입니다. 완성차 등급 비교에서 프레임, 구동계와 휠 구성을 살펴보세요.`,
+            image: bannerImage,
+        },
+        grades: tarmacProduct.page?.grades,
+        frames: tarmacProduct.page?.frames,
+        highlights: specifications,
+        specifications,
+    };
+}
 const sl9Filters = { 사이즈: ["49", "52", "54", "56", "58"], 소재: ["카본"], 브랜드: ["스램"], 구성: ["2x", "11 · 12 · 13-Speed"] };
 
 const bikeCategories = new Set(["로드", "산악", "그래블", "액티브", "아동용"]);
@@ -26,18 +43,16 @@ export const bikes: readonly Product[] = [
         id: "4293534", name: sLevel.name, category: "로드", price: sLevel.price, image: sLevel.image,
         filters: { ...sl9Filters, 컬러: ["회색"] },
         page: {
-            badge: "S-Level", subtitle: "SRAM RED AXS", purchaseUrl: sLevel.url,
-            gallery: [studioBikePhoto("tarmac-s-level", sLevel.image, "측면")],
-            highlights: sLevel.specs.map((value, index) => [gradeLabels[index], value]),
+            ...tarmacComparisonDetail(sLevel, "S-Level", "SRAM RED AXS"),
+            gallery: [{ label: "측면", image: sLevel.image, framing: { scale: .9 } }],
         },
     },
     {
         id: "4293529", name: comp.name, category: "로드", price: comp.price, image: comp.image,
         filters: { ...sl9Filters, 컬러: ["빨간색"] },
         page: {
-            badge: "Comp", subtitle: "SRAM Rival AXS", purchaseUrl: comp.url,
-            gallery: [studioBikePhoto("tarmac-comp", comp.image, "측면")],
-            highlights: comp.specs.map((value, index) => [gradeLabels[index], value]),
+            ...tarmacComparisonDetail(comp, "Comp", "SRAM Rival AXS"),
+            gallery: [{ label: "측면", image: comp.image, framing: { scale: .9 } }],
         },
     },
     ...roadProducts,

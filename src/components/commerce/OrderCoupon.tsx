@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { amountInWon, demoCoupon } from "../../data/commerce";
 
-export function OrderCoupon({ applied, onChange }: { applied: boolean; onChange: (applied: boolean) => void }) {
+export function OrderCoupon({ applied, onChange, member = false }: { applied: boolean; member?: boolean; onChange: (applied: boolean) => void }) {
     const [code, setCode] = useState(applied ? "DEMO" : "");
     const [error, setError] = useState(false);
     const apply = () => {
@@ -19,6 +19,9 @@ export function OrderCoupon({ applied, onChange }: { applied: boolean; onChange:
                 onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); apply(); } }} />
             <button className="order-button" type="button" disabled={!code.trim()} onClick={apply}>{applied ? "해제" : "적용"}</button>
         </div>
+        {member && <button className="order-button" type="button" disabled={applied} onClick={() => {
+            setCode("DEMO"); setError(false); onChange(true);
+        }}>보유 쿠폰 적용 · {amountInWon(demoCoupon)}</button>}
         <small id="order-coupon-message" role="status" data-error={error}>{error ? "사용할 수 없는 쿠폰 코드예요." : applied ? `${amountInWon(demoCoupon)} 할인 쿠폰이 적용됐어요.` : "테스트 쿠폰 코드 DEMO"}</small>
     </div>;
 }

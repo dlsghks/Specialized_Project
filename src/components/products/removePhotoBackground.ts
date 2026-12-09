@@ -1,8 +1,10 @@
 import type { SyntheticEvent } from "react";
-import type { ProductPhoto } from "../../data/productTypes";
+import type { PhotoBackgroundSeed, ProductPhoto } from "../../data/productTypes";
+
+const processedPhotos = new Map<string, string | undefined>();
 
 // Sample the studio backdrop and unblend the antialiased foreground edges.
-export function removePhotoBackground(image: HTMLImageElement, preserveForeground = false): string | undefined {
+export function removePhotoBackground(image: HTMLImageElement, preserveForeground = false, backgroundSeeds: readonly PhotoBackgroundSeed[] = [], lightOnly = false): string | undefined {
     const canvas = document.createElement("canvas");
     const { naturalWidth: width, naturalHeight: height } = image;
     canvas.width = width;
@@ -22,45 +24,87 @@ export function removePhotoBackground(image: HTMLImageElement, preserveForegroun
     const dark = Math.max(...matte) < 75;
     const variation = Math.max(...corners.flatMap((offset) =>
         matte.map((value, channel) => Math.abs(data[offset + channel] - value))));
-    if ((!light && !dark) || Math.max(...matte) - Math.min(...matte) > 10 ||
+    if ((!light && (lightOnly || !dark)) || Math.max(...matte) - Math.min(...matte) > 10 ||
         variation > (light ? 16 : 4)) return;
 
     const transparentDistance = dark ? 4 : variation > 8 ? 24 : 5;
     const opaqueDistance = dark ? 11 : variation > 8 ? 64 : 30;
 
-    // For delicate product graphics, only remove matte pixels connected to the outer border.
-    let exterior: Uint8Array | undefined;
+    const distanceFromMatte = (i: number) => Math.max(
+        Math.abs(data[i] - matte[0]), Math.abs(data[i + 1] - matte[1]), Math.abs(data[i + 2] - matte[2]),
+    );
+
+    let background: Uint8Array | undefined;
     if (preserveForeground) {
-        exterior = new Uint8Array(width * height);
-        const queue = new Uint32Array(width * height);
+        background = new Uint8Array(width * height);
+        const mask = background;
+        const queue = new Uint32Array(mask.length);
+        const maxSeedDistance = light ? Math.min(transparentDistance, 8) + 1 : opaqueDistance;
         let head = 0, tail = 0;
-        const visit = (p: number) => {
-            if (exterior![p]) return;
-            const i = p * 4;
-            if (Math.max(Math.abs(data[i] - matte[0]), Math.abs(data[i+1] - matte[1]), Math.abs(data[i+2] - matte[2])) >= opaqueDistance) return;
-            exterior![p] = 1;
-            queue[tail++] = p;
+        const visit = (pixel: number, mark: number) => {
+            const offset = pixel * 4;
+            if (mask[pixel] || data[offset + 3] !== 255 || distanceFromMatte(offset) >= maxSeedDistance) return;
+            mask[pixel] = mark;
+            queue[tail++] = pixel;
         };
-        for (let x = 0; x < width; x++) { visit(x); visit((height - 1) * width + x); }
-        for (let y = 0; y < height; y++) { visit(y * width); visit(y * width + width - 1); }
-        while (head < tail) {
-            const p = queue[head++];
-            if (p % width > 0) visit(p - 1);
-            if (p % width < width - 1) visit(p + 1);
-            if (p >= width) visit(p - width);
-            if (p < width * (height - 1)) visit(p + width);
+        const flood = (mark: number) => {
+            while (head < tail) {
+                const pixel = queue[head++];
+                if (pixel % width > 0) visit(pixel - 1, mark);
+                if (pixel % width < width - 1) visit(pixel + 1, mark);
+                if (pixel >= width) visit(pixel - width, mark);
+                if (pixel < width * (height - 1)) visit(pixel + width, mark);
+            }
+        };
+        for (let x = 0; x < width; x++) { visit(x, 1); visit((height - 1) * width + x, 1); }
+        for (let y = 0; y < height; y++) { visit(y * width, 1); visit(y * width + width - 1, 1); }
+        for (const [x, y] of backgroundSeeds) visit(Math.floor(y * height) * width + Math.floor(x * width), 1);
+        flood(1);
+
+        if (light) {
+            // Enclosed pieces of the same matte, such as windows between spokes.
+            // Require a flat interior so fine lettering and highlights stay opaque.
+            const radius = Math.max(1, Math.round(Math.min(width, height) / 360));
+            const minimumArea = Math.max(12, Math.round(mask.length * .000025));
+            for (let pixel = 0; pixel < mask.length; pixel++) {
+                if (mask[pixel] || distanceFromMatte(pixel * 4) >= maxSeedDistance) continue;
+                head = 0;
+                tail = 0;
+                visit(pixel, 2);
+                flood(2);
+                if (tail < minimumArea) continue;
+                const flat = queue.subarray(0, tail).some((p) =>
+                    p % width >= radius && p % width < width - radius &&
+                    p >= radius * width && p < mask.length - radius * width &&
+                    [-radius, radius, -radius * width, radius * width].every((delta) =>
+                        mask[p + delta] === 2 && distanceFromMatte((p + delta) * 4) <= maxSeedDistance - 2));
+                if (flat) for (let i = 0; i < tail; i++) mask[queue[i]] = 1;
+            }
         }
     }
 
     for (let i = 0; i < data.length; i += 4) {
-        if (exterior && !exterior[i / 4]) continue;
-        const distance = Math.max(
-            Math.abs(data[i] - matte[0]),
-            Math.abs(data[i + 1] - matte[1]),
-            Math.abs(data[i + 2] - matte[2]),
-        );
-        if (data[i + 3] !== 255 || distance >= opaqueDistance) continue;
-        const alpha = Math.max(0, (distance - transparentDistance) / (opaqueDistance - transparentDistance));
+        const pixel = i / 4;
+        const distance = distanceFromMatte(i);
+        if (data[i + 3] !== 255) continue;
+        let alpha: number;
+        if (light && background && background[pixel] !== 1) {
+            if (distance >= 85) continue;
+            const x = pixel % width;
+            const besideMatte =
+                (x > 0 && background[pixel - 1] === 1) ||
+                (x < width - 1 && background[pixel + 1] === 1) ||
+                background[pixel - width] === 1 || background[pixel + width] === 1;
+            if (!besideMatte) continue;
+            // Estimate the visible coverage of an anti-aliased edge against the light matte.
+            alpha = Math.max(...matte.map((channel, c) => {
+                const difference = data[i + c] - channel;
+                return difference < 0 ? -difference / channel : difference / Math.max(1, 255 - channel);
+            }));
+        } else {
+            if ((background && background[pixel] !== 1) || distance >= opaqueDistance) continue;
+            alpha = Math.max(0, (distance - transparentDistance) / (opaqueDistance - transparentDistance));
+        }
         data[i + 3] = Math.round(alpha * 255);
         if (alpha === 0) continue;
         for (let channel = 0; channel < 3; channel += 1) {
@@ -71,29 +115,60 @@ export function removePhotoBackground(image: HTMLImageElement, preserveForegroun
     return canvas.toDataURL("image/webp", 0.94);
 }
 
-export function studioPhotoProps(photo: Pick<ProductPhoto, "image" | "fallbackImage" | "removeBackground" | "preserveForeground">) {
+export function preparePhoto(image: HTMLImageElement, photo: Pick<ProductPhoto, "removeBackground" | "preserveForeground" | "backgroundSeeds"> = {}) {
+    if (image.src.startsWith("data:") || image.dataset.photoWithoutCors) return false;
+    const key = JSON.stringify([image.currentSrc || image.src, photo.removeBackground, photo.preserveForeground, photo.backgroundSeeds]);
+    if (!processedPhotos.has(key)) {
+        if (processedPhotos.size >= 12) processedPhotos.delete(processedPhotos.keys().next().value!);
+        let processed: string | undefined;
+        try {
+            processed = removePhotoBackground(image, photo.preserveForeground ?? true, photo.backgroundSeeds, !photo.removeBackground);
+        } catch { /* Leave a readable original when pixel access is unavailable. */ }
+        processedPhotos.set(key, processed);
+    }
+    const transparent = processedPhotos.get(key);
+    if (!transparent) return false;
+    image.removeAttribute("srcset");
+    image.src = transparent;
+    return true;
+}
+
+export function studioPhotoProps(
+    photo: Pick<ProductPhoto, "image" | "fallbackImage" | "removeBackground" | "preserveForeground" | "backgroundSeeds">,
+    source = photo.image,
+) {
     return {
-        crossOrigin: photo.removeBackground && photo.image.startsWith("https://") ? "anonymous" as const : undefined,
-        "data-preparing-photo": photo.removeBackground || undefined,
+        crossOrigin: source.startsWith("https://") ? "anonymous" as const : undefined,
+        "data-preparing-photo": true,
         onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
             const image = event.currentTarget;
-            if (!image.src.startsWith("data:") && image.dataset.preparingPhoto === "true") {
-                const transparent = removePhotoBackground(image, photo.preserveForeground);
-                if (transparent) {
-                    image.src = transparent;
-                    return;
-                }
-            }
+            if (preparePhoto(image, photo)) return;
             delete image.dataset.preparingPhoto;
         },
         onError: (event: SyntheticEvent<HTMLImageElement>) => {
             const image = event.currentTarget;
-            if (!photo.fallbackImage || image.getAttribute("src") === photo.fallbackImage) {
-                delete image.dataset.preparingPhoto;
+            const current = image.getAttribute("src");
+            const alternate = current !== photo.image && current !== photo.fallbackImage
+                ? photo.image : current !== photo.fallbackImage ? photo.fallbackImage : undefined;
+
+            if (image.crossOrigin && !image.dataset.photoWithoutCors) {
+                image.dataset.photoWithoutCors = "true";
+                image.removeAttribute("crossorigin");
+                if (alternate && !alternate.startsWith("https://")) {
+                    delete image.dataset.photoWithoutCors;
+                    image.src = alternate;
+                } else if (current && !current.startsWith("data:")) {
+                    image.src = current;
+                }
                 return;
             }
-            image.dataset.preparingPhoto = "true";
-            image.src = photo.fallbackImage;
+            if (alternate && !current?.startsWith("data:")) {
+                if (!alternate.startsWith("https://")) delete image.dataset.photoWithoutCors;
+                image.src = alternate;
+                return;
+            }
+            delete image.dataset.preparingPhoto;
+            image.dataset.photoUnavailable = "true";
         },
     };
 }

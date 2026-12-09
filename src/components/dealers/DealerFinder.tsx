@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, LocateFixed, Minus, Plus, Search, Store } from "lucide-react";
+import { dealerDistanceMeters, formatDealerDistance } from "../../utils/dealerDistance";
+import { testRideStores } from "../../data/testRideStores";
+import { Breadcrumbs } from "../ui/Breadcrumbs";
 import "../../styles/pages/Dealers.scss";
 
 type Place = { id: string; place_name: string; address_name: string; road_address_name: string; phone: string; x: string; y: string; distance: string; place_url: string };
@@ -38,21 +41,44 @@ function loadMaps(): Promise<Maps> {
     return sdkPromise;
 }
 
-export function DealerFinder({ home = false, onSelectStore }: { home?: boolean; onSelectStore?: (name: string) => void }) {
-    const [query, setQuery] = useState("");
+const normalizeStoreName = (value: string) => value.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+const maxNearbyAccuracy = 1000;
+const dealerFilters = ["전체", "시승 가능", "피팅 가능", "연락처 있음"] as const;
+type DealerFilter = typeof dealerFilters[number];
+const storeNameWithoutBrand = (value: string) => normalizeStoreName(value).replace(/^스페셜라이즈드/, "");
+
+export function DealerFinder({ home = false, onSelectStore, initialStore = "", initialAddress = "" }: {
+    home?: boolean; onSelectStore?: (name: string) => void; initialStore?: string; initialAddress?: string;
+}) {
+    const [query, setQuery] = useState(initialStore);
+    const [linkedStore, setLinkedStore] = useState(initialStore);
     const [places, setPlaces] = useState<Place[]>([]);
     const [selected, setSelected] = useState<Place | null>(null);
     const [message, setMessage] = useState("지도를 불러오는 중이에요.");
     const [ready, setReady] = useState(false);
-    const [nearby, setNearby] = useState(false);
+    const [filter, setFilter] = useState<DealerFilter>("전체");
+    const [searched, setSearched] = useState(false);
+    const [origin, setOrigin] = useState<GeolocationCoordinates>();
+    const nearby = Boolean(origin);
     const container = useRef<HTMLDivElement>(null);
     const map = useRef<MapInstance | null>(null);
     const sdk = useRef<Maps | null>(null);
     const overlays = useRef<Overlay[]>([]);
     const request = useRef(0);
+    const stopPositionWatch = useRef<() => void>(() => {});
+    const approximate = origin !== undefined && origin.accuracy > maxNearbyAccuracy;
     const headingId = home ? "home-dealers-heading" : "dealers-heading";
     const Heading = home ? "h2" : "h1";
-    const PanelHeading = home ? "h3" : "h2";
+    const standalone = !home && !onSelectStore;
+    const showSearchPanel = home || standalone;
+
+    const visiblePlaces = useMemo(() => {
+        if (filter === "전체") return places;
+        if (filter === "연락처 있음") return places.filter(({ phone }) => Boolean(phone?.trim()));
+        const service = filter === "시승 가능" ? "시승" : "피팅";
+        return places.filter(({ place_name }) => testRideStores.some((store) =>
+            storeNameWithoutBrand(store.name) === storeNameWithoutBrand(place_name) && store.services.includes(service)));
+    }, [places, filter]);
 
     const choose = useCallback((place: Place) => {
         setSelected(place);
@@ -81,6 +107,7 @@ export function DealerFinder({ home = false, onSelectStore }: { home?: boolean; 
         return () => {
             active = false;
             request.current++;
+            stopPositionWatch.current();
             observer?.disconnect();
             overlays.current.forEach((overlay) => overlay.setMap(null));
             overlays.current = [];
@@ -95,12 +122,12 @@ export function DealerFinder({ home = false, onSelectStore }: { home?: boolean; 
         if (!maps || !instance) return;
         overlays.current.forEach((overlay) => overlay.setMap(null));
         const bounds = new maps.LatLngBounds();
-        overlays.current = places.map((place, index) => {
+        overlays.current = visiblePlaces.map((place, index) => {
             const position = new maps.LatLng(Number(place.y), Number(place.x));
             bounds.extend(position);
             const button = document.createElement("button");
             button.type = "button";
-            button.textContent = String(index + 1);
+            button.textContent = nearby ? String(index + 1) : "•";
             button.title = place.place_name;
             button.setAttribute("aria-label", place.place_name);
             button.style.cssText = "width:30px;height:30px;border:2px solid white;border-radius:50%;background:#a80000;color:white;font-weight:700;cursor:pointer;box-shadow:0 2px 5px #0004";
@@ -109,86 +136,157 @@ export function DealerFinder({ home = false, onSelectStore }: { home?: boolean; 
             overlay.setMap(instance);
             return overlay;
         });
-        if (places.length > 1) instance.setBounds(bounds);
-        else if (places.length === 1) instance.panTo(new maps.LatLng(Number(places[0].y), Number(places[0].x)));
+        if (origin) {
+            const position = new maps.LatLng(origin.latitude, origin.longitude);
+            const marker = document.createElement("span");
+            marker.className = "dealer-finder__origin-marker";
+            marker.textContent = approximate ? "대략적인 내 위치" : "내 위치";
+            const overlay = new maps.CustomOverlay({ position, content: marker, yAnchor: 1 });
+            overlay.setMap(instance);
+            overlays.current.push(overlay);
+            bounds.extend(position);
+            if (visiblePlaces.length === 0) instance.panTo(position);
+            else instance.setBounds(bounds);
+        } else if (visiblePlaces.length > 1) instance.setBounds(bounds);
+        else if (visiblePlaces.length === 1) instance.panTo(new maps.LatLng(Number(visiblePlaces[0].y), Number(visiblePlaces[0].x)));
         return () => { overlays.current.forEach((overlay) => overlay.setMap(null)); overlays.current = []; };
-    }, [places, choose]);
+    }, [visiblePlaces, choose, nearby, origin, approximate]);
 
-    const lookup = (term: string, location?: Point) => {
+    const lookup = useCallback((term: string, coordinates?: GeolocationCoordinates, openStore = false) => {
         const maps = sdk.current;
         if (!maps) return;
+        stopPositionWatch.current();
         const token = ++request.current;
+        const location = coordinates && new maps.LatLng(coordinates.latitude, coordinates.longitude);
         setSelected(null);
-        setNearby(Boolean(location));
+        setSearched(true);
+        if (openStore) setFilter("전체");
+        if (!openStore) setLinkedStore("");
+        setOrigin(coordinates);
         setPlaces([]);
         setMessage("매장을 검색하고 있어요.");
-        new maps.services.Places().keywordSearch(term ? "스페셜라이즈드 " + term : "스페셜라이즈드", (data, status) => {
+        new maps.services.Places().keywordSearch(term && !normalizeStoreName(term).startsWith("스페셜라이즈드") ? "스페셜라이즈드 " + term : term || "스페셜라이즈드", (data, status) => {
             if (token !== request.current) return;
             if (status === maps.services.Status.OK) {
-                const normalize = (value: string) => value.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
-                const keyword = normalize(term);
+                const keyword = openStore ? storeNameWithoutBrand(term) : normalizeStoreName(term);
                 const filtered = keyword ? data.filter((place) =>
                     [place.place_name, place.address_name, place.road_address_name].some((value) =>
-                        normalize(value || "").includes(keyword)
+                        normalizeStoreName(value || "").includes(keyword)
                     )
                 ) : data;
-                setPlaces(filtered);
+                const ranked = coordinates ? filtered.map((place) => {
+                    const latitude = Number(place.y);
+                    const longitude = Number(place.x);
+                    if (!place.x || !place.y || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return { ...place, distance: "" };
+                    return { ...place, distance: String(dealerDistanceMeters(coordinates, { latitude, longitude })) };
+                }).sort((a, b) => Number(a.distance || Infinity) - Number(b.distance || Infinity)) : filtered;
+                const exact = openStore && keyword ? ranked.find((place) => storeNameWithoutBrand(place.place_name) === keyword) : undefined;
+                setPlaces(exact ? [exact] : ranked);
+                if (exact) {
+                    choose(exact);
+                    setLinkedStore("");
+                }
                 setMessage(filtered.length ? "" : "검색 결과가 없어요. 다른 지역이나 매장명으로 검색해 주세요.");
             } else {
                 setMessage(status === maps.services.Status.ZERO_RESULT ? "검색 결과가 없어요. 다른 지역이나 매장명으로 검색해 주세요." : "매장 검색에 실패했어요. 잠시 후 다시 시도해 주세요.");
             }
         }, location ? { location, sort: maps.services.SortBy.DISTANCE } : undefined);
-    };
+    }, [choose]);
+
+    useEffect(() => {
+        if (ready && initialStore) lookup(initialStore, undefined, true);
+    }, [ready, initialStore, lookup]);
+
     const findNearby = () => {
         if (!ready || !sdk.current) return;
         if (!navigator.geolocation) { setMessage("이 브라우저는 위치 정보를 지원하지 않아요."); return; }
+        stopPositionWatch.current();
         const token = ++request.current;
+        setSelected(null);
+        setLinkedStore("");
+        setOrigin(undefined);
+        setPlaces([]);
+        setSearched(true);
         setMessage("현재 위치를 확인하고 있어요.");
-        navigator.geolocation.getCurrentPosition(({ coords }) => {
-            if (token !== request.current || !sdk.current) return;
-            const point = new sdk.current.LatLng(coords.latitude, coords.longitude);
-            map.current?.panTo(point);
-            lookup("", point);
-        }, () => { if (token === request.current) setMessage("위치 권한을 확인하거나 지역명으로 검색해 주세요."); }, { timeout: 10000 });
+        const geolocation = navigator.geolocation;
+        let best: GeolocationCoordinates | undefined;
+        const finish = (error?: GeolocationPositionError) => {
+            if (token !== request.current) return;
+            stopPositionWatch.current();
+            if (best) lookup("", best);
+            else setMessage(error?.code === 1
+                ? "위치 권한을 허용한 뒤 다시 눌러 주세요."
+                : "기기에서 위치를 받지 못했어요. 위치 서비스를 켠 뒤 다시 시도해 주세요.");
+        };
+        const timer = window.setTimeout(() => finish(), 6000);
+        const watch = geolocation.watchPosition(({ coords }) => {
+            if (token !== request.current || !Number.isFinite(coords.accuracy) ||
+                !Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) return;
+            if (!best || coords.accuracy < best.accuracy) best = coords;
+            if (best.accuracy <= maxNearbyAccuracy) finish();
+        }, (error) => {
+            if (error.code === 1) finish(error);
+        }, { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 });
+        stopPositionWatch.current = () => {
+            window.clearTimeout(timer);
+            geolocation.clearWatch(watch);
+            stopPositionWatch.current = () => {};
+        };
     };
     const search = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); lookup(query.trim()); };
 
     return (
         <section className={home ? "dealer-finder dealer-finder--home" : onSelectStore ? "dealer-finder" : "dealer-finder dealer-finder--page"} aria-labelledby={headingId}>
-            <header><Heading id={headingId}>{onSelectStore ? "수령 매장 찾기" : "FIND A STORE"}</Heading>{!onSelectStore && <p>가까운 매장에서 직접 타 보고 결정하세요.</p>}</header>
+            {standalone && <Breadcrumbs className="dealer-finder__breadcrumb" items={[{ label: "대리점 찾기" }]} />}
+            <header><Heading id={headingId}>{onSelectStore ? "수령 매장 찾기" : "FIND A STORE"}</Heading>{!onSelectStore && <p>{standalone ? "대리점 찾기" : "가까운 매장에서 직접 타 보고 결정하세요."}</p>}</header>
             <div className="dealer-finder__layout">
                 <div className="dealer-finder__panel">
-                    {!home && <PanelHeading>대리점 찾기</PanelHeading>}
-                    <div className={home ? "dealer-finder__search-row" : "dealer-finder__search-stack"}>
-                        <form className="dealer-finder__search" id={home ? "home-dealer-search" : undefined} onSubmit={search}>
+                    {!showSearchPanel && <h2>대리점 찾기</h2>}
+                    <div className={showSearchPanel ? "dealer-finder__search-row" : "dealer-finder__search-stack"} hidden={standalone && Boolean(selected) && !initialStore}>
+                        <form className="dealer-finder__search" id={home ? "home-dealer-search" : standalone ? "dealer-page-search" : undefined} onSubmit={search}>
                             <Search size={17} aria-hidden="true" />
                             <input aria-label="지역 또는 매장명" placeholder="지역 · 매장명 검색" value={query} onChange={(event) => setQuery(event.target.value)} />
-                            {!home && <button type="submit" disabled={!ready} aria-label="매장 검색"><ArrowRight size={18} /></button>}
+                            {!showSearchPanel && <button type="submit" disabled={!ready} aria-label="매장 검색"><ArrowRight size={18} /></button>}
                         </form>
-                        <button className="dealer-finder__location" type="button" disabled={!ready} onClick={findNearby}>{home ? "내 위치로 찾기" : <><LocateFixed size={17} /> 내 주변 매장 보기</>}</button>
+                        <button className="dealer-finder__location" type="button" disabled={!ready} onClick={findNearby}>{showSearchPanel ? "내 위치로 찾기" : <><LocateFixed size={17} /> 내 주변 매장 보기</>}</button>
                     </div>
-                    {home && <div className="dealer-finder__filters" role="group" aria-label="매장 검색 필터">
-                        <button type="button" aria-pressed="true" onClick={() => lookup(query.trim())} disabled={!ready}>전체</button>
-                        {["시승 가능", "피팅 가능", "지금 영업 중"].map((label) => (
-                            <button key={label} type="button" disabled title="카카오맵 검색에서 제공하지 않는 정보예요.">{label}</button>
-                        ))}
+                    {showSearchPanel && !(standalone && selected) && <div className="dealer-finder__filters" role="group" aria-label="매장 검색 필터">
+                        {dealerFilters.map((label) => <button key={label} type="button" aria-pressed={filter === label}
+                            disabled={!ready} onClick={() => {
+                                setFilter(label);
+                                setSelected(null);
+                                if (!searched) lookup(query.trim());
+                            }}>{label}</button>)}
                     </div>}
-                    {home && !selected && places.length === 0 && <div className="dealer-finder__intro">
+                    {showSearchPanel && !searched && !selected && !linkedStore && <div className="dealer-finder__intro">
                         <h3>지역이나 매장명을 입력해 주세요.</h3>
                         <p>가까운 매장의 위치를 검색하고 매장 상세 정보를 확인할 수 있어요.</p>
                     </div>}
-                    {message && (!home || message !== "지역 또는 매장명을 검색해 주세요.") && <p className="dealer-finder__message" role="status">{message}</p>}
-                    {home && !selected && <button className="dealer-finder__action dealer-finder__action--red" type="submit" form="home-dealer-search" disabled={!ready}>대리점 찾기</button>}
-                    {!selected && places.length > 0 && <div className="dealer-finder__results"><h3>검색 결과 {places.length}곳</h3><ul>{places.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{index + 1}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? (Number(place.distance) / 1000).toFixed(1) + " km · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
+                    {message && (!showSearchPanel || message !== "지역 또는 매장명을 검색해 주세요.") && <p className="dealer-finder__message" role="status">{message}</p>}
+                    {showSearchPanel && !selected && (home || places.length === 0) && <button className="dealer-finder__action dealer-finder__action--red" type="submit" form={home ? "home-dealer-search" : "dealer-page-search"} disabled={!ready}>대리점 찾기</button>}
+                    {!selected && filter !== "전체" && <p className="dealer-finder__distance">{filter === "연락처 있음"
+                        ? "연락처가 등록된 매장만 표시합니다." : "시승·피팅 필터는 사이트에 등록된 시연용 매장 정보를 기준으로 표시합니다."}</p>}
+                    {!selected && places.length > 0 && visiblePlaces.length === 0 && <p role="status">선택한 필터에 해당하는 매장이 없어요.</p>}
+                    {origin && <p className="dealer-finder__accuracy">{approximate ? "정확도가 낮아 기기가 알려준 대략적인 위치로 검색했어요. " : "지도에서 내 위치를 확인하세요. "}브라우저 위치 오차 약 {formatDealerDistance(origin.accuracy)}</p>}
+                    {!selected && visiblePlaces.length > 0 && <div className="dealer-finder__results"><h3>{approximate ? "대략적인 위치 주변 매장" : nearby ? "가까운 매장" : "검색 결과"} {visiblePlaces.length}곳</h3>{nearby && <p className="dealer-finder__distance">{approximate ? "추정 위치" : "현재 위치"} 기준 · 직선거리 가까운 순</p>}<ul>{visiblePlaces.map((place, index) => <li key={place.id}><button type="button" onClick={() => choose(place)}><span className="dealer-finder__pin-number">{nearby ? index + 1 : "•"}</span><span>{place.place_name}<small>{place.road_address_name || place.address_name}</small></span><span>{nearby && place.distance ? formatDealerDistance(Number(place.distance)) + " · " : ""}상세 보기 ›</span></button></li>)}</ul></div>}
+                    {linkedStore && !selected && <div className="dealer-finder__detail">
+                        <h3>{linkedStore}</h3>
+                        {initialAddress && <p>{initialAddress}</p>}
+                        <div className="dealer-finder__detail-actions">
+                            <a className="dealer-finder__action" href={`https://map.kakao.com/link/search/${encodeURIComponent(initialAddress || linkedStore)}`} target="_blank" rel="noreferrer">카카오맵에서 길 찾기 <ArrowRight size={16} /></a>
+                            <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: linkedStore, address: initialAddress } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>
+                        </div>
+                    </div>}
                     {selected && <div className="dealer-finder__detail">
-                        <button type="button" onClick={() => setSelected(null)}><ArrowLeft size={15} /> 매장 목록</button>
+                        <button type="button" onClick={() => { setSelected(null); setLinkedStore(""); }}><ArrowLeft size={15} /> 매장 목록</button>
                         <h3>{selected.place_name}</h3>
+                        {standalone && nearby && selected.distance && <p className="dealer-finder__distance">현재 위치에서 {formatDealerDistance(Number(selected.distance))}</p>}
                         <dl><div><dt>주소</dt><dd>{selected.road_address_name || selected.address_name}</dd></div>{selected.phone && <div><dt>전화</dt><dd>{selected.phone}</dd></div>}</dl>
-                        <a className="dealer-finder__action dealer-finder__action--red" href={"https://map.kakao.com/link/to/" + encodeURIComponent(selected.place_name) + "," + selected.y + "," + selected.x} target="_blank" rel="noreferrer">길 찾기 <ArrowRight size={16} /></a>
-                        {onSelectStore ? <button type="button" className="dealer-finder__action dealer-finder__action--red" onClick={() => onSelectStore(selected.place_name)}>이 매장 선택 <ArrowRight size={16} /></button> : <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: selected.place_name, address: selected.road_address_name || selected.address_name } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>}
+                        <div className="dealer-finder__detail-actions"><a className="dealer-finder__action" href={"https://map.kakao.com/link/to/" + encodeURIComponent(selected.place_name) + "," + selected.y + "," + selected.x} target="_blank" rel="noreferrer">길 찾기 <ArrowRight size={16} /></a>
+                        {onSelectStore ? <button type="button" className="dealer-finder__action dealer-finder__action--red" onClick={() => onSelectStore(selected.place_name)}>이 매장 선택 <ArrowRight size={16} /></button> : <Link className="dealer-finder__action dealer-finder__action--red" to="/dealers/reserve" state={{ store: { name: selected.place_name, address: selected.road_address_name || selected.address_name } }}>시승 + 피팅 예약하기 <ArrowRight size={16} /></Link>}</div>
                         <a href={selected.place_url} target="_blank" rel="noreferrer">카카오맵 상세보기</a>
                     </div>}
-                    {!home && !selected && places.length === 0 && <button className="dealer-finder__action" type="button" disabled={!ready} onClick={() => lookup("")}><Store size={16} /> 대리점 찾기 <ArrowRight size={16} /></button>}
+                    {!showSearchPanel && !selected && places.length === 0 && <button className="dealer-finder__action" type="button" disabled={!ready} onClick={() => lookup("")}><Store size={16} /> 대리점 찾기 <ArrowRight size={16} /></button>}
                     {(!home || places.length > 0) && <p className="dealer-finder__note">카카오맵 장소 검색 결과이며 공식 대리점 여부는 방문 전 확인해 주세요.</p>}
                 </div>
                 <div className="dealer-finder__map" role="group" aria-label="카카오맵 매장 지도">

@@ -2,7 +2,7 @@
 // 다른 코드에 영향을 주지 않도록 이 폴더 + styles/components/assistant 안에서만 동작합니다.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowUp, ChevronDown, ChevronRight, Ellipsis, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Ellipsis, X } from "lucide-react";
 import { useShop } from "../../data/commerce";
 import { formatWon, getReply, quickActions, type BotMessage, type ChatAction, type ChatMessage, type Flow } from "./assistantBrain";
 import { askAi } from "./aiClient";
@@ -138,6 +138,7 @@ const Avatar = () => (
 
 export const AiAssistant = () => {
     const [open, setOpen] = useState(false);
+    const [showTop, setShowTop] = useState(() => window.scrollY > 400);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
     const [typing, setTyping] = useState(false);
@@ -148,6 +149,13 @@ export const AiAssistant = () => {
     const { cart, orders } = useShop();
     const navigate = useNavigate();
     const { pathname } = useLocation();
+
+    useEffect(() => {
+        const update = () => setShowTop(window.scrollY > 400);
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        return () => window.removeEventListener("scroll", update);
+    }, []);
 
     const listRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -518,18 +526,22 @@ export const AiAssistant = () => {
                 </form>
             </div>
 
-            {/* ===== 런처 버튼 ===== */}
-            <button
-                type="button"
-                className="ai-assistant__launcher"
+            {showTop && !open && (
+                <button className="ai-assistant__top-action" type="button" aria-label="맨 위로 이동"
+                    onClick={() => window.scrollTo({
+                        top: 0,
+                        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                    })}>
+                    <ChevronUp size={16} strokeWidth={2.25} aria-hidden="true" />
+                    <span aria-hidden="true">TOP</span>
+                </button>
+            )}
+            <button type="button" className="ai-assistant__launcher"
                 onClick={() => open ? closeAssistant() : setOpen(true)}
                 aria-label={open ? "AI 어시스턴트 닫기" : "AI 어시스턴트 열기"}
-                aria-expanded={open}
-            >
-                {/* 닫혀 있을 때: 위에 "AI 상담" 말풍선 + 아래 S 로고 원형 버튼 / 열렸을 때: 닫기 화살표 */}
-                <span className="label" aria-hidden="true">AI 상담</span>
+                aria-expanded={open}>
                 <img src={LOGO} alt="" className="logo" />
-                <ChevronDown size={24} className="close" />
+                <ChevronDown size={24} className="close" aria-hidden="true" />
             </button>
         </div>
     );

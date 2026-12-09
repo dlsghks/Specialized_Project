@@ -29,6 +29,7 @@ const showcaseBikes = customizeBikes.map((bike) => ({
     id: bike.id,
     name: bike.name,
     category: showcaseCategories[bike.categoryId],
+    fallbackImage: bikePhoto(bike.image),
     productId: showcaseProductIds[bike.categoryId],
     colors: bike.id === "tarmac-sl9"
         ? colors.map(({ name, swatch, gallery }) => ({ name, swatch: tarmacShowcaseSwatches[name] ?? swatch, ...gallery[0] }))
@@ -247,7 +248,10 @@ export const Home = () => {
                                     {({ isActive }) => (
                                         <div className="home-showcase__photo">
                                             <img className="home-showcase__bike" key={color.image} src={color.image} alt={isActive ? `${bike.name} · ${color.name}` : ""}
-                                                loading="lazy" draggable={false} style={photoFramingStyle(color.framing)} />
+                                                loading={isActive ? "eager" : "lazy"} draggable={false} style={photoFramingStyle(color.framing)}
+                                                onError={({ currentTarget }) => {
+                                                    if (currentTarget.getAttribute("src") !== bike.fallbackImage) currentTarget.src = bike.fallbackImage;
+                                                }} />
                                         </div>
                                     )}
                                 </SwiperSlide>
@@ -264,7 +268,7 @@ export const Home = () => {
                     </p>
                 </div>
                 <div className="home-showcase__info">
-                    <p className="home-showcase__category">{currentBike.category}</p>
+                    <p className="home-showcase__category">{currentBike.category}{currentBike.name.startsWith("S-Works") ? " · S-WORKS" : ""}</p>
                     <div className="home-showcase__bar">
                         <dl className="home-showcase__specs">
                             <div>
@@ -283,7 +287,7 @@ export const Home = () => {
                         </dl>
                         <Link className="home-showcase__detail" aria-label={`${currentBike.name} 자세히 보기`}
                             to={`/products/${currentBike.productId}?${new URLSearchParams({ color: currentBike.colors[currentColorIndex].name })}`}>
-                            <ChevronRight size={18} strokeWidth={2.5} aria-hidden="true" />
+                            <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />
                         </Link>
                     </div>
                 </div>
