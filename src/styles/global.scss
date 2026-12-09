@@ -108,6 +108,7 @@ img {
 
 .site-header > .header-menu {
     align-items: center;
+    gap: var(--space-24);
 
     .header-account[data-signed-in="false"] {
         width: 75px;
@@ -134,6 +135,13 @@ img {
 
 @media (max-width: 420px) {
     .site-header > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
+}
+
+@media (max-width: 400px) {
+    .site-header {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        > .logo { justify-self: center; }
+    }
 }
 
 .site-header .header-cart { position: relative; }
