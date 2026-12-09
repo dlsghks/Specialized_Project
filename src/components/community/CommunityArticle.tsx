@@ -1,7 +1,7 @@
 import { BrowseLink } from "../ui/BrowseLink";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Check, Minus, Plus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { communityGuides, communityImages, officialCommunity } from "../../data/community";
 import { detailPhoto, radialStory, storyBodySections } from "../../data/communityDetails";
 import { communityStories, storySearch, storyTagLabel, type Story } from "../../data/communityStories";
@@ -17,22 +17,17 @@ const tableOfContents = [
 ];
 
 function StoryContents({ sections }: { sections: readonly { id: string; name: string }[] }) {
-    const [active, setActive] = useState(() => window.location.hash.slice(1) || sections[0].id);
-
-    useEffect(() => {
-        const sync = () => setActive(window.location.hash.slice(1) || sections[0].id);
-        window.addEventListener("hashchange", sync);
-        return () => window.removeEventListener("hashchange", sync);
-    }, [sections]);
+    const { hash } = useLocation();
+    const active = hash.slice(1) || sections[0].id;
 
     return (
         <aside className="story-detail__side">
             <nav aria-labelledby="article-contents-title">
                 <h2 id="article-contents-title">목차</h2>
                 {sections.map(({ id, name }) => (
-                    <a href={`#${id}`} key={id} aria-current={active === id ? "location" : undefined}>
+                    <Link to={`#${id}`} preventScrollReset key={id} aria-current={active === id ? "location" : undefined}>
                         {name}
-                    </a>
+                    </Link>
                 ))}
             </nav>
             <div className="story-detail__share"><span aria-hidden="true">공유하기</span><DetailShare label="링크 복사" iconOnly /></div>

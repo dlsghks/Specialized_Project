@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { studioPhotoProps } from "./removePhotoBackground";
-import { fitEquipmentImage, isEquipmentImage } from "../../data/catalogEquipmentFraming";
-import { catalogBikeTransform } from "../../data/catalogBikeFraming";
+import { preparePhoto } from "./removePhotoBackground";
+import { fitCatalogImage } from "../../data/catalogPhotoFraming";
 import { formatProductPrice } from "../../data/products";
 import type { Product } from "../../data/productTypes";
 import "../../styles/components/products/ProductCard.scss";
@@ -20,8 +19,14 @@ const cardSizes = "auto, (max-width: 760px) 50vw, 25vw";
 
 function cardImageUrl(source: string, width: number) {
     const image = new URL(source);
+    const originalWidth = Number(image.searchParams.get("w"));
+    const originalHeight = Number(image.searchParams.get("h"));
     image.searchParams.set("w", String(width));
-    image.searchParams.delete("h");
+    if (originalWidth > 0 && originalHeight > 0) {
+        image.searchParams.set("h", String(Math.max(1, Math.round(width * originalHeight / originalWidth))));
+    } else {
+        image.searchParams.delete("h");
+    }
     image.searchParams.set("fm", "webp");
     return image.href;
 }
@@ -39,7 +44,18 @@ export function ProductCard({ product, compared = false, compareDisabled = false
     const srcSet = cdnImage ? cardWidths.map((width) => `${cardImageUrl(cdnImage, width)} ${width}w`).join(", ") : undefined;
     const fallback = primaryPhoto?.fallbackImage ?? (image !== cardSource ? image : undefined);
     const url = `/products/${id}`;
-    const fitEquipment = isEquipmentImage(category);
+    const photo = useRef<HTMLImageElement>(null);
+
+    useEffect(() => {
+        const current = photo.current;
+        const slot = current?.parentElement;
+        if (!current || !slot) return;
+        const observer = new ResizeObserver(() => {
+            if (current.complete && current.naturalWidth) fitCatalogImage(current, category);
+        });
+        observer.observe(slot);
+        return () => observer.disconnect();
+    }, [src, category]);
 
     const compareChoice = onCompare && <label className="catalog__compare-choice" data-selected={compared}>
         비교
@@ -51,23 +67,26 @@ export function ProductCard({ product, compared = false, compareDisabled = false
 
     return (
         <li className="catalog__tile">
-            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src} data-equipment={fitEquipment || undefined}>
-                {src ? <img key={src} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={fitEquipment && cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async" style={{ transform: catalogBikeTransform(id) }}
-                    onLoad={(event) => {
-                        if (fitEquipment) fitEquipmentImage(event.currentTarget, category, id);
-                        else if (primaryPhoto?.preserveForeground) studioPhotoProps(primaryPhoto).onLoad(event);
+            <Link to={url} className="catalog__photo" aria-label={`${name} 이미지로 상세 보기`} tabIndex={-1} data-image={!!src}>
+                {src ? <img key={src} ref={photo} src={src} srcSet={srcSet} sizes={srcSet ? cardSizes : undefined} crossOrigin={cdnImage ? "anonymous" : undefined} alt="" loading="lazy" decoding="async"
+                    onLoad={({ currentTarget }) => {
+                        if (preparePhoto(currentTarget, primaryPhoto)) return;
+                        fitCatalogImage(currentTarget, category);
                     }}
-                    data-preparing-photo={primaryPhoto?.preserveForeground ? true : undefined}
                     onError={({ currentTarget }) => {
-                        if (fitEquipment && currentTarget.crossOrigin && !currentTarget.dataset.corsRetry) {
-                            currentTarget.dataset.corsRetry = "true";
+                        if (currentTarget.crossOrigin && !currentTarget.dataset.photoWithoutCors) {
+                            currentTarget.dataset.photoWithoutCors = "true";
                             currentTarget.removeAttribute("crossorigin");
-                            currentTarget.src = src ?? "";
+                            currentTarget.removeAttribute("srcset");
+                            currentTarget.src = src;
                             return;
                         }
-                        if (!fallback || currentTarget.getAttribute("src") === fallback) return;
+                        if (!fallback || currentTarget.getAttribute("src") === fallback) {
+                            currentTarget.dataset.photoUnavailable = "true";
+                            return;
+                        }
+                        if (!fallback.startsWith("https://")) delete currentTarget.dataset.photoWithoutCors;
                         currentTarget.removeAttribute("srcset");
-                        currentTarget.style.transform = catalogBikeTransform(id, true) ?? "";
                         currentTarget.src = fallback;
                     }} /> : <>제품 이미지<span aria-hidden="true">● ● ●</span></>}
             </Link>

@@ -1,15 +1,30 @@
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
 import { useShop } from "../../data/commerce";
 
-import { exampleOrders } from "../../data/orderHistory";
+export function GuestOrderLookup() {
+    const [number, setNumber] = useState("");
+    const navigate = useNavigate();
+    return <OrderPage step={2} title="비회원 주문 조회">
+        <form className="order-block" onSubmit={(event) => {
+            event.preventDefault();
+            if (number.trim()) navigate(`/guest-orders/${encodeURIComponent(number.trim().toUpperCase())}`);
+        }}>
+            <h2>비회원 주문 조회</h2>
+            <p>주문에 사용한 브라우저에서 주문번호를 입력해 주세요.</p>
+            <label className="order-field">주문번호<input required value={number} onChange={(event) => setNumber(event.target.value)} placeholder="SP-YYYYMMDD-XXXXXXXX" /></label>
+            <button className="order-button order-button--primary" type="submit" disabled={!number.trim()}>조회하기</button>
+        </form>
+    </OrderPage>;
+}
 
-export function OrderDetail() {
+export function OrderDetail({ guest = false }: { guest?: boolean }) {
     const { id } = useParams();
     const [params] = useSearchParams();
     const showShipping = params.get("view") === "shipping";
-    const { orders } = useShop();
-    const order = orders.find((entry) => entry.id === id) ?? exampleOrders.find((entry) => entry.id === id);
+    const { orders, loading, error } = useShop();
+    const order = orders.find((entry) => entry.id === id && (!guest || !entry.ownerId));
 
     return (
         <OrderPage step={2} title="주문 상세">
@@ -22,16 +37,17 @@ export function OrderDetail() {
                     </div>
                     <div className="order-flow__receipt">
                         <OrderReceipt order={order} />
+                        {order.deliveryNote && <p className="order-note">배송 요청사항 · {order.deliveryNote}</p>}
                         {showShipping && <p className="order-note">{order.shipping === "pickup" ? `픽업 매장 · ${order.pickupStore ?? "미지정"}` : "등록된 운송장 정보가 없어요."}</p>}
                         <OrderTotals totals={order.totals}>
                             <div className="order-flow__actions">
                                 <Link className="order-button" to="/products">쇼핑 계속하기</Link>
-                                <Link className="order-button order-button--primary" to="/mypage?section=orders">주문 내역 보기</Link>
+                                <Link className="order-button order-button--primary" to={guest ? "/guest-orders" : "/mypage?section=orders"}>{guest ? "다른 비회원 주문 조회" : "주문 내역 보기"}</Link>
                             </div>
                         </OrderTotals>
                     </div>
                 </>
-            ) : <p className="order-empty">주문을 찾을 수 없어요.</p>}
+            ) : <p className="order-empty">{loading ? "주문 내역을 불러오는 중…" : error ? "주문 내역을 불러오지 못했어요." : "주문을 찾을 수 없어요."}</p>}
         </OrderPage>
     );
 }

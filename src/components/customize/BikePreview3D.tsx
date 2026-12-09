@@ -169,8 +169,14 @@ export default function BikePreview3D({ kind, color, parts, part, overview, zoom
     }, [onUnavailable]);
 
     useEffect(() => {
-        if (viewer.current) viewer.current.setBike(buildBike(kind, color, { tire, wheel, handlebar, saddle }));
-    }, [kind, color, tire, wheel, handlebar, saddle]);
+        const current = viewer.current;
+        if (!current) return;
+        try {
+            current.setBike(buildBike(kind, color, { tire, wheel, handlebar, saddle }));
+        } catch {
+            onUnavailable();
+        }
+    }, [kind, color, tire, wheel, handlebar, saddle, onUnavailable]);
 
     useEffect(() => {
         const current = viewer.current;

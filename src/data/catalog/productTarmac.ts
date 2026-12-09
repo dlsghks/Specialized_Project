@@ -92,12 +92,14 @@ export const gradeLabels = ["프레임 / 포크", "구동계", "휠셋", "콕핏
 
 export const grades = [
     {
+        productId: "4293533",
         name: modelName,
         price: listPrice,
         image: photo("silver-side"),
         specs: ["FACT 12r / FACT 12r", "SRAM RED AXS", "Roval Rapide CLX III", "Roval Rapide 콕핏", "CeramicSpeed", "S-Works Power with Mirror"],
     },
     {
+        productId: "4293534",
         name: "Tarmac SL9 S-Level",
         price: 13_500_000,
         image: photo("s-level"),
@@ -105,6 +107,7 @@ export const grades = [
         specs: ["FACT 10r / FACT 12r", "SRAM RED AXS", "Roval Rapide CL III", "Roval Rapide 콕핏", "스테인리스 스틸", "Power Pro with Mirror"],
     },
     {
+        productId: "4293529",
         name: "Tarmac SL9 Comp",
         price: 5_900_000,
         image: photo("comp"),

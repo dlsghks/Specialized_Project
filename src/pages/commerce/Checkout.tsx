@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, LoaderCircle, Store, Truck } from "lucide-react";
 import { PhoneInput } from "../../components/forms/PhoneInput";
@@ -10,6 +10,7 @@ import {
     calculateTotals, CartChangedError, confirmDemoOrder, createOrderId, demoPoints, useShop,
     type OrderRequest, type PaymentMethod, type ShippingMethod,
 } from "../../data/commerce";
+import { getAccountUser, readAccountList } from "../../data/accountActivity";
 import { won } from "../../data/products";
 
 const sampleAddress = { postcode: "04524", address: "서울특별시 중구 테스트로 1" };
@@ -19,7 +20,7 @@ const samplePerson = { name: "라이더", family: "테스트", phone: "010000000
 export function Checkout() {
     const navigate = useNavigate();
     const { state } = useLocation();
-    const { cart } = useShop();
+    const { cart, loading: cartLoading, error: cartError, member } = useShop();
     const selectedIds: unknown = state?.selectedIds;
     const buyNowId: unknown = state?.buyNowId;
     const singleItem = typeof buyNowId === "string";
@@ -38,6 +39,7 @@ export function Checkout() {
     const [selfPickup, setSelfPickup] = useState(true);
     const [store, setStore] = useState<string>(typeof state?.store === "string" ? state.store : "");
     const [coupon, setCoupon] = useState(state?.coupon === true);
+    const [deliveryNote, setDeliveryNote] = useState("");
     const [points, setPoints] = useState(0);
     const [agreed, setAgreed] = useState(false);
     const [bank, setBank] = useState("");
@@ -50,21 +52,50 @@ export function Checkout() {
     const submitting = useRef(false);
     const paymentDialog = useRef<HTMLDialogElement>(null);
     const addressDialog = useRef<HTMLDialogElement>(null);
-    const totals = calculateTotals(items, coupon, points);
+    const availablePoints = member ? demoPoints : 0;
+    const usedPoints = Math.min(availablePoints, Math.max(0, points));
+    const totals = calculateTotals(items, coupon, usedPoints);
+    const invalidField = fulfillment === "pickup" && !store ? "pickup" :
+        payment === "계좌이체" && !bank || payment === "신용카드" && !cardId ? "payment" : null;
     const missing = fulfillment === "pickup" && !store ? "수령 매장을 선택해 주세요." :
-        payment === "계좌이체" && !bank ? "출금 은행을 선택해 주세요." : "";
+        payment === "계좌이체" && !bank ? "출금 은행을 선택해 주세요." :
+        payment === "신용카드" && !cardId ? "시연용 카드를 선택하거나 등록해 주세요." : "";
+    useEffect(() => {
+        if (!member) return;
+        let active = true;
+        void getAccountUser().then((user) => {
+            if (!active || !user) return;
+            const fields = readAccountList(user.uid, "profile")[0]?.fields;
+            const displayName = (fields?.이름 || user.displayName || "").trim();
+            const [family, ...given] = displayName.includes(" ") ? displayName.split(/\s+/) :
+                /^[가-힣]{2,}$/.test(displayName) ? [displayName.slice(0, 1), displayName.slice(1)] : ["", displayName];
+            setContact((current) => ({
+                name: current.name || given.join(" "),
+                family: current.family || family,
+                email: current.email || user.email || "",
+                phone: current.phone || fields?.연락처 || user.phoneNumber || "",
+            }));
+        }).catch(() => {});
+        return () => { active = false; };
+    }, [member]);
     const showRecipient = fulfillment === "delivery" || !selfPickup;
 
     const requestPayment = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!items.length || !agreed || submitting.current) return;
-        if (missing) { setInvalid(true); return; }
+        if (invalidField) {
+            setInvalid(true);
+            const target = event.currentTarget.querySelector<HTMLButtonElement>(`[data-checkout-field="${invalidField}"] button, button[data-checkout-field="${invalidField}"]`);
+            target?.focus();
+            target?.scrollIntoView({ block: "center" });
+            return;
+        }
         setInvalid(false);
         setPaymentError("");
         setCartChanged(false);
         setReview({
             id: createOrderId(), items, shipping: fulfillment, pickupStore: fulfillment === "pickup" ? store : undefined,
-            payment, coupon, points, singleItem,
+            payment, coupon, points: usedPoints, singleItem, deliveryNote: fulfillment === "delivery" ? deliveryNote : undefined,
         });
         paymentDialog.current?.showModal();
     };
@@ -96,13 +127,17 @@ export function Checkout() {
     };
 
     return <OrderPage step={1}>
-        {!items.length ? <div className="order-empty order-empty--panel"><strong>주문할 상품이 없어요.</strong><Link className="order-button" to="/cart">장바구니로</Link></div> :
-            <form className="order-checkout" data-invalid={invalid} onSubmit={requestPayment} onInvalid={() => setInvalid(true)}>
+        {cartLoading ? <p className="order-empty" role="status">장바구니를 불러오는 중…</p> : cartError ? <p className="order-empty" role="alert">장바구니를 불러오지 못했어요.</p> : !items.length ? <div className="order-empty order-empty--panel"><strong>주문할 상품이 없어요.</strong><Link className="order-button" to="/cart">장바구니로</Link></div> :
+            <form className="order-checkout" data-invalid={invalid} onSubmit={requestPayment} onInvalid={(event) => {
+                setInvalid(true);
+                const first = event.currentTarget.querySelector<HTMLElement>("input:invalid, select:invalid, textarea:invalid");
+                if (first === event.target) first?.scrollIntoView({ block: "center" });
+            }}>
                 {invalid && <p className="order-validation" role="alert"><AlertCircle size={18} />{missing || "필수 주문 정보를 확인해 주세요."}</p>}
                 <div className="order-flow__columns">
                     <div className="order-checkout__fields">
                         <section className="order-block">
-                            <header className="order-block__heading"><div><h2>주문자 정보</h2><p>주문 확인과 수령 안내에 사용할 정보를 입력해 주세요.</p></div></header>
+                            <header className="order-block__heading"><div><h2>주문자 정보</h2><p>{member ? "회원 주문 · 결제 후 마이페이지에서 확인할 수 있어요." : "비회원 주문 · 이 브라우저에서 주문번호로 조회할 수 있어요."}</p></div></header>
                             <div className="order-form-row">
                                 <label className="order-field">이름 *<input required autoComplete="given-name" placeholder="이름 입력" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></label>
                                 <label className="order-field">성 *<input required autoComplete="family-name" placeholder="성 입력" value={contact.family} onChange={(e) => setContact({ ...contact, family: e.target.value })} /></label>
@@ -123,12 +158,12 @@ export function Checkout() {
                                 <div><h3>{fulfillment === "pickup" ? "매장 수령" : "집 배송"}</h3><p>{items.map((item) => `${item.name} · 수량 ${item.quantity}`).join(" / ")}</p></div>
                             </div>
                             {fulfillment === "pickup" ? <>
-                                <PickupStoreDialog value={store} onChange={setStore} />
+                                <div data-checkout-field="pickup"><PickupStoreDialog value={store} onChange={setStore} /></div>
                                 <label className="order-checkbox"><input type="checkbox" checked={selfPickup} onChange={(e) => setSelfPickup(e.target.checked)} />주문자가 직접 수령해요.</label>
                             </> : <>
                                 <h3>배송지 주소</h3>
                                 <div className="order-form-action order-postcode">
-                                    <label className="order-field">우편번호 *<input required inputMode="numeric" pattern="[0-9]{5}" placeholder="우편번호" value={address.postcode} onChange={(e) => setAddress({ ...address, postcode: e.target.value })} /></label>
+                                    <label className="order-field">우편번호 *<input required inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="[0-9]{5}" placeholder="우편번호" value={address.postcode} onChange={(e) => setAddress({ ...address, postcode: e.target.value })} /></label>
                                     <button className="order-button" type="button" onClick={() => addressDialog.current?.showModal()}>주소 검색</button>
                                 </div>
                             </>}
@@ -142,15 +177,15 @@ export function Checkout() {
                                     <label className="order-field">도로명 주소 *<input required autoComplete="address-line1" placeholder="기본 주소를 입력해 주세요" value={address.address} onChange={(e) => setAddress({ ...address, address: e.target.value })} /></label>
                                     <label className="order-field">상세 주소<input autoComplete="address-line2" placeholder="동·호수 또는 층" value={address.detail} onChange={(e) => setAddress({ ...address, detail: e.target.value })} /></label>
                                 </div>
-                                <label className="order-field">배송 요청사항<select defaultValue=""><option value="">배송 요청사항을 선택해 주세요</option><option>문 앞에 놓아 주세요</option><option>배송 전에 연락해 주세요</option><option>경비실에 맡겨 주세요</option></select></label>
+                                <label className="order-field">배송 요청사항<select value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)}><option value="">배송 요청사항을 선택해 주세요</option><option>문 앞에 놓아 주세요</option><option>배송 전에 연락해 주세요</option><option>경비실에 맡겨 주세요</option></select></label>
                             </> : <p className="order-note"><strong>매장 수령 안내</strong>수령 안내를 확인한 뒤 선택한 매장에 방문해 주세요.</p>}
                         </section>
 
                         <h2 className="order-checkout__section-title">결제 정보</h2>
-                        <section className="order-block"><header className="order-block__heading"><div><h2>쿠폰 · 할인</h2><p>장바구니에서 적용한 쿠폰을 여기에서 확인하고 바꿀 수 있어요.</p></div></header><OrderCoupon applied={coupon} onChange={setCoupon} />
-                            <details className="order-points"><summary>포인트 사용</summary><div className="order-form-action">
-                                <label className="order-field">포인트<input type="number" min={0} max={demoPoints} step={1} value={points} onChange={(e) => setPoints(Number(e.target.value))} /></label>
-                                <button className="order-button" type="button" onClick={() => setPoints(demoPoints)}>전액 사용</button>
+                        <section className="order-block"><header className="order-block__heading"><div><h2>쿠폰 · 할인</h2><p>장바구니에서 적용한 쿠폰을 여기에서 확인하고 바꿀 수 있어요.</p></div></header><OrderCoupon applied={coupon} onChange={setCoupon} member={member} />
+                            <details className="order-points"><summary>보유 포인트 {availablePoints.toLocaleString("ko-KR")}P · {availablePoints ? "사용 가능" : "사용할 수 있는 포인트 없음"}</summary><div className="order-form-action">
+                                <label className="order-field">포인트<input type="number" min={0} max={availablePoints} disabled={!availablePoints} step={1} value={usedPoints} onChange={(e) => setPoints(Number(e.target.value))} /></label>
+                                <button className="order-button" type="button" disabled={!availablePoints} onClick={() => setPoints(availablePoints)}>전액 사용</button>
                             </div></details>
                         </section>
                         <CheckoutPayment method={payment} onMethodChange={setPayment} bank={bank} onBankChange={setBank} cardId={cardId} onCardChange={setCardId} />

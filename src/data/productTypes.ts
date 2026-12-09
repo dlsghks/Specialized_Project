@@ -1,14 +1,17 @@
 import type { PhotoFraming } from "./photoFraming";
 
-export type ProductPhoto = { label: string; image: string; thumbnail?: string; fallbackImage?: string; removeBackground?: boolean; preserveForeground?: boolean; framing?: PhotoFraming };
+export type PhotoBackgroundSeed = readonly [x: number, y: number];
+
+export type ProductPhoto = { label: string; image: string; thumbnail?: string; fallbackImage?: string; removeBackground?: boolean; preserveForeground?: boolean; backgroundSeeds?: readonly PhotoBackgroundSeed[]; framing?: PhotoFraming };
 export type ProductSize = number | string;
 type SizeOption = { value: ProductSize; available?: boolean };
 type Spec = readonly [label: string, value: string];
 type ProductFeature = { title: string; text: string; image: string };
-type ProductGrade = { name: string; price: number; image: string; specs: readonly string[]; url?: string };
+type ProductGrade = { productId: string; name: string; price: number; image: string; specs: readonly string[]; url?: string };
 type ProductFrame = { name: string; detail: string; price: number; image: string; url: string };
 
 export type ProductDetailData = {
+    presentation?: "premium";
     officialPriceReference?: boolean;
     badge?: string;
     subtitle?: string;
@@ -19,6 +22,7 @@ export type ProductDetailData = {
     pickupOnly?: boolean;
     priceFrom?: boolean;
     purchaseUrl?: string;
+    intro?: { title: string; subtitle: string; description: string };
     story?: { title: string; description: string; image: string };
     features?: { title: string; items: readonly ProductFeature[] };
     highlights?: readonly Spec[];

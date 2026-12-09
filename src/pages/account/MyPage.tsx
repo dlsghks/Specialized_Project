@@ -1,3 +1,5 @@
+import { demoCardIssuers, demoCardNumber } from "../../data/demoCards";
+import { saveAccountBooking, useAccountBookings } from "../../data/accountBookings";
 import { Breadcrumbs } from "../../components/ui/Breadcrumbs";
 import { BrowseLink } from "../../components/ui/BrowseLink";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -12,7 +14,7 @@ import { clearAccountLists, readAccountList, saveAccountEntry, writeAccountList,
 import { addCartItem, amountInWon, useShop } from "../../data/commerce";
 import { ProductThumbnail } from "../../components/products/ProductThumbnail";
 import { orderBikePhotoFraming } from "../../data/orderBikePhotoFraming";
-import { exampleOrders, orderStatusLabels } from "../../data/orderHistory";
+import { orderStatusLabels } from "../../data/orderHistory";
 import { bikes, products, formatProductPrice } from "../../data/products";
 import { productDetailPage } from "../../data/verifiedProductOptions";
 import { getRiderReviews, riderReviewImage, riderReviewPath, removeRiderReview } from "../../data/riderReviews";
@@ -74,13 +76,13 @@ export function MyPage() {
 }
 
 export function AccountWithdrawn() {
-    return <section className="my-account__loading"><h1>회원 탈퇴가 완료되었어요</h1><p>그동안 스페셜라이즈드를 이용해 주셔서 감사합니다.</p><Link className="my-account__button my-account__button--dark" to="/">메인으로 돌아가기</Link></section>;
+    return <section className="my-account__loading my-account__withdrawn"><h1>회원 탈퇴가 완료되었어요</h1><p>그동안 스페셜라이즈드를 이용해 주셔서 감사합니다.</p><Link className="my-account__button my-account__button--dark" to="/">메인으로 돌아가기</Link></section>;
 }
 
 function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void }) {
     const [params, setParams] = useSearchParams();
     const navigate = useNavigate();
-    const { orders } = useShop();
+    const { orders, loading: ordersLoading, error: ordersError } = useShop();
     const uid = user.uid;
     const current = params.get("section") ?? "home";
     const heading = current === "recent" ? "최근 본 상품" : allSections.find(([id]) => id === current)?.[1] ?? "마이페이지";
@@ -105,7 +107,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
     const list = (name: AccountList) => readAccountList(uid, name);
     const profile = list("profile")[0];
     const displayName = profile?.fields?.이름 || user.displayName || user.email?.split("@")[0] || "라이더";
-    const bookings = list("bookings");
+    const { bookings, loading: bookingsLoading, error: bookingsError } = useAccountBookings(uid);
     const recent = list("recent");
     const builds = list("builds");
     const wish = list("wishlist");
@@ -122,9 +124,9 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         label: name === "bookings" ? "예약 취소" : "삭제",
         text: entry.title,
         danger: true,
-        run: () => {
+        run: async () => {
             if (name === "bookings") {
-                saveAccountEntry(uid, name, { ...entry, status: "취소" });
+                await saveAccountBooking(uid, { ...entry, status: "취소" });
                 report("예약을 취소했어요.");
             } else remove(name, entry);
         },
@@ -158,6 +160,15 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         if (!editor || pending) return;
         const form = new FormData(event.currentTarget);
         const fields = Object.fromEntries(editor.fields.map((field) => [field, field === "연락처" ? formatContactPhone(String(form.get(field) ?? "")) : String(form.get(field) ?? "").trim()]));
+        if (editor.list === "payments") {
+            const digits = fields["테스트 카드 번호"].replace(/\D/g, "");
+            if (digits !== demoCardNumber || !demoCardIssuers.includes(fields["카드 종류"])) {
+                setError("카드사를 선택하고 안내된 시연용 번호를 입력해 주세요.");
+                return;
+            }
+            fields["끝 4자리"] = digits.slice(-4);
+            delete fields["테스트 카드 번호"];
+        }
         if (!fields[editor.fields[0]]) { setError("첫 번째 항목을 입력해 주세요."); return; }
         setPending(true);
         setError("");
@@ -252,18 +263,18 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
     }
 
     function orderHistory() {
-        const rows = [...visibleOrders, ...exampleOrders].filter((order) =>
+        const rows = visibleOrders.filter((order) =>
             filter === "전체" || (order.status ?? "진행중") === filter,
         );
         return <>
             {tabs(["전체", "진행중", "배송 완료", "취소", "반품"])}
+            {ordersError && <p role="alert">계정 주문 내역을 불러오지 못했어요.</p>}
             {rows.length ? <div className="my-account__rows">{rows.map((order) => {
                 const status = order.status ?? "진행중";
-                const isExample = exampleOrders.includes(order);
                 const showShipping = status === "진행중" || status === "배송 완료";
                 return <article className="my-account__order" key={order.id}>
                 <details open={order.items.length === 1 || undefined}>
-                    <summary>{shortDate(order.date)} <span>대표 주문번호 {order.id}{isExample && " · 예시 주문"}</span></summary>
+                    <summary>{shortDate(order.date)} <span>대표 주문번호 {order.id}</span></summary>
                     {order.items.map((item) => {
                         const isBike = bikes.some((bike) => bike.id === item.productId || bike.id === item.id);
                         const reviewQuery = new URLSearchParams({ purchase: order.id + ":" + item.id });
@@ -281,22 +292,23 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                         </div>;
                     })}
                 </details>
-                {!isExample && <button className="my-account__order-remove" type="button" aria-label={`주문 ${order.id} 내역 삭제`} onClick={() => setAction({ title: "주문 내역을 삭제할까요?", text: "마이페이지 목록에서 이 내역을 숨깁니다.", danger: true,
-                    run: () => { saveAccountEntry(uid, "hidden-orders", { id: order.id, title: "숨긴 주문" }); report("주문 내역을 숨겼어요."); } })}><X size={18} aria-hidden="true" /></button>}
-            </article>})}</div> : <Empty message="해당 조건의 주문 내역이 없어요." to="/products" label="상품 둘러보기" />}
+                <button className="my-account__order-remove" type="button" aria-label={`주문 ${order.id} 내역 삭제`} onClick={() => setAction({ title: "주문 내역을 삭제할까요?", text: "마이페이지 목록에서 이 내역을 숨깁니다.", danger: true,
+                    run: () => { saveAccountEntry(uid, "hidden-orders", { id: order.id, title: "숨긴 주문" }); report("주문 내역을 숨겼어요."); } })}><X size={18} aria-hidden="true" /></button>
+            </article>})}</div> : ordersLoading ? <p role="status">주문 내역을 불러오는 중…</p> : <Empty message="해당 조건의 주문 내역이 없어요." to="/products" label="상품 둘러보기" />}
         </>;
     }
 
     function reservations() {
         const rows = filter === "전체" ? bookings : bookings.filter(({ status }) => status === filter);
         return <>{tabs(["전체", "예정", "방문완료", "취소"])}
+            {bookingsError && <p role="alert">시승 예약 내역을 불러오지 못했어요.</p>}
             {rows.length ? <div className="my-account__rows">{rows.map((entry) => <details key={entry.id} open>
                 <summary>{entry.fields?.매장} <span>{entry.date} {entry.fields?.시간}</span></summary>
                 <div className="my-account__row"><span className="my-account__status">{entry.status}</span><Photo image={entry.image} title={entry.title} />
-                    <div><h3>{entry.title}</h3><p>{entry.details}</p></div>
+                    <div><h3>{entry.title}</h3><p>{entry.details}</p>{entry.id.startsWith("TR-") && <p>예약번호 {entry.id}</p>}</div>
                     {entry.status === "예정" && <button className="my-account__button" type="button" onClick={() => confirmRemove("bookings", entry)}>예약 취소</button>}
                 </div>
-            </details>)}</div> : <Empty message="해당 조건의 시승·피팅 예약이 없어요." to="/dealers" label="예약하러 가기" />}</>;
+            </details>)}</div> : bookingsLoading ? <p role="status">예약 내역을 불러오는 중…</p> : <Empty message="해당 조건의 시승·피팅 예약이 없어요." to="/dealers" label="예약하러 가기" />}</>;
     }
 
     function activity() {
@@ -349,7 +361,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         const entries = list(name);
         return <>
             <div className="my-account__toolbar"><button className="my-account__button" type="button" onClick={() => edit(title, name, fields)}>{title}</button></div>
-            {name === "payments" && <p className="my-account__muted">포트폴리오용 결제 수단 표시입니다. 카드 전체 번호와 보안코드는 입력하지 않습니다.</p>}
+            {name === "payments" && <p className="my-account__muted">시연용 결제 수단은 선택한 카드사와 테스트 번호의 끝 4자리만 저장해요.</p>}
             {entries.length ? <div className="my-account__details">{entries.map((entry, index) => <article key={entry.id} className="my-account__info">
                 <h3>{entry.title} {index === 0 && <span className="my-account__status">기본</span>}</h3><FieldList fields={entry.fields?.연락처 !== undefined ? { ...entry.fields, 연락처: formatContactPhone(entry.fields.연락처) } : entry.fields} />
                 <div className="my-account__actions">
@@ -459,7 +471,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                 </nav>
                 <button className="my-account__logout" type="button" disabled={pending} onClick={() => void logout()}>로그아웃</button>
             </aside>
-            <section className="my-account__content" aria-label={heading}>
+            <section className="my-account__content" data-section={current} aria-label={heading}>
                 <h1 className={current === "home" ? "my-account__sr-only" : undefined}>{heading}</h1>
                 {notice && <p className="my-account__toast" role="status">{notice}</p>}
                 {!action && !editor && !avatarOpen && !withdrawOpen && errorText}
@@ -475,9 +487,11 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                 finally { setPending(false); }
             }}>{action.label ?? "삭제"}</button>
         </div></AccountDialog>}
-        {editor && <AccountDialog title={editor.title} onClose={closeModal}><form onSubmit={(event) => void submitEditor(event)}>
+        {editor && <AccountDialog title={editor.title} onClose={closeModal} variant={editor.fixedId ?? editor.list}><form onSubmit={(event) => void submitEditor(event)}>
             {editor.fields.map((field, index) => <label key={field}>{field}
-                {field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
+                {field === "카드 종류" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""} required><option value="">카드사 선택</option>{demoCardIssuers.map((name) => <option key={name}>{name}</option>)}</select> :
+                    field === "테스트 카드 번호" ? <><input name={field} inputMode="numeric" autoComplete="off" maxLength={19} required /><small>시연용 번호 {demoCardNumber}만 입력해 주세요.</small></> :
+                    field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
                     field === "문의 내용" ? <textarea name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={500} required /> :
                         field === "연락처" ? <PhoneInput name={field} autoComplete="tel" placeholder="010-0000-0000" defaultValue={editor.entry?.fields?.[field]} /> :
                         <input name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={field === "끝 4자리" ? 4 : 120}
@@ -488,11 +502,11 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
             {errorText}<div className="my-account__actions"><button className="my-account__button" type="button" onClick={closeModal}>취소</button>
                 <button className="my-account__button my-account__button--dark" disabled={pending} type="submit">저장</button></div>
         </form></AccountDialog>}
-        {avatarOpen && <AccountDialog title="프로필 사진 변경" onClose={closeModal}><form onSubmit={(event) => void saveAvatar(event)}>
+        {avatarOpen && <AccountDialog title="프로필 사진 변경" onClose={closeModal} variant="avatar"><form onSubmit={(event) => void saveAvatar(event)}>
             <label><Camera size={20} /> 사진 선택<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required /></label>
             {errorText}<div className="my-account__actions"><button className="my-account__button" type="button" onClick={closeModal}>취소</button><button className="my-account__button my-account__button--dark" disabled={pending} type="submit">사진 저장</button></div>
         </form></AccountDialog>}
-        {withdrawOpen && <AccountDialog title="정말 회원 탈퇴하시겠어요?" onClose={closeModal}><form onSubmit={(event) => void withdraw(event)}>
+        {withdrawOpen && <AccountDialog title="정말 회원 탈퇴하시겠어요?" onClose={closeModal} variant="withdraw"><form onSubmit={(event) => void withdraw(event)}>
             <p>계정이 삭제되며, 이 계정으로 다시 로그인할 수 없어요. 작성한 공개 글은 별도로 삭제할 수 있습니다.</p>
             {user.providerData.some(({ providerId }) => providerId === "password") && <label>현재 비밀번호<input type="password" name="password" autoComplete="current-password" required /></label>}
             <label className="my-account-dialog__check"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />위 내용을 확인했고 회원 탈퇴에 동의합니다.</label>

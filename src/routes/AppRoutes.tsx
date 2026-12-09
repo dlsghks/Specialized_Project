@@ -14,7 +14,7 @@ import { OrderComplete } from "../pages/commerce/OrderComplete";
 import { Login } from "../pages/account/Login";
 import { Signup } from "../pages/account/Signup";
 import { AccountWithdrawn, MyPage } from "../pages/account/MyPage";
-import { OrderDetail } from "../pages/commerce/OrderDetail";
+import { GuestOrderLookup, OrderDetail } from "../pages/commerce/OrderDetail";
 import { Support } from "../pages/support/Support";
 import { Dealers } from "../pages/dealers/Dealers";
 import { TestRideReservation } from "../pages/dealers/TestRideReservation";
@@ -55,6 +55,8 @@ export const AppRoutes = () => {
                 <Route path="compare" element={<Compare />} />
                 <Route path="cart" element={<Cart />} />
                 <Route path="checkout" element={<Checkout />} />
+                <Route path="guest-orders" element={<GuestOrderLookup />} />
+                <Route path="guest-orders/:id" element={<OrderDetail guest />} />
                 <Route path="order-complete" element={<OrderComplete />} />
                 <Route path="mypage" element={<MyPage />} />
                 <Route path="mypage/withdrawn" element={<AccountWithdrawn />} />

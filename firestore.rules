@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /memberCommerce/{uid}/cart/current {
+      allow get: if owns(uid);
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list;
+    }
+
+    match /memberCommerce/{uid}/orders/{orderId} {
+      allow read: if owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.ownerId == uid
+        && request.resource.data.id == orderId;
+    }
+
+    match /memberCommerce/{uid}/bookings/{bookingId} {
+      allow read: if owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.id == bookingId
+        && request.resource.data.status in ['예정', '취소', '방문완료'];
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && resource.data.status in ['예정', '취소']
+        && request.resource.data.status == '취소';
+    }
+  }
+}

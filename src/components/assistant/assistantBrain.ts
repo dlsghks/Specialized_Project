@@ -177,7 +177,7 @@ export const getReply = (input: string, ctx: BrainContext): { messages: BotMessa
                     actions: [
                         { label: "3D 커스터마이즈", kind: "link", value: "/customize" },
                         { label: "바이크 파인더", kind: "link", value: "/bike-finder" },
-                        { label: "시승 예약", kind: "link", value: "/dealers/reserve" },
+                        { label: "시승 예약", kind: "link", value: `/dealers/reserve?${new URLSearchParams({ model: shown[0].id })}` },
                     ],
                 },
             ],

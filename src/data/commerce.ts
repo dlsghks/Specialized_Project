@@ -1,3 +1,4 @@
+import { firebaseConfig } from "../firebase/firebaseConfig";
 import { getAccountUser } from "./accountActivity";
 import { useMemo, useSyncExternalStore } from "react";
 import { gearImage, readLegacyGearCart, type GearItem } from "./commerce/gearCart";
@@ -31,17 +32,20 @@ export type Order = {
     items: CartItem[];
     shipping: ShippingMethod;
     pickupStore?: string;
+    deliveryNote?: string;
     payment: PaymentMethod;
     totals: Totals;
 };
 
 type Shop = { cart: CartItem[]; orders: Order[] };
+type ShopSnapshot = Shop & { loading: boolean; error: boolean; member?: boolean };
 export type OrderRequest = {
     id: string;
     items: CartItem[];
     singleItem?: boolean;
     shipping: ShippingMethod;
     pickupStore?: string;
+    deliveryNote?: string;
     payment: PaymentMethod;
     coupon: boolean;
     points: number;
@@ -85,7 +89,7 @@ function readStorage() {
     });
 }
 
-function snapshot() {
+function guestSnapshot() {
     try {
         return readStorage();
     } catch {
@@ -124,21 +128,112 @@ function parseShop(raw: string): Shop {
     }
 }
 
+const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId);
+const emptyShop: Shop = { cart: [], orders: [] };
+let cloud: ShopSnapshot = { ...emptyShop, loading: true, error: false };
+let activeUid: string | null | undefined = configured ? undefined : null;
+let stopAccount: (() => void) | undefined;
+let authStarted = false;
+
+function changeCloud(next: ShopSnapshot) {
+    cloud = next;
+    window.dispatchEvent(new Event(shopEvent));
+}
+
+function startShopAuth() {
+    if (!configured || authStarted) return;
+    authStarted = true;
+    const authFailed = () => {
+        stopAccount?.();
+        activeUid = undefined;
+        changeCloud({ ...emptyShop, loading: false, error: true });
+    };
+    void Promise.all([import("../firebase/firebase"), import("firebase/firestore")]).then(([{ auth, db }, fs]) => {
+        auth.onAuthStateChanged((user) => {
+            stopAccount?.();
+            activeUid = user?.uid ?? null;
+            changeCloud({ ...emptyShop, loading: Boolean(user), error: false });
+            if (!user) return;
+            const { uid } = user;
+            let cartLoaded = false;
+            let ordersLoaded = false;
+            const legacy = parseShop(guestSnapshot()).orders.filter((order) => order.ownerId === uid);
+            const failed = () => {
+                if (activeUid === uid) changeCloud({ ...cloud, loading: false, error: true });
+            };
+            const stopCart = fs.onSnapshot(fs.doc(db, "memberCommerce", uid, "cart", "current"), (snapshot) => {
+                if (activeUid !== uid) return;
+                const items: unknown = snapshot.data()?.items;
+                cartLoaded = true;
+                changeCloud({ ...cloud, cart: Array.isArray(items) ? items.filter(isCartItem) : [], loading: !ordersLoaded && !cloud.error });
+            }, failed);
+            const ordersRef = fs.collection(db, "memberCommerce", uid, "orders");
+            const stopOrders = fs.onSnapshot(ordersRef, (snapshot) => {
+                if (activeUid !== uid) return;
+                const remote = snapshot.docs.map((doc) => doc.data()).filter(isOrder).filter((order) => order.ownerId === uid);
+                const orders = [...new Map([...legacy, ...remote].map((order) => [order.id, order])).values()]
+                    .sort((a, b) => b.date.localeCompare(a.date));
+                ordersLoaded = true;
+                changeCloud({ ...cloud, orders, loading: !cartLoaded && !cloud.error });
+            }, failed);
+            stopAccount = () => { stopCart(); stopOrders(); };
+            for (const order of legacy) {
+                if (!order.id || order.id.includes("/")) continue;
+                const ref = fs.doc(ordersRef, order.id);
+                void fs.runTransaction(db, async (transaction) => {
+                    if (auth.currentUser?.uid !== uid) return;
+                    if (!(await transaction.get(ref)).exists()) transaction.set(ref, order);
+                }).catch(() => { /* Keep legacy history available on this browser. */ });
+            }
+        }, authFailed);
+    }).catch(authFailed);
+}
+
 function subscribe(onChange: () => void) {
     window.addEventListener("storage", onChange);
     window.addEventListener(shopEvent, onChange);
+    startShopAuth();
     return () => {
         window.removeEventListener("storage", onChange);
         window.removeEventListener(shopEvent, onChange);
     };
 }
 
-export function useShop() {
-    const raw = useSyncExternalStore(subscribe, snapshot);
-    return useMemo(() => parseShop(raw), [raw]);
+export function useShop(): ShopSnapshot {
+    const member = useSyncExternalStore(subscribe, () => activeUid === null ? null : cloud);
+    const guest = useSyncExternalStore(subscribe, guestSnapshot);
+    return useMemo(() => {
+        if (member) return { ...member, member: Boolean(activeUid) };
+        const { cart, orders } = parseShop(guest);
+        return { cart, orders: orders.filter((order) => !order.ownerId), loading: false, error: false };
+    }, [member, guest]);
 }
 
-function updateShop(update: (state: Shop) => Shop): Promise<Shop> {
+async function updateShop(update: (state: Shop) => Shop, orderId?: string): Promise<Shop> {
+    const user = configured ? await getAccountUser() : null;
+    if (user) {
+        const [{ db, auth }, fs] = await Promise.all([import("../firebase/firebase"), import("firebase/firestore")]);
+        const cartRef = fs.doc(db, "memberCommerce", user.uid, "cart", "current");
+        const orderRef = orderId ? fs.doc(db, "memberCommerce", user.uid, "orders", orderId) : null;
+        return fs.runTransaction(db, async (transaction) => {
+            if (auth.currentUser?.uid !== user.uid) throw new Error("Account changed");
+            const cartData: unknown = (await transaction.get(cartRef)).data()?.items;
+            const orderData: unknown = orderRef ? (await transaction.get(orderRef)).data() : undefined;
+            const state: Shop = {
+                cart: Array.isArray(cartData) ? cartData.filter(isCartItem) : [],
+                orders: isOrder(orderData) ? [orderData] : [],
+            };
+            const next = update(state);
+            if (next === state) return next;
+            transaction.set(cartRef, { items: JSON.parse(JSON.stringify(next.cart)) });
+            if (orderRef && next.orders[0]) {
+                const order = { ...next.orders[0], ownerId: user.uid };
+                transaction.set(orderRef, JSON.parse(JSON.stringify(order)));
+                return { ...next, orders: [order] };
+            }
+            return next;
+        });
+    }
     const save = () => {
         const state = parseShop(readStorage());
         const next = update(state);
@@ -159,6 +254,18 @@ export function addCartItem(item: CartItem, once = false) {
             ? state.cart.map((line) => line.id === item.id ? { ...line, quantity: Math.min(maxQuantity, line.quantity + item.quantity) } : line)
             : [...state.cart, item];
         return { ...state, cart };
+    });
+}
+
+export function replaceCartItem(previousId: string, item: CartItem) {
+    return updateShop((state) => {
+        const previous = state.cart.find(({ id }) => id === previousId);
+        if (!previous) throw new CartChangedError("장바구니에서 기존 구성을 찾을 수 없어요.");
+        const existing = state.cart.find(({ id }) => id === item.id && id !== previousId);
+        const quantity = previous.quantity + (existing?.quantity ?? 0);
+        if (quantity > maxQuantity) throw new CartChangedError("같은 구성의 최대 주문 수량을 넘었어요.");
+        return { ...state, cart: state.cart.flatMap((line) => line.id === previousId
+            ? [{ ...item, quantity }] : line === existing ? [] : [line]) };
     });
 }
 
@@ -183,7 +290,6 @@ export function createOrderId() {
 export class CartChangedError extends Error {}
 
 export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
-    const ownerId = (await getAccountUser().catch(() => null))?.uid;
     const state = await updateShop((current) => {
         if (current.orders.some(({ id }) => id === request.id)) return current;
 
@@ -201,11 +307,11 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
 
         const order: Order = {
             id: request.id,
-            ownerId,
             date: new Date().toISOString(),
             items,
             shipping: request.shipping,
-            pickupStore: request.pickupStore,
+            ...(request.pickupStore ? { pickupStore: request.pickupStore } : {}),
+            ...(request.shipping === "delivery" && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
             payment: request.payment,
             totals: calculateTotals(items, request.coupon, request.points),
         };
@@ -217,6 +323,6 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
             return [];
         });
         return { cart, orders: [order, ...current.orders] };
-    });
+    }, request.id);
     return state.orders.find(({ id }) => id === request.id)!;
 }
