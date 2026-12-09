@@ -69,7 +69,7 @@
     line-height: 1.55;
 }
 
-.dealer-finder__results {
+.dealer-finder__results:not(.dealer-finder__results--cards) {
     h3 { font-size: .9rem; margin-bottom: var(--space-8); }
     ul { max-height: 11.5rem; overflow: auto; border: var(--border-width) solid var(--dealer-border); }
     li + li { border-top: var(--border-width) solid var(--color-background-light); }
@@ -181,28 +181,251 @@
     box-shadow: 0 0 0 3px #fff;
 }
 
+// 시안 Zoom Control: 44 × 88, 그림자 0 4 12 · +/− Barlow 22/26
 .dealer-finder__zoom {
     position: absolute;
-    top: .65rem;
-    right: .65rem;
+    top: 24px;
+    right: 24px;
     display: grid;
-    box-shadow: 0 1px 4px #0002;
+    background: var(--color-background);
+    box-shadow: 0 4px 12px #0000001f;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--color-text);
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 26px;
+        cursor: pointer;
+
+        &:disabled { color: var(--color-text-secondary); cursor: default; }
+    }
 }
 
-.dealer-finder__zoom button,
+// 시안 btn · 현위치: 48, 테두리 1.33 #C4C4C4, radius 8 · 링 24 + 점 + 눈금 4개
 .dealer-finder__map-location {
-    display: grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    border: var(--border-width) solid var(--color-border-light);
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    display: block;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    overflow: hidden;
+    border: 1.33px solid var(--color-border);
+    border-radius: 8px;
     background: var(--color-background);
+    box-shadow: 0 4px 12px #0000001f;
     color: var(--color-text);
+    cursor: pointer;
 
+    // 테두리 안쪽이 아니라 버튼 기준 48 좌표로 아이콘을 맞춘다.
+    svg { display: block; margin: -1.33px; }
     &:disabled { color: var(--color-text-secondary); cursor: default; }
 }
 
-.dealer-finder__map-location { position: absolute; right: .65rem; bottom: .65rem; box-shadow: 0 1px 4px #0002; }
+.dealer-finder__map-caption {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    background: var(--color-background);
+    color: var(--color-text-secondary);
+    font-size: var(--type-caption-large);
+    line-height: 18px;
+    letter-spacing: .2px;
+    pointer-events: none;
+
+    svg { flex: none; color: var(--dealer-red); }
+}
+
+
+// 지도 매장 핀: 40 원 + 흰 테두리 2 + S 로고. 호버·선택한 매장은 빨강
+.dealer-finder__pin {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 2px solid var(--color-background);
+    border-radius: 50%;
+    background: var(--color-text);
+    box-shadow: 0 4px 8px #00000033;
+    color: var(--color-background);
+    font-family: var(--font-body);
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover, &--active { background: var(--dealer-red); }
+}
+// 핀 안의 S 로고 (9.18 × 19.97): 빨간 로고 이미지를 마스크로 써서 흰색으로 칠한다.
+.dealer-finder__pin-logo {
+    width: 9.18px;
+    height: 19.97px;
+    background: var(--color-background);
+    -webkit-mask: url("/images/assistant/specialized-s.png") center / contain no-repeat;
+    mask: url("/images/assistant/specialized-s.png") center / contain no-repeat;
+    pointer-events: none;
+}
+
+// 검색 결과 카드 (494 × 122): 매장명 · 주소 · 거리 · 서비스 + 시승·피팅 예약
+.dealer-finder .dealer-finder__results--cards {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-height: 0;
+    margin-top: 20px;
+
+    ul { display: grid; align-content: start; gap: var(--space-8); min-height: 0; overflow: auto; }
+    li { position: relative; }
+}
+.dealer-finder__results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+
+    h3 { font-size: var(--type-button-large); line-height: 20px; letter-spacing: 1px; }
+    span { color: var(--color-text-secondary); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
+}
+.dealer-finder__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 18px;
+    column-gap: var(--space-16);
+    width: 100%;
+    min-height: 122px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-background);
+    color: var(--color-text);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover, &[aria-pressed="true"] { border-color: var(--color-text); }
+    &:focus-visible { outline-offset: -3px; }
+    small { grid-column: 1; align-self: end; padding-right: 150px; color: var(--color-text-secondary); font-size: var(--type-caption-large); line-height: 18px; letter-spacing: .2px; }
+}
+.dealer-finder__card-name {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+
+    // 오른쪽 위 거리, 오른쪽 아래 예약 버튼 자리를 비운다.
+    strong { padding-right: 80px; font-size: var(--type-heading-6); line-height: 26px; letter-spacing: .1px; overflow-wrap: anywhere; }
+    span { padding-right: 150px; color: var(--color-text-secondary); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; overflow-wrap: anywhere; }
+}
+// 거리는 카드 오른쪽 위(예약 버튼 위)에 둔다.
+.dealer-finder__card-distance {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    color: var(--color-text-secondary);
+    font-size: var(--type-body-small);
+    line-height: 22px;
+    letter-spacing: .05px;
+    text-align: end;
+}
+.dealer-finder__card-reserve {
+    position: absolute;
+    right: 20px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 130px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 4px;
+    background: var(--color-text);
+    color: var(--color-background);
+    font-size: var(--type-button-small);
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: .8px;
+    white-space: nowrap;
+
+    &:hover { background: var(--dealer-red); }
+}
+
+// 선택한 매장 지도 팝업 (360): 핀 위 16에 뜬다.
+.dealer-finder__popup-anchor { padding-bottom: 36px; }
+.dealer-finder__popup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    width: 360px;
+    max-width: calc(100vw - 48px);
+    padding: 24px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 6px;
+    background: var(--color-background);
+    box-shadow: 0 8px 24px #0000001f;
+    color: var(--color-text);
+    font-family: var(--font-body);
+    white-space: normal;
+    cursor: default;
+
+    h3 { font-size: var(--type-heading-6); line-height: 26px; letter-spacing: .1px; }
+    dl { display: grid; gap: var(--space-8); padding-top: var(--space-12); border-top: 1px solid var(--color-border-light); }
+    dl div { display: flex; gap: var(--space-12); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
+    dt { flex: none; width: 64px; color: var(--color-text-secondary); }
+    // 주소가 길면 어절 단위로 두 줄이 된다 (시안 · 주소 두 줄).
+    dd { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+    dd a { color: inherit; text-decoration: none; border: 0; }
+}
+.dealer-finder__popup-head { display: grid; gap: var(--space-8); }
+.dealer-finder__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+
+    li { padding: 4px 8px; border-radius: 4px; background: #f5f5f5; font-size: var(--type-caption-small); font-weight: 500; line-height: 16px; letter-spacing: .3px; }
+}
+.dealer-finder__popup-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 48px;
+        padding: 0 12px;
+        border: 1px solid var(--color-border);
+        border-radius: 4px;
+        background: var(--color-background);
+        color: var(--color-text);
+        font-size: var(--type-button-large);
+        font-weight: 700;
+        line-height: 20px;
+        letter-spacing: 1px;
+        white-space: nowrap;
+
+        &:hover { border-color: var(--color-text); }
+    }
+    a:last-child { border-color: var(--dealer-red); background: var(--dealer-red); color: var(--color-background); }
+    a:last-child:hover { border-color: #860000; background: #860000; }
+}
+
+// 데스크톱: 패널 높이는 지도에 맞추고 결과 목록만 스크롤한다.
+@media (min-width: 901px) {
+    :is(.dealer-finder--page, .dealer-finder--home) .dealer-finder__panel { contain: size; overflow: auto; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .dealer-finder__map-image { transition: none; }
@@ -212,15 +435,18 @@
     padding-top: clamp(24px, 1.93vw, 37px);
 
     .dealer-finder__breadcrumb {
-        margin-bottom: clamp(20px, 1.88vw, 36px);
+        margin-bottom: clamp(20px, 2.08vw, 40px);
         color: var(--color-text-secondary);
+        font-size: var(--type-body-small);
+        line-height: 22px;
+        letter-spacing: .05px;
     }
     > header {
         display: grid;
         gap: clamp(12px, .94vw, 18px);
         margin-bottom: clamp(24px, 2.5vw, 48px);
     }
-    > header h1 { font-size: var(--type-display-italic-medium); line-height: 1.11; }
+    > header h1 { font-size: var(--type-display-italic-medium); line-height: calc(80 / 72); letter-spacing: 1.4px; }
     > header p { margin: 0; font-size: var(--type-body-large); line-height: 30px; }
 
     .dealer-finder__layout {
@@ -235,41 +461,42 @@
     }
     .dealer-finder__search-row:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-8); }
     .dealer-finder__search, .dealer-finder__location { min-height: 48px; border: 1px solid var(--color-border); border-radius: 4px; }
-    .dealer-finder__location { align-self: stretch; padding-inline: var(--space-12); font-size: .875rem; }
-    .dealer-finder__filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-8);
+    .dealer-finder__search {
+        gap: 12px;
+        padding: 8px 12px;
 
-        button {
-            min-height: 42px;
-            padding: 0 var(--space-8);
-            border: 1px solid var(--color-border);
-            border-radius: 4px;
-            background: var(--color-background);
-            color: var(--color-text);
-            font-size: .8rem;
-        }
-        button[aria-pressed="true"] { background: var(--color-text); color: var(--color-on-dark); }
-        button:disabled:not([aria-pressed]) { color: var(--color-text-secondary); cursor: default; }
+        input { padding-block: 0; font-size: var(--type-body-medium); line-height: 26px; }
+        input::placeholder { color: var(--color-text-secondary); }
     }
+    .dealer-finder__location {
+        align-self: stretch;
+        justify-content: center;
+        padding: 0 24px;
+        font-size: var(--type-button-large);
+        line-height: 20px;
+        letter-spacing: 1px;
+
+        &:hover:enabled { border-color: var(--color-text); }
+    }
+    // 검색창 → 안내 32, 안내 → 대리점 찾기 24 (패널 gap 12 포함)
     .dealer-finder__intro {
         display: grid;
         gap: var(--space-8);
-        margin-top: var(--space-24);
-        padding-inline: clamp(0px, 1.25vw, 24px);
-        h3 { font-size: var(--type-heading-6); }
-        p { color: var(--color-text-secondary); font-size: var(--type-body-small); }
+        margin-top: 20px;
+        h3 { font-size: var(--type-heading-6); line-height: 26px; letter-spacing: .1px; }
+        p { color: var(--color-text-secondary); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
     }
-    .dealer-finder__action { min-height: 48px; margin-top: 0; }
-    .dealer-finder__results {
-        margin-top: var(--space-16);
-        ul { display: grid; gap: var(--space-8); max-height: 382px; border: 0; }
-        li + li { border: 0; }
-        li button { min-height: 122px; padding: var(--space-16); border: 1px solid var(--color-border); border-radius: 4px; text-align: start; }
-        li button > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
-        li button > span:last-child { text-align: end; }
+    .dealer-finder__action {
+        min-height: 48px;
+        margin-top: 0;
+        padding: 0 24px;
+        border-radius: 4px;
+        font-size: var(--type-button-large);
+        line-height: 20px;
+        letter-spacing: 1px;
     }
+    .dealer-finder__intro + .dealer-finder__action { margin-top: 12px; }
+    .dealer-finder__action--red:hover { background: #860000; }
     .dealer-finder__detail {
         gap: 20px;
         h3 { font-size: var(--type-heading-4); }
@@ -278,12 +505,10 @@
     }
     .dealer-finder__detail-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
     .dealer-finder__distance { color: var(--color-text-secondary); }
-    .dealer-finder__map { width: 100%; aspect-ratio: 1248 / 640; border-radius: 6px; }
+    .dealer-finder__map { width: 100%; aspect-ratio: 1248 / 640; background: #ecebeb; }
 
     @media (max-width: 900px) { .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 480px) {
-        .dealer-finder__results li button { grid-template-columns: auto minmax(0, 1fr); }
-        .dealer-finder__results li button > span:last-child { grid-column: 2; text-align: start; }
         .dealer-finder__detail-actions { grid-template-columns: minmax(0, 1fr); }
     }
 }
@@ -332,22 +557,6 @@
 
         &:hover:enabled { border-color: var(--dealer-red); color: var(--dealer-red); }
     }
-    .dealer-finder__filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-8);
-
-        button {
-            min-height: 40px;
-            padding-inline: var(--space-8);
-            border: 1px solid var(--color-border-light);
-            background: var(--color-background);
-            font-size: .8rem;
-            font-weight: 700;
-        }
-        [aria-pressed="true"] { background: var(--color-text); color: var(--color-on-dark); }
-        button:disabled:not([aria-pressed]) { color: var(--color-text-secondary); cursor: default; }
-    }
     .dealer-finder__intro {
         padding: 16px 0 0;
 
@@ -369,19 +578,6 @@
     }
 }
 
-.dealer-finder__origin-marker {
-    display: inline-block;
-    padding: 4px 9px;
-    border: 2px solid white;
-    border-radius: 999px;
-    background: #1757b8;
-    color: white;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-    box-shadow: 0 2px 5px #0004;
-    pointer-events: none;
-}
 
 
 .dealer-finder .dealer-finder__accuracy {
