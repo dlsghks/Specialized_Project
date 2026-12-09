@@ -8,7 +8,7 @@ import { OrderItems, OrderPage, OrderTotals } from "../../components/commerce/Or
 import { OrderCoupon } from "../../components/commerce/OrderCoupon";
 import { PickupStoreDialog, type PickupStore } from "../../components/commerce/PickupStoreDialog";
 import { getAccountUser, readAccountList, writeAccountList, type AccountEntry } from "../../data/accountActivity";
-import { addCartItem, calculateTotals, changeCartQuantity, maxQuantity, removeCartItems, useShop, type ShippingMethod } from "../../data/commerce";
+import { addCartItem, calculateTotals, preferredOrderShipping, requiresStorePickup, changeCartQuantity, maxQuantity, removeCartItems, useShop, type ShippingMethod } from "../../data/commerce";
 import { customCartBuild } from "../customize/Customize";
 
 export function Cart() {
@@ -17,7 +17,7 @@ export function Cart() {
     const [excluded, setExcluded] = useState<string[]>([]);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
-    const [shipping, setShipping] = useState<ShippingMethod>("delivery");
+    const [shipping, setShipping] = useState<ShippingMethod | null>(null);
     const [store, setStore] = useState<PickupStore | null>(null);
     const [coupon, setCoupon] = useState(false);
     const [wishlist, setWishlist] = useState<AccountEntry[]>([]);
@@ -28,8 +28,8 @@ export function Cart() {
     const selected = cart.filter(({ id }) => !excluded.includes(id));
     const selectedIds = selected.map(({ id }) => id);
     const allSelected = cart.length > 0 && selected.length === cart.length;
-    const pickupOnly = selected.some((item) => item.pickupOnly);
-    const fulfillment = pickupOnly ? "pickup" : shipping;
+    const pickupOnly = selected.some(requiresStorePickup);
+    const fulfillment = pickupOnly ? "pickup" : shipping ?? preferredOrderShipping(selected);
 
     useEffect(() => {
         let active = true;

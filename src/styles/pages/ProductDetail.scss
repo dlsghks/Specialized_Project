@@ -270,6 +270,13 @@
 
 .product-fulfillment__choices button {
     @include product.action-button;
+
+    &[aria-pressed="false"] {
+        background: var(--color-background);
+        color: var(--color-text);
+
+        &:hover { background: var(--color-background-light); }
+    }
 }
 
 .product-fulfillment__store {

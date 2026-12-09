@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
-import { addCartItem, gearCartId, useShop, type CartItem } from "../../data/commerce";
+import { addCartItem, gearCartId, requiresStorePickup, useShop, type CartItem } from "../../data/commerce";
 import { products, won } from "../../data/products";
 import { ProductThumbnail } from "../products/ProductThumbnail";
 import "../../styles/components/CartAddedDrawer.scss";
@@ -52,7 +52,7 @@ export function CartAddedDrawer({ item, isBike, onClose }: { item: CartItem; isB
                 <div>
                     <h3>{item.name}</h3>
                     {!!item.options?.length && <p>{item.options.map((option) => option.replace(/^색상 /, "")).join(" · ")}</p>}
-                    <p>{item.pickupOnly && "매장 수령 · "}수량 {item.quantity}</p>
+                    <p>{(requiresStorePickup(item) || item.preferredShipping === "pickup") && "매장 수령 · "}{item.preferredShipping === "delivery" && "집으로 수령 · "}수량 {item.quantity}</p>
                     <strong>{won.format(item.price * item.quantity)}</strong>
                 </div>
             </div>

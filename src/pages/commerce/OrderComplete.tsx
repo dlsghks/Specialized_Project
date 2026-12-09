@@ -1,13 +1,18 @@
 import { Check } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
+import { useGuestOrder } from "../../data/commerce/useGuestOrder";
 import { useShop } from "../../data/commerce";
 
 export function OrderComplete() {
     const [search] = useSearchParams();
-    const { orders, loading, error } = useShop();
+    const { orders, loading: shopLoading, error: shopError } = useShop();
     const id = search.get("order");
-    const order = id ? orders.find((entry) => entry.id === id) : orders[0];
+    const guest = search.get("guest") === "1";
+    const guestOrder = useGuestOrder(guest ? id ?? undefined : undefined);
+    const order = guest ? guestOrder.order : id ? orders.find((entry) => entry.id === id) : orders[0];
+    const loading = guest ? guestOrder.loading : shopLoading;
+    const error = guest ? guestOrder.error : shopError;
 
     return (
         <OrderPage step={2}>
