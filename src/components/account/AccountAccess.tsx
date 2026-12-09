@@ -143,7 +143,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                     // Storage can be unavailable in private or restricted browsers.
                 }
             }
-            navigate(returnTo, { replace: true, state: bookingDestination ? { bookingDraft: state.bookingDraft } : undefined });
+            navigate(returnTo, { replace: true, state: bookingDestination ? { bookingDraft: state.bookingDraft, store: state.store, resumedBooking: state.resumedBooking } : undefined });
         } catch (cause) {
             setError(method === "reset" ? "재설정 이메일을 보내지 못했어요. 다시 시도해 주세요." : authMessage(cause, signup));
         } finally {
