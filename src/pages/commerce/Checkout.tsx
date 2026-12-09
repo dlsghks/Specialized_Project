@@ -160,7 +160,7 @@ export function Checkout() {
                 } catch { /* The saved order remains valid if browser storage is unavailable. */ }
             }
             paymentDialog.current?.close();
-            navigate(`/order-complete?order=${order.id}`, { replace: true });
+            navigate(`/order-complete?order=${order.id}${order.ownerId ? "" : "&guest=1"}`, { replace: true });
         } catch (error) {
             setCartChanged(error instanceof CartChangedError);
             setPaymentError(error instanceof CartChangedError ? error.message : "가상 주문을 저장하지 못했어요. 다시 시도해 주세요.");
