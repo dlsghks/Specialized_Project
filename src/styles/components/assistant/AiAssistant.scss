@@ -104,7 +104,8 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         right: 0;
         bottom: var(--assistant-launcher-space);
         width: 400px;
-        height: min(680px, calc(100dvh - var(--site-header-height) - 16px - var(--assistant-launcher-space) - var(--assistant-bottom)));
+        height: 680px;
+        max-height: calc(100dvh - var(--site-header-height) - 16px - var(--assistant-launcher-space) - var(--assistant-bottom));
         background: #fdfdfd;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         border-radius: 16px;
@@ -841,9 +842,10 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         --assistant-bottom: max(16px, env(safe-area-inset-bottom));
         &__window {
             position: fixed;
-            inset: calc(var(--site-header-height) + 12px) 12px max(12px, env(safe-area-inset-bottom));
-            width: auto;
-            height: auto;
+            right: 12px;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            width: min(400px, calc(100% - 24px));
+            max-height: calc(100dvh - var(--site-header-height) - 12px - max(12px, env(safe-area-inset-bottom)));
         }
         &__head-btns .close { display: grid !important; }
         &__input > p { white-space: normal; }
