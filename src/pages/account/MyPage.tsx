@@ -20,6 +20,7 @@ import { ReservationsSection } from "./sections/ReservationsSection";
 import { ActivitySection } from "./sections/ActivitySection";
 import { GearSection } from "./sections/GearSection";
 import { FittingSection } from "./sections/FittingSection";
+import { DeliveryAddressFields } from "./sections/DeliveryAddressFields";
 import { SettingsSection } from "./sections/SettingsSection";
 import { ProfileSection } from "./sections/ProfileSection";
 import { FinderSection, RecentProductsSection, SavedProductsSection } from "./sections/ProductSections";
@@ -332,7 +333,12 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
             }}>{action.label ?? "삭제"}</button>
         </div></AccountDialog>}
         {editor && <AccountDialog title={editor.title} onClose={closeModal} variant={editor.fixedId ?? editor.list}><form onSubmit={(event) => void submitEditor(event)}>
-            {editor.fields.map((field, index) => <label key={field}>{field}
+            {editor.fields.map((field, index) => {
+                if (editor.list === "addresses") {
+                    if (field === "우편번호") return <DeliveryAddressFields key={field} fields={editor.entry?.fields} />;
+                    if (field === "주소" || field === "상세 주소") return null;
+                }
+                return <label key={field}>{field}
                 {field === "카드 종류" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""} required><option value="">카드사 선택</option>{demoCardIssuers.map((name) => <option key={name}>{name}</option>)}</select> :
                     field === "테스트 카드 번호" ? <><input name={field} inputMode="numeric" autoComplete="off" maxLength={19} required /><small>시연용 번호 {demoCardNumber}만 입력해 주세요.</small></> :
                     field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
@@ -341,8 +347,9 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                         <input name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={field === "끝 4자리" ? 4 : 120}
                             pattern={field === "끝 4자리" ? "[0-9]{4}" : undefined} inputMode={field === "끝 4자리" ? "numeric" : undefined}
                             type={field === "생년월일" ? "date" : "text"}
-                            required={index === 0 || (editor.list === "addresses" && (field === "받는 분" || field === "주소")) || field === "끝 4자리"} />}
-            </label>)}
+                            required={index === 0 || (editor.list === "addresses" && field === "받는 분") || field === "끝 4자리"} />}
+                </label>;
+            })}
             {errorText}<div className="my-account__actions"><button className="my-account__button" type="button" onClick={closeModal}>취소</button>
                 <button className="my-account__button my-account__button--dark" disabled={pending} type="submit">저장</button></div>
         </form></AccountDialog>}

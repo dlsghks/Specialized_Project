@@ -247,6 +247,15 @@
         color: var(--color-text);
         background: var(--color-background);
     }
+    &__address-search-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: var(--space-12);
+
+        .my-account__button { min-width: 0; min-height: 48px; }
+    }
+    &__address-search { width: 100%; height: min(420px, 55dvh); }
     .my-account-dialog__check { display: flex; align-items: center; gap: var(--space-8); }
     .my-account__actions { justify-content: flex-end; margin-top: var(--space-24); }
     .my-account__actions .my-account__button { min-height: 48px; padding-inline: var(--space-24); }
