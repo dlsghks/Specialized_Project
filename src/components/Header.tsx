@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SiteNavigation, type NavigationScreen } from "./SiteNavigation";
 import { HeaderSearch } from "./HeaderSearch";
@@ -9,6 +9,17 @@ const iconDirectory = `${import.meta.env.BASE_URL}images/icons/`;
 export const Header = () => {
     const { cart } = useShop();
     const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+    const [signedIn, setSignedIn] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        let unsubscribe: (() => void) | undefined;
+        void import("../firebase/firebase").then(({ auth }) => {
+            if (active) unsubscribe = auth.onAuthStateChanged((user) => setSignedIn(Boolean(user)), () => setSignedIn(false));
+        }).catch(() => { if (active) setSignedIn(false); });
+        return () => { active = false; unsubscribe?.(); };
+    }, []);
+
     const [menuOpen, setMenuOpen] = useState(false);
     const [screen, setScreen] = useState<NavigationScreen>("main");
     const menu = useRef<HTMLDialogElement>(null);
@@ -51,8 +62,12 @@ export const Header = () => {
             <img src={`${iconDirectory}cart.png`} alt="" width={24} height={24} />
             {cartCount > 0 && <span className="header-cart__count" aria-hidden="true">{cartCount > 9 ? "9+" : cartCount}</span>}
         </Link>
-        <Link className="header-icon" to="/mypage" aria-label="마이페이지" onClick={closeMenu}>
+        <Link className="header-icon header-account" to={signedIn ? "/mypage" : "/login"}
+            aria-label={signedIn ? "마이페이지 · 로그인 상태" : "로그인"} title={signedIn ? "로그인됨 · 마이페이지" : "로그인"}
+            data-signed-in={signedIn} onClick={closeMenu}>
             <img src={`${iconDirectory}user.png`} alt="" width={24} height={24} />
+            {!signedIn && <span className="header-account__login">로그인</span>}
+            <span className="header-account__indicator" aria-hidden="true" />
         </Link>
     </>;
 

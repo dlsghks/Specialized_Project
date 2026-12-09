@@ -5,7 +5,7 @@ import { useShop } from "../../data/commerce";
 
 export function OrderComplete() {
     const [search] = useSearchParams();
-    const { orders } = useShop();
+    const { orders, loading, error } = useShop();
     const id = search.get("order");
     const order = id ? orders.find((entry) => entry.id === id) : orders[0];
 
@@ -21,17 +21,18 @@ export function OrderComplete() {
                     </div>
                     <div className="order-flow__receipt">
                         <OrderReceipt order={order} />
+                        {order.deliveryNote && <p className="order-note">배송 요청사항 · {order.deliveryNote}</p>}
                         <OrderTotals totals={order.totals}>
                             <div className="order-flow__actions">
                                 <Link className="order-button" to="/products">쇼핑 계속하기</Link>
-                                <Link className="order-button order-button--primary" to={`/mypage/orders/${order.id}`}>주문 내역 보기</Link>
+                                <Link className="order-button order-button--primary" to={`/${order.ownerId ? "mypage/orders" : "guest-orders"}/${order.id}`}>{order.ownerId ? "주문 내역 보기" : "비회원 주문 상세 보기"}</Link>
                             </div>
                         </OrderTotals>
                     </div>
                 </>
             ) : (
                 <div className="order-empty">
-                    <p>완료된 주문을 찾을 수 없어요.</p>
+                    <p>{loading ? "주문 내역을 불러오는 중…" : error ? "주문 내역을 불러오지 못했어요." : "완료된 주문을 찾을 수 없어요."}</p>
                     <Link className="order-button order-shop-link" to="/cart">장바구니로</Link>
                 </div>
             )}

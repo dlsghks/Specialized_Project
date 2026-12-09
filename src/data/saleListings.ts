@@ -1,4 +1,4 @@
-import type { Product } from "./productTypes";
+import type { Product, ProductDetailData } from "./productTypes";
 
 // Specialized Korea sale listing snapshot, 2026-11-30.
 const listings = [
@@ -27,10 +27,39 @@ const listings = [
     ["172045", "CPRO2 Trigger", "펌프", 23100, 33000, "/kr/ko/cpro2-trigger/p/172045?color=266654-172045", "https://resources.specialized.com/image/4722-405_PUMP_AIR-TOOL-CPRO2-TRIGGER-BLK_HERO-SQUARE?fit=max&w=1280&h=1280&q=85&fm=webp"],
 ] as const;
 
+// The product URLs below link to the manufacturer's complete specifications.
+const saleSpecifications: Readonly<Partial<Record<string, ProductDetailData["specifications"]>>> = {
+    "1000208618": [
+        ["충격 관리 시스템", "Mips Evolve"],
+        ["핏 조절", "FS3 핏 시스템 및 후두부 조절"],
+        ["통기 구조", "마이크로 채널과 후면 통풍구"],
+        ["KC 인증번호", "B533R5066-23006"],
+    ],
+    "1000135009": [
+        ["밑창", "직조 카본"],
+        ["조임 장치", "BOA Li2 다이얼 1개"],
+        ["갑피", "레이저 타공 처리한 이음매 없는 합성 소재"],
+        ["클릿 장착 방식", "3볼트"],
+    ],
+    "4221542": [
+        ["프레임", "Tarmac SL7 FACT 9r 카본"],
+        ["포크", "FACT 카본"],
+        ["구동계", "Shimano 105 12단 기계식"],
+        ["브레이크", "Shimano 105 유압식 디스크"],
+        ["휠", "DT R470 Disc"],
+        ["타이어", "Turbo Pro 700 × 26"],
+    ],
+};
+
 export const officialSaleListings: readonly Product[] = listings.map(
     ([id, name, category, price, listPrice, path, image]) => ({
         id, name, category, price, listPrice, image,
-        page: { purchaseUrl: `https://www.specialized.com${path}`, officialPriceReference: true },
+        page: {
+            purchaseUrl: `https://www.specialized.com${path}`,
+            officialPriceReference: true,
+            highlights: saleSpecifications[id]?.slice(0, 3),
+            specifications: saleSpecifications[id],
+        },
     }),
 );
 

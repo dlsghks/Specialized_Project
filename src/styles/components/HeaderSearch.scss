@@ -10,7 +10,7 @@ html:has(.site-search[open]) { overflow: hidden; }
 .site-search {
     position: fixed;
     inset: 0 0 auto;
-    width: 100%;
+    width: auto;
     max-width: none;
     max-height: 100dvh;
     margin: 0;
@@ -18,8 +18,9 @@ html:has(.site-search[open]) { overflow: hidden; }
     border: 0;
     background: var(--color-background);
     color: var(--color-text);
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
+
+    &[open] { display: flex; flex-direction: column; }
 
     &::backdrop { background: rgb(34 34 34 / 64%); }
     :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -29,6 +30,7 @@ html:has(.site-search[open]) { overflow: hidden; }
         position: relative;
         inset: auto;
         z-index: auto;
+        flex: none;
         background: #000;
     }
     &__close {
@@ -36,6 +38,7 @@ html:has(.site-search[open]) { overflow: hidden; }
         svg { flex: none; overflow: visible; }
     }
 
+    &__scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
     &__body { width: min(100%, var(--layout-width)); margin-inline: auto; padding: fluid(24px, 40px) var(--grid-margin); }
     &__form { border-bottom: 1px solid rgb(111 111 111 / 24%); padding-bottom: fluid(12px, 20px); }
     &__field, &__keywords { width: min(100%, 1160px); margin-inline: auto; }
@@ -76,40 +79,44 @@ html:has(.site-search[open]) { overflow: hidden; }
         }
     }
 
-    &__keywords h2 { font-size: .9375rem; font-weight: 700; }
-    &__keywords { display: grid; gap: var(--space-32); margin-top: var(--space-32); }
+    &__keywords h2 { font-size: fluid(14px, 16px); font-weight: 700; line-height: 20px; letter-spacing: 1px; }
+    &__keywords { display: grid; gap: fluid(24px, 36px); margin-top: fluid(24px, 36px); }
     &__section-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); }
-    &__clear-history { padding: 0; border: 0; background: transparent; color: var(--color-text-secondary); font-size: .8125rem; }
+    &__clear-history { padding: 0; border: 0; background: transparent; color: var(--color-text-secondary); font-size: .875rem; line-height: 20px; }
 
     &__chips {
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-8);
-        margin-top: var(--space-12);
+        margin-top: 14px;
 
-        li { display: flex; max-width: 100%; border-radius: 99px; background: var(--color-background-light); }
+        li { display: flex; max-width: 100%; border-radius: 20px; background: var(--color-background-light); }
         button {
             min-width: 0;
-            padding: var(--space-8) var(--space-12);
+            padding: var(--space-8) var(--space-16);
             border: 0;
             border-radius: inherit;
             background: transparent;
             color: inherit;
             font-size: .875rem;
+            line-height: 22px;
             overflow-wrap: anywhere;
         }
-        li:not(.site-search__recent):hover { background: var(--color-primary); color: #fff; }
+        li:not(.site-search__recent):is(:hover, :focus-within) { background: var(--color-primary); color: var(--color-background); }
     }
 
     &__chips &__recent {
-        border: 1px solid var(--color-border-light);
-        background: transparent;
-        &:hover { background: var(--color-background-light); }
-        button + button { display: grid; place-items: center; padding-inline: var(--space-4) var(--space-8); }
+        border: 1px solid var(--color-border);
+        background: var(--color-background);
+        &:is(:hover, :focus-within) { background: var(--color-background-light); }
+        button:first-child { padding-inline-end: var(--space-4); }
+        button + button { display: grid; place-items: center; flex: none; padding-inline: var(--space-4) 14px; }
+        button + button:hover { color: var(--color-primary); }
     }
 
     // 검색어 입력 중 · Button/Large(Noto Sans KR Bold 16/20 · 1px) 제목
     &__matches {
+        --correction-offset: 28px;
         display: flex;
         align-items: flex-start;
         gap: fluid(16px, 24px);
@@ -135,6 +142,7 @@ html:has(.site-search[open]) { overflow: hidden; }
             content: "";
         }
         h2 { color: var(--color-text-secondary); }
+        .site-search__matches:has(.site-search__correction) & { margin-top: var(--correction-offset); }
         ul { display: flex; flex-direction: column; gap: 1px; padding-right: fluid(16px, 24px); }
         button {
             display: flex;
@@ -149,36 +157,22 @@ html:has(.site-search[open]) { overflow: hidden; }
             line-height: 1.25;
             letter-spacing: fluid(.6px, 1px);
             text-align: left;
+            overflow-wrap: anywhere;
         }
         button:hover { color: var(--color-primary); }
     }
 
     &__preview { display: flex; flex: 1; flex-direction: column; gap: var(--space-16); min-width: 0; }
     &__preview > &__section-heading { gap: var(--space-12); min-height: fluid(40px, 48px); }
-    &__correction { font-size: .875rem; color: var(--color-primary); }
-    &__all {
-        box-sizing: border-box;
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        gap: fluid(6px, 10px);
-        height: fluid(40px, 48px);
-        padding: 0 fluid(14px, 24px);
-        border: 1px solid var(--color-text);
-        border-radius: 5px;
-        background: transparent;
-        color: var(--color-text);
-        font-family: var(--font-body);
-        font-size: fluid(13px, 14px);
-        font-weight: 700;
-        line-height: 1.29;
-        letter-spacing: fluid(.5px, .9px);
-        white-space: nowrap;
-        transition: background-color .2s, color .2s;
-        svg { flex: none; width: 16px; height: 16px; transition: transform .2s; }
-        &:hover { background: var(--color-text); color: var(--color-on-dark); }
-        &:hover svg { transform: translateX(3px); }
+    &__correction {
+        color: var(--color-primary);
+        font-size: var(--type-label-small);
+        line-height: 16px;
+        overflow-wrap: anywhere;
+        margin-bottom: -4px;
     }
+
+    &__preview .browse-link { height: fluid(40px, 48px); padding-inline: fluid(12px, 24px); }
 
     // 상품 카드는 상품 목록과 같은 ProductCard(styles/components/products/ProductCard.scss)를 쓴다.
     &__products {
@@ -193,13 +187,15 @@ html:has(.site-search[open]) { overflow: hidden; }
 }
 
 @media (max-width: 620px) {
-    .site-search__matches { flex-direction: column; }
+    .site-search__matches { flex-direction: column; align-items: stretch; }
     .site-search__suggestions {
         flex: none;
+        .site-search__matches:has(.site-search__correction) & { margin-top: 0; }
         &::after { display: none; }
         ul { flex-flow: row wrap; gap: 0 var(--space-12); padding-right: 0; }
         button { font-size: .875rem; }
     }
     .site-search__body { padding-top: var(--space-12); }
     .site-search__field { gap: var(--space-4); }
+    .site-search__preview > .site-search__section-heading { flex-wrap: wrap; }
 }

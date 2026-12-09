@@ -37,7 +37,19 @@ const models = [
     },
 ] as const;
 
-export const additionalBikes: Product[] = models.map((bike, index) => {
+const divergeSportPath = official + "diverge-4-sport-alloy-shimano-cues/p/4223511?color=5459925-4223511";
+const divergeSportPhotos = [
+    "3DKz76LLUHPhr3OZT5laenggsrH/95426-63_DIVERGE-E5-SPORT-DKNVY-DLMMET_HERO-PDP.webp",
+    "3DKz74EvdDmoPqgTiLxL0q5Aodn/95426-63_DIVERGE-E5-SPORT-DKNVY-DLMMET_FDSQ.webp",
+    "3DKz7BBwmcgh2BZupNMyLhT2JuR/95426-63_DIVERGE-E5-SPORT-DKNVY-DLMMET_RDSQ.webp",
+].map((path, index) => ({
+    label: angles[index],
+    image: `${cdn}${path}?bg=efefef&crop=focalpoint&fit=fill&h=1125&w=2000&q=85&fm=webp`,
+    thumbnail: `${cdn}${path}?bg=efefef&crop=focalpoint&fit=fill&h=135&w=240&q=78&fm=webp`,
+}));
+const divergeSportSizes = ["52", "54", "56", "58"];
+
+export const additionalBikes: Product[] = [...models.map((bike, index) => {
     const gallery = photos[index].map((path, angle) => ({
         label: angles[angle],
         image: `${cdn}${path}?fit=max&w=2200&q=90`,
@@ -57,4 +69,28 @@ export const additionalBikes: Product[] = models.map((bike, index) => {
             specifications: bike.specs,
         },
     };
-});
+}), {
+    id: "4223511", name: "Diverge 4 Sport Alloy", category: "그래블", model: "Diverge", group: "자전거",
+    grade: "Sport", price: 2_300_000, image: divergeSportPhotos[0].image,
+    filters: { 사이즈: divergeSportSizes, 소재: ["알루미늄"], 브랜드: ["시마노"], 컬러: ["파란색"] },
+    page: {
+        badge: "단독 상품", subtitle: "Shimano CUES", pickupOnly: true, officialPriceReference: true,
+        purchaseUrl: divergeSportPath,
+        sizes: divergeSportSizes.map((value) => ({ value })),
+        colors: [{ name: "Gloss Dark Navy", swatch: "#202c45", gallery: divergeSportPhotos }],
+        intro: {
+            title: "Diverge 4 Alloy", subtitle: "그래블 레이스부터 긴 여행까지",
+            description: "E5 알루미늄 프레임에 Future Shock 3.1과 다운튜브 수납공간을 더했어요. 700 × 45mm 타이어와 Shimano CUES 11단 구동계로 포장도로에서 비포장길까지 이어 달릴 수 있어요.",
+        },
+        highlights: [["용도", "그래블 · 어드벤처"], ["프레임", "E5 알루미늄"], ["타이어", "Tracer TLR 700 × 45mm"], ["포크", "FACT 카본 · Future Shock 3.1"], ["구동계", "Shimano CUES · 11단"], ["브레이크", "Shimano CUES 유압 디스크"]],
+        specifications: [["프레임", "E5 알루미늄 · 다운튜브 수납공간"], ["포크 / 서스펜션", "FACT 카본 · Future Shock 3.1"], ["구동계", "Shimano CUES · 11단"], ["카세트", "Shimano CUES 11단 · 11–50T"], ["브레이크", "Shimano CUES 유압 디스크"], ["타이어", "Tracer TLR 700 × 45mm"]],
+        geometry: { sizes: divergeSportSizes, rows: [
+            { label: "스택 (mm)", values: [578, 592, 610, 634] },
+            { label: "리치 (mm)", values: [374, 387, 400, 412] },
+            { label: "수평 탑튜브 길이 (mm)", values: [537, 556, 575, 593] },
+            { label: "휠베이스 (mm)", values: [1031, 1041, 1060, 1081] },
+        ] },
+        manual: { label: "한국어 사용 설명서 다운로드", url: "https://media.specialized.com/support/collateral/2026_DIVERGE_E5_USER_MANUAL_KOREAN.pdf" },
+        reviews: { label: "공식 상품 페이지", url: divergeSportPath },
+    },
+}];

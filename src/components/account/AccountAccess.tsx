@@ -78,7 +78,8 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
     const reviewDestination = requested ?? (review ? riderReviewPath(review.id) + "#review-comments" : null);
     const productDestination = typeof state?.returnTo === "string" && /^\/products\/[a-zA-Z0-9-]+$/.test(state.returnTo) ? state.returnTo : null;
     const cartDestination = state?.returnTo === "/cart" ? "/cart" : null;
-    const returnTo = reviewDestination ?? productDestination ?? cartDestination ?? "/mypage";
+    const bookingDestination = state?.returnTo === "/dealers/reserve" ? "/dealers/reserve" : null;
+    const returnTo = reviewDestination ?? productDestination ?? cartDestination ?? bookingDestination ?? "/mypage";
 
     const inFlight = useRef(false);
     const [pending, setPending] = useState<"email" | "google" | "reset" | null>(null);
@@ -142,7 +143,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                     // Storage can be unavailable in private or restricted browsers.
                 }
             }
-            navigate(returnTo, { replace: true });
+            navigate(returnTo, { replace: true, state: bookingDestination ? { bookingDraft: state.bookingDraft } : undefined });
         } catch (cause) {
             setError(method === "reset" ? "재설정 이메일을 보내지 못했어요. 다시 시도해 주세요." : authMessage(cause, signup));
         } finally {
@@ -257,6 +258,7 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                         </>}
                     </>}
                 </div>
+                {signup && !resetMode && <p className="account-access__switch">회원으로 주문하면 주문 내역을 계정에서 확인하고, 결제 시 시연용 쿠폰과 포인트를 사용할 수 있어요.</p>}
                 <p className="account-access__switch">
                     {resetMode ? <button type="button" className="account-access__text-button" disabled={pending !== null}
                         onClick={() => { setNotice(""); setError(""); setResetMode(false); }}>로그인으로 돌아가기</button> : <>
