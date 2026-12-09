@@ -9,7 +9,7 @@ import { BookingSchedule } from "./sections/BookingSchedule";
 import { demoBooked, demoUnavailableDays, times } from "./sections/bookingAvailability";
 import { PhoneInput } from "../../components/forms/PhoneInput";
 import { isContactPhone } from "../../utils/contactPhone";
-import { testRideServices, testRideStores, type TestRideService } from "../../data/testRideStores";
+import { findTestRideStore, supportsTestRideService, testRideServices, testRideStores, type TestRideService } from "../../data/testRideStores";
 import { dealerDistanceMeters } from "../../utils/dealerDistance";
 import { bikes } from "../../data/products";
 import "../../styles/pages/TestRideReservation.scss";
@@ -45,11 +45,12 @@ export const TestRideReservation = () => {
         return () => { active = false; stop?.(); };
     }, []);
     const preferredStore: string | undefined = location.state?.store?.name;
-    const storeKey = (name: string) => name.normalize("NFKC").replace(/\s+/g, "").replace(/^스페셜라이즈드/, "");
-    const preferredId = preferredStore ? testRideStores.find((entry) => storeKey(entry.name) === storeKey(preferredStore))?.id : undefined;
+    const preferred = findTestRideStore(preferredStore, location.state?.store?.id);
+    const preferredId = preferred?.id;
+    const preferredModels = preferred ? models.filter(({ id }) => preferred.models.includes(id)) : models;
     const requestedModel = new URLSearchParams(location.search).get("model");
-    const [service, setService] = useState<TestRideService>(draft?.service ?? "시승 + 피팅");
-    const [storeId, setStoreId] = useState(draft?.storeId ?? "");
+    const [service, setService] = useState<TestRideService>(draft?.service ?? (preferred && !supportsTestRideService(preferred, "시승 + 피팅") ? preferred.services[0] : "시승 + 피팅"));
+    const [storeId, setStoreId] = useState(draft?.storeId ?? preferredId ?? "");
     const [coordinates, setCoordinates] = useState<GeolocationCoordinates>();
     const [locationStatus, setLocationStatus] = useState("");
     const [locating, setLocating] = useState(false);
@@ -67,7 +68,7 @@ export const TestRideReservation = () => {
     const bike = models.find(b => b.id === model);
     const sizes = (bike?.page?.sizes ?? bike?.filters?.["사이즈"]?.map(value => ({value, available:true})) ?? []).map(s => ({...s, available: s.available !== false && !demoSoldOut[model]?.includes(String(s.value))}));
     const availableStores = testRideStores
-        .filter((entry) => entry.models.includes(model) && entry.services.includes(service))
+        .filter((entry) => entry.models.includes(model) && supportsTestRideService(entry, service))
         .map((entry) => ({ ...entry, distance: coordinates ? dealerDistanceMeters(coordinates, entry) : undefined }))
         .sort((a, b) => coordinates ? (a.distance ?? Infinity) - (b.distance ?? Infinity)
             : Number(b.id === preferredId) - Number(a.id === preferredId));
@@ -161,10 +162,10 @@ export const TestRideReservation = () => {
             aria-current={step === index ? "step" : undefined} data-active={step === index} data-done={step > index}>
             <b>{step > index ? "✓" : String(index + 1).padStart(2, "0")}</b>{label}
         </li>)}</ol>
-        {step === 0 && <BookingModel {...{ models, model, sizes, size }}
+        {step === 0 && <BookingModel models={preferredModels} {...{ model, sizes, size }}
             message={requestedModel && !aiModel ? "추천 모델의 시승 일정이 등록되지 않았어요. 예약 가능한 다른 모델을 선택해 주세요." : "시승할 모델과 사이즈를 선택해 주세요."}
-            onModelChange={(id) => { if (model !== id) { setModel(id); setSize(""); selectStore(""); } }}
-            onSizeChange={(value) => { if (size !== value) { setSize(value); selectStore(""); } }} />}
+            onModelChange={(id) => { if (model !== id) { setModel(id); setSize(""); resetSchedule(); setStoreId(preferredId ?? ""); } }}
+            onSizeChange={(value) => { if (size !== value) { setSize(value); resetSchedule(); } }} />}
         {step === 1 && <section>
             <h2>매장 · 일정 선택</h2>
             <p>{bike?.name}{size ? ` · 사이즈 ${size}` : ""}</p>
@@ -174,7 +175,11 @@ export const TestRideReservation = () => {
             <div className="test-ride__store-toolbar">
                 <div className="test-ride__services" aria-label="예약 서비스">{testRideServices.map((value) =>
                     <button type="button" key={value} aria-pressed={service === value} onClick={() => {
-                        if (service !== value) { setService(value); selectStore(""); }
+                        if (service !== value) {
+                            setService(value);
+                            resetSchedule();
+                            if (!store || !supportsTestRideService(store, value)) setStoreId("");
+                        }
                     }}>{value}</button>
                 )}</div>
                 <button type="button" disabled={locating} onClick={findNearby}>내 주변 매장 찾기</button>

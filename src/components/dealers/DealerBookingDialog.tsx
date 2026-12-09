@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { Link } from "react-router-dom";
 
-export type BookingStore = { name: string; address: string };
+export type BookingStore = { name: string; address: string; id?: string };
 
 export function DealerBookingDialog({ dialog, store }: {
     dialog: RefObject<HTMLDialogElement | null>;
