@@ -35,9 +35,12 @@ export function Checkout() {
     const { cart, loading: cartLoading, error: cartError, member } = useShop();
     const selectedIds: unknown = state?.selectedIds;
     const buyNowId: unknown = state?.buyNowId;
-    const singleItem = typeof buyNowId === "string";
-    const items = singleItem
-        ? cart.filter(({ id }) => id === buyNowId).map((item) => ({ ...item, quantity: 1 }))
+    const buyNowIds: unknown = state?.buyNowIds;
+    const immediateIds = typeof buyNowId === "string" ? [buyNowId] :
+        Array.isArray(buyNowIds) ? buyNowIds.filter((id): id is string => typeof id === "string") : null;
+    const singleItem = immediateIds !== null;
+    const items = immediateIds
+        ? cart.filter(({ id }) => immediateIds.includes(id)).map((item) => ({ ...item, quantity: 1 }))
         : Array.isArray(selectedIds) ? cart.filter(({ id }) => selectedIds.includes(id)) : cart;
     const pickupOnly = items.some(requiresStorePickup);
     const [shipping, setShipping] = useState<ShippingMethod | null>(state?.shipping === "pickup" || state?.shipping === "delivery" ? state.shipping : null);

@@ -58,9 +58,13 @@ img {
     flex-direction: column;
 
     // Keep the content's stacking order below the fixed site header.
-    > :is(main, footer) { isolation: isolate; }
+    > :is(main, footer) {
+        isolation: isolate;
+    }
 
-    &--home { padding-top: 0; }
+    &--home {
+        padding-top: 0;
+    }
 }
 
 .main-content {
@@ -102,15 +106,24 @@ img {
 
 }
 
-.layout--home[data-over-hero] > .site-header { background: transparent; }
+.layout--home[data-over-hero]>.site-header {
+    background: transparent;
+}
 
-.header-account__login { display: none; }
+.header-account__login {
+    display: none;
+}
 
-.site-header > .header-menu {
+.site-header>.header-menu {
     align-items: center;
     gap: var(--space-12);
 
+    >button[aria-controls="site-search"] img {
+        transform: translateY(1px) scale(1.1);
+    }
+
     .header-account[data-signed-in="false"] {
+        margin-inline-start: 10px; // 추가
         width: 75px;
         min-height: 34px;
         border: 1px solid currentColor;
@@ -127,24 +140,41 @@ img {
     }
 
     @media (max-width: 420px) {
-        > .header-icon { width: 26px; }
-        .header-account[data-signed-in="false"] { width: auto; padding-inline: 6px; }
-        .header-account__login { font-size: 12px; }
+        >.header-icon {
+            width: 26px;
+        }
+
+        .header-account[data-signed-in="false"] {
+            width: auto;
+            padding-inline: 6px;
+        }
+
+        .header-account__login {
+            font-size: 12px;
+        }
     }
 }
 
 @media (max-width: 420px) {
-    .site-header > .logo img { width: clamp(56px, calc(35vw - 52px), 90px); }
+    .site-header>.logo img {
+        width: clamp(56px, calc(35vw - 52px), 90px);
+    }
 }
 
 @media (max-width: 400px) {
     .site-header {
         grid-template-columns: auto minmax(0, 1fr) auto;
-        > .logo { justify-self: center; }
+
+        >.logo {
+            justify-self: center;
+        }
     }
 }
 
-.site-header .header-cart { position: relative; }
+.site-header .header-cart {
+    position: relative;
+}
+
 .site-header .header-cart__count {
     position: absolute;
     top: 2px;
@@ -173,8 +203,7 @@ img {
     color: var(--color-text);
 }
 
-:is(.account-access, .account-profile, .order-flow, .order-dialog, .my-account, .test-ride, .review-write, .bike-finder)
-    :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
+:is(.account-access, .account-profile, .order-flow, .order-dialog, .my-account, .test-ride, .review-write, .bike-finder) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: -2px;
     border-color: transparent;
@@ -182,6 +211,12 @@ img {
 }
 
 .dealer-finder .dealer-finder__search {
-    input:focus-visible { outline: none; }
-    &:focus-within { outline: 2px solid var(--color-text); outline-offset: -2px; }
+    input:focus-visible {
+        outline: none;
+    }
+
+    &:focus-within {
+        outline: 2px solid var(--color-text);
+        outline-offset: -2px;
+    }
 }

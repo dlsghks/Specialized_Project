@@ -377,7 +377,7 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
 
         const ids = new Set(request.items.map(({ id }) => id));
         const selected = current.cart.filter(({ id }) => ids.has(id));
-        const items = request.singleItem && selected.length === 1
+        const items = request.singleItem
             ? selected.map((item) => ({ ...item, quantity: 1 }))
             : selected;
         const reviewed = new Map(request.items.map((item) => [item.id, item]));
@@ -403,7 +403,7 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
         };
         const cart = current.cart.flatMap((item) => {
             if (!ids.has(item.id)) return [item];
-            if (request.singleItem && selected.length === 1 && item.quantity > 1) {
+            if (request.singleItem && item.quantity > 1) {
                 return [{ ...item, quantity: item.quantity - 1 }];
             }
             return [];

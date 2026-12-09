@@ -1,10 +1,10 @@
 import { CarouselArrow } from "../../components/ui/CarouselArrow";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../../styles/pages/Customize.scss";
 import { getAccountUser, saveAccountEntry } from "../../data/accountActivity";
-import { addCartItem, calculateTotals, gearCartId, gearCartItem, removeCartItems, replaceCartItem, useShop } from "../../data/commerce";
+import { addCartItem, calculateTotals, gearCartId, gearCartItem, replaceCartItem, useShop } from "../../data/commerce";
 import { studioPhotoProps } from "../../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../../data/photoFraming";
 
@@ -20,10 +20,14 @@ function UnavailablePreview({ onUnavailable }: { onUnavailable: () => void }) {
 }
 
 const firstPartStep = 4;
-const steps = ["CATEGORY", "MODEL", "SIZE", "COLOR", ...partSteps.map(({ label }) => label), "추천 장비"];
-const gearStep = steps.length - 1;
+const steps = ["CATEGORY", "MODEL", "SIZE", "COLOR", ...partSteps.map(({ label }) => label), "추천 장비", "각인"];
+const gearStep = steps.length - 2;
+const engravingStep = steps.length - 1;
+const engravingFonts = ["이탤릭", "스탠다드", "라이트"] as const;
+type EngravingFont = typeof engravingFonts[number];
 
 type Build = {
+    engraving?: { text: string; font: EngravingFont };
     size: number | string | null;
     color: number | null;
     parts: Partial<Record<PartKind, string | null>>;
@@ -44,6 +48,7 @@ function restoreBuild(saved: Partial<Build> | null, sizes: (number | string)[], 
         size: saved?.size != null && sizes.includes(saved.size) ? saved.size : null,
         color: typeof saved?.color === "number" && Number.isInteger(saved.color) && colors[saved.color] ? saved.color : null,
         parts,
+        engraving: saved?.engraving && engravingFonts.includes(saved.engraving.font) ? { text: String(saved.engraving.text ?? "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 12), font: saved.engraving.font } : undefined,
     };
 }
 
@@ -51,13 +56,13 @@ export function customCartBuild(id: string) {
     if (!id.startsWith('["custom",')) return null;
     try {
         const data: unknown = JSON.parse(id);
-        if (!Array.isArray(data) || data.length !== 4 + partSteps.length) return null;
+        if (!Array.isArray(data) || (data.length !== 4 + partSteps.length && data.length !== 5 + partSteps.length)) return null;
         const [, bikeId, size, colorName, ...choices] = data;
         const bike = customizeBikes.find((entry) => entry.id === bikeId);
         if (!bike || !bike.sizes.includes(size)) return null;
         const color = bike.colors.findIndex((entry) => entry.name === colorName);
         if (color < 0) return null;
-        const build = restoreBuild({ size, color, parts: Object.fromEntries(partSteps.map(({ key }, index) => [key, choices[index]])) }, bike.sizes, bike.colors, bike.parts);
+        const build = restoreBuild({ size, color, parts: Object.fromEntries(partSteps.map(({ key }, index) => [key, choices[index]])), engraving: choices[partSteps.length] }, bike.sizes, bike.colors, bike.parts);
         if (partSteps.some(({ key }) => build.parts[key] === undefined)) return null;
         return { bikeId: bike.id, build };
     } catch {
@@ -91,7 +96,7 @@ function readDraft(key: string): BuildDraft | null {
 }
 
 const stepDescriptions = ["카테고리를 선택하세요", "모델을 선택하세요", "사이즈를 선택하세요", "컬러를 선택하세요",
-    "타이어를 선택하세요", "휠을 선택하세요", "핸들바를 선택하세요", "안장을 선택하세요", "추천 장비를 확인하세요"];
+    "타이어를 선택하세요", "휠을 선택하세요", "핸들바를 선택하세요", "안장을 선택하세요", "추천 장비를 확인하세요", "각인 문구를 입력하세요"];
 
 function BuildSteps({ step, furthestStep, onSelect, detail = false }: { step: number; furthestStep: number; onSelect: (step: number) => void; detail?: boolean }) {
     const track = useRef<HTMLElement>(null);
@@ -217,17 +222,17 @@ function DetailOptions({ label, description, count, actions, children }: {
     };
 
     return (
-        <section className="bike-build__options" aria-label={`${label} 옵션`}>
+        <section className="bike-build__options" data-gear={label === "추천 장비"} aria-label={`${label} 옵션`}>
             <div className="bike-build__options-heading">
                 <h2>{label}</h2>
-                <span>{description} · {count}개</span>
+                <span>{label === "추천 장비" ? `${count}개 제품` : <>{description}{label !== "각인" && ` · ${count}개`}</>}</span>
                 <div className="bike-build__options-actions">{actions}</div>
             </div>
             <div className="bike-build__option-carousel" data-overflow={!edges.start || !edges.end}>
                 <div className="bike-build__option-rail" ref={rail} onScroll={updateEdges}>
                     {children}
                 </div>
-                <div className="bike-build__option-arrows">
+                <div className="bike-build__option-arrows" hidden={label === "각인"}>
                     <CarouselArrow direction="previous" label="이전 옵션" disabled={edges.start} onClick={() => scrollOptions(-1)} icon={{ size: 16 }} />
                     <CarouselArrow direction="next" label="다음 옵션" disabled={edges.end} onClick={() => scrollOptions(1)} icon={{ size: 16 }} />
                 </div>
@@ -268,8 +273,10 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
         return () => { current = false; };
     }, [requestedColor, stageColor, basePhoto]);
     const [step, setStep] = useState(draft?.step ?? initialStep);
-    const [furthestStep, setFurthestStep] = useState(draft?.furthestStep ?? (editId ? gearStep : initialStep));
+    const [furthestStep, setFurthestStep] = useState(draft?.furthestStep ?? (editId ? engravingStep : initialStep));
     const activePart = partSteps[step - firstPartStep];
+    const engraving = build.engraving ?? { text: "", font: "이탤릭" as EngravingFont };
+    const setEngraving = (text: string, font: EngravingFont = engraving.font) => setBuild(current => ({ ...current, engraving: { text: text.toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 12), font } }));
     const changeStep = (nextStep: number) => {
         if (nextStep === step) return;
         setOverviewStep(null);
@@ -326,33 +333,15 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
     const { cart: cartItems } = useShop();
     const [addingBike, setAddingBike] = useState(false);
     const purchasePending = useRef(false);
-    const [gearDetail, setGearDetail] = useState<GearItem | null>(null);
-    const [gearToast, setGearToast] = useState<{ message: string } | null>(null);
-    const [updatingGear, setUpdatingGear] = useState(false);
-    const gearDialog = useRef<HTMLDialogElement>(null);
-
-    const selectedGear = gear.filter(({ image }) => cartItems.some(({ id }) => id === gearCartId(image)));
-    const summaryGear = cartItems.filter(({ id }) => selectedGear.some(({ image }) => id === gearCartId(image)));
+    const [selectedGearImages, setSelectedGearImages] = useState<string[]>([]);
+    const selectedGear = gear.filter(({ image }) => selectedGearImages.includes(image));
+    const summaryGear = selectedGear.map(gearCartItem);
     const buildTotal = price + calculateTotals(summaryGear).subtotal;
 
-    useEffect(() => {
-        if (!gearToast) return;
-        const timer = window.setTimeout(() => setGearToast(null), 2800);
-        return () => window.clearTimeout(timer);
-    }, [gearToast]);
-
-    const toggleGear = async (item: GearItem, inCart: boolean) => {
-        if (updatingGear) return;
-        setUpdatingGear(true);
-        try {
-            if (inCart) await removeCartItems([gearCartId(item.image)]);
-            else await addCartItem(gearCartItem(item), true);
-            setGearToast({ message: inCart ? "장비를 장바구니에서 뺐어요." : "장비를 장바구니에 담았어요." });
-        } catch {
-            setGearToast({ message: inCart ? "장비를 장바구니에서 빼지 못했어요." : "장비를 장바구니에 담지 못했어요." });
-        } finally {
-            setUpdatingGear(false);
-        }
+    const toggleGear = (item: GearItem) => {
+        setSelectedGearImages(current => current.includes(item.image)
+            ? current.filter(image => image !== item.image)
+            : [...current, item.image]);
     };
 
     const helpToggle = useRef<HTMLButtonElement>(null);
@@ -375,10 +364,10 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
     const optionCount = activePart ? catalog[activePart.key].length
         : [Object.keys(customizeCategories).length, modelOptions.length, sizes.length, colors.length][step] ?? gear.length;
     const optionDescription = ["자전거 카테고리", "자전거 모델", "프레임 사이즈", "프레임 컬러",
-        "타이어", "휠", "핸들바", "안장", "추천 제품"][step];
+        "타이어", "휠", "핸들바", "안장", "추천 제품", "선택 사항"][step];
 
     const canAddBike = build.size !== null && build.color !== null && partSteps.every(({ key }) => build.parts[key] !== undefined);
-    const configuredId = JSON.stringify(["custom", bike.id, build.size, previewColor.name, ...partSteps.map(({ key }) => build.parts[key])]);
+    const configuredId = JSON.stringify(["custom", bike.id, build.size, previewColor.name, ...partSteps.map(({ key }) => build.parts[key]), ...(engraving.text ? [engraving] : [])]);
 
     const bikeInCart = cartItems.some(({ id }) => id === configuredId);
 
@@ -395,15 +384,17 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                 quantity: 1,
                 image: requestedColor.image ?? basePhoto,
                 pickupOnly: true,
-                options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성"))],
+                options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성")), ...(engraving.text ? [`각인 ${engraving.text} · ${engraving.font}`] : [])],
             };
             if (editId) {
                 await replaceCartItem(editId, item);
+                for (const accessory of summaryGear) await addCartItem(accessory, true);
                 navigate("/cart", { replace: true });
                 return;
             }
             await addCartItem(item, true);
-            if (buyNow) navigate("/checkout", { state: { buyNowId: configuredId } });
+            for (const accessory of summaryGear) await addCartItem(accessory, true);
+            if (buyNow) navigate("/checkout", { state: { buyNowIds: [configuredId, ...summaryGear.map(({ id }) => id)] } });
             else setNotice("구성한 자전거를 장바구니에 담았어요.");
         } catch (error) {
             setNotice(editId && error instanceof Error ? error.message : "자전거를 장바구니에 담지 못했어요.");
@@ -424,7 +415,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                     date: new Date().toISOString(),
                     cartItem: canAddBike ? {
                         id: configuredId, name: model, price, image, quantity: 1, pickupOnly: true,
-                        options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성"))],
+                        options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성")), ...(engraving.text ? [`각인 ${engraving.text} · ${engraving.font}`] : [])],
                     } : undefined,
                 });
             }
@@ -472,6 +463,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                                         part={activePart?.key} overview={overview} zoom={zoom} cameraReset={cameraReset} onUnavailable={on3DUnavailable} />
                                 </Suspense>
                             ) : photoPreview}
+                            {step >= engravingStep && engraving.text && <div className="bike-build__engraving-preview" data-font={engraving.font}><small>● 각인 미리보기</small><strong>{engraving.text}</strong><span>글꼴 · {engraving.font}</span></div>}
                         </div>
                         {webGLUnavailable && <p className="bike-build__mode-note" role="status">이 브라우저에서는 사진으로 미리보기를 표시해요.</p>}
                         {show3D && <p className="bike-build__mode-note">3D 데모 · 드래그하여 회전</p>}
@@ -512,17 +504,28 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                                             <dd className="bike-build__summary-gear">
                                                 {summaryGear.length ? (
                                                     <ul aria-label="담긴 추천 장비">
-                                                        {summaryGear.map(({ id, name }) => <li key={id} title={name}>{name}</li>)}
+                                                        {summaryGear.map(({ id, name }) => {
+                                                            const item = selectedGear.find(({ image }) => gearCartId(image) === id);
+                                                            return <li key={id}>
+                                                                <span title={name}>{name}</span>
+                                                                <button type="button" className="bike-build__gear-remove"
+                                                                    aria-label={`${name} 제거`} disabled={addingBike || !item}
+                                                                    onClick={() => { if (item) toggleGear(item); }}>
+                                                                    <X size={14} aria-hidden="true" />
+                                                                </button>
+                                                            </li>;
+                                                        })}
                                                     </ul>
                                                 ) : "-"}
                                             </dd>
                                             {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => changeStep(gearStep)}>변경</button>}
                                         </div>
+                                        <div className="bike-build__summary-row" data-current={step === engravingStep} data-pending={engravingStep > furthestStep}><dt>각인</dt><dd>{engraving.text || (build.engraving ? "각인 안 함" : "선택 전")}</dd>{engravingStep <= furthestStep && <button type="button" onClick={() => changeStep(engravingStep)}>변경</button>}</div>
                                     </dl>
                                     <div className="bike-build__total"><span>합산 가격</span><strong>₩ {build.size && build.color !== null ? buildTotal.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
                                     <div className="bike-build__purchase">
-                                        <button type="button" disabled={!canAddBike || addingBike || (bikeInCart && !editId)}
-                                            onClick={() => { void addBike(false); }}>{editId ? "옵션 변경 저장" : bikeInCart ? "장바구니에 담김" : "장바구니 담기"}</button>
+                                        <button type="button" disabled={!canAddBike || addingBike || (bikeInCart && !editId && summaryGear.every(({ id }) => cartItems.some(item => item.id === id)))}
+                                            onClick={() => { void addBike(false); }}>{editId ? "옵션 변경 저장" : bikeInCart && summaryGear.every(({ id }) => cartItems.some(item => item.id === id)) ? "장바구니에 담김" : "장바구니 담기"}</button>
                                         {!editId && <button className="bike-build__buy" type="button" disabled={!canAddBike || addingBike}
                                             onClick={() => { void addBike(true); }}>결제하기</button>}
                                     </div>
@@ -540,7 +543,9 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                         <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
                             onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
                     </> : step === gearStep ? (
-                        <button className="bike-build__finish" type="button" onClick={() => { setSummaryOpen(true); setNotice("구성이 완료됐어요."); advance(); }}>선택 완료</button>
+                        <button className="bike-build__finish" type="button" onClick={advance}>다음</button>
+                    ) : step === engravingStep ? (
+                        <button className="bike-build__finish" type="button" onClick={() => { setEngraving(engraving.text); setSummaryOpen(true); setNotice("구성이 완료됐어요."); advance(); }}>선택 완료</button>
                     ) : step < furthestStep && step > 1 ? (
                         <button className="bike-build__finish" type="button" onClick={advance}>다음</button>
                     ) : null}
@@ -587,46 +592,38 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                             </div>
                         </div>
                     )}
+                    {step === engravingStep && <div className="bike-build__engraving">
+                        <div className="bike-build__engraving-input"><label htmlFor="build-engraving">각인 문구</label><div><input id="build-engraving" value={engraving.text} maxLength={12} placeholder="RIDE FAST" onChange={e => setEngraving(e.target.value)} /><span>{engraving.text.length}/12</span></div><small>영문 대문자 · 숫자 최대 12자까지 입력할 수 있어요.</small></div>
+                        <fieldset><legend>글꼴</legend><div>{engravingFonts.map(font => <button type="button" key={font} data-font={font} aria-pressed={engraving.font === font} onClick={() => setEngraving(engraving.text, font)}><strong>{engraving.text || "RIDE FAST"}</strong><small>{font}</small></button>)}</div></fieldset>
+                        <button type="button" className="bike-build__engraving-skip" onClick={() => { setEngraving(""); setSummaryOpen(true); advance(); }}>각인 안 함</button>
+                    </div>}
                     {step === gearStep && (
                         <div className="bike-build__gear">
                             {gear.length ? (
-                                <ul className="bike-build__photo-grid">
+                                <div className="bike-build__photo-grid">
                                     {gear.map((item) => {
                                         const { name, image } = item;
                                         const inCart = selectedGear.includes(item);
                                         return (
-                                            <li key={image} data-in-cart={inCart}>
-                                                <div className="bike-build__gear-media">
-                                                    <OptionPhoto src={gearImage(image)} removeBackground />
-                                                    <button className="bike-build__gear-detail" type="button" aria-label={`${name} 상세보기`} onClick={() => {
-                                                        setGearDetail({ name, image });
-                                                        gearDialog.current?.showModal();
-                                                    }}>상세보기 <ArrowRight size={16} aria-hidden="true" /></button>
-                                                </div>
-                                                <div className="bike-build__gear-body">
-                                                    <strong>{name}</strong>
-                                                    <button className="bike-build__gear-add" type="button" disabled={updatingGear}
-                                                        aria-label={`${name} ${inCart ? "삭제" : "담기"}`} onClick={() => { void toggleGear(item, inCart); }}>
-                                                        {inCart ? "삭제" : "담기"}
-                                                    </button>
-                                                </div>
-                                            </li>
+                                            <button key={image} className="bike-build__option bike-build__gear-card"
+                                                type="button" aria-pressed={inCart} disabled={addingBike}
+                                                onClick={() => { toggleGear(item); }}>
+                                                <span className="bike-build__option-photo">
+                                                    <img src={gearImage(image)} alt="" />
+                                                </span>
+                                                <strong>{name}</strong>
+                                                {inCart && <SelectionCheck />}
+                                            </button>
                                         );
                                     })}
-                                </ul>
+                                </div>
                             ) : <p>이 모델의 추천 장비는 준비 중이에요.</p>}
                         </div>
                     )}
                 </DetailOptions>}
             </div>
-            <div className="bike-build__gear-status" role="status">{gearToast && <p>{gearToast.message}</p>}</div>
-            <dialog className="bike-build__gear-dialog" ref={gearDialog} aria-label={gearDetail?.name ?? "추천 장비 상세"}>
-                <form method="dialog"><button aria-label="상세보기 닫기"><X size={20} aria-hidden="true" /></button></form>
-                {gearDetail && <>
-                    <h2>{gearDetail.name}</h2>
-                    <img key={gearDetail.image} src={gearImage(gearDetail.image)} {...studioPhotoProps({ image: gearImage(gearDetail.image), removeBackground: true })} alt={gearDetail.name} />
-                </>}
-            </dialog>
+
+
         </article>
     );
 }

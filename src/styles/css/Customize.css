@@ -1,0 +1,1485 @@
+@charset "UTF-8";
+.bike-build {
+  --build-gutter: var(--grid-margin);
+  max-width: var(--layout-width);
+  margin-inline: auto;
+  --build-red: var(--color-primary);
+  padding-top: var(--space-16);
+}
+.bike-build button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.bike-build img[data-preparing-photo] {
+  visibility: hidden;
+}
+.bike-build button:disabled {
+  cursor: default;
+}
+.bike-build button:focus-visible, .bike-build a:focus-visible {
+  outline: 2px solid var(--build-red);
+  outline-offset: 2px;
+}
+
+.bike-build__workspace {
+  display: grid;
+  --summary-width: clamp(290px, 21vw, 400px);
+  grid-template-columns: minmax(0, 1fr) var(--summary-width);
+  gap: var(--grid-gutter);
+  margin-inline: var(--build-gutter);
+  margin-bottom: 14px;
+  --summary-tab-height: 48px;
+}
+
+.bike-build__preview {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 740px;
+  overflow: hidden;
+  padding: clamp(20px, 2.08vw, var(--space-40));
+  padding-bottom: var(--space-24);
+  border-radius: 13px;
+  background: linear-gradient(180deg, #2d2e30 0%, #37393b 52%, #737678 76%, #fff 100%);
+}
+.bike-build__preview header {
+  padding-right: var(--space-48);
+  color: var(--color-on-dark);
+  z-index: 1;
+}
+.bike-build__preview header span {
+  display: inline-block;
+  padding: var(--space-4) 0.6rem;
+  border: var(--border-width) solid rgba(255, 255, 255, 0.1882352941);
+  border-radius: 2px;
+  background: #141414;
+  color: var(--color-on-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.bike-build__preview h1 {
+  margin-block: 0.45rem var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--type-display-small);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.bike-build__preview .bike-build__help {
+  position: absolute;
+  top: 22px;
+  right: 16px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 4vw, 3rem);
+  aspect-ratio: 1;
+  border: var(--border-width) solid rgba(255, 255, 255, 0.2705882353);
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.5333333333);
+  color: var(--color-on-dark);
+}
+.bike-build__preview .bike-build__help:hover {
+  background: var(--color-text);
+}
+.bike-build__preview .bike-build__help svg {
+  width: 60%;
+}
+
+.bike-build__help-panel {
+  position: absolute;
+  z-index: 4;
+  top: 66px;
+  right: 16px;
+  width: min(356px, 100% - 32px);
+  max-height: calc(100% - 82px);
+  overflow: auto;
+  padding: 20px;
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: 13px;
+  background: var(--color-background);
+  line-height: 1.45;
+}
+.bike-build__help-panel ul {
+  display: grid;
+  gap: 18px;
+  margin-block: 22px 26px;
+}
+.bike-build__help-panel li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.bike-build__help-panel li > span {
+  display: grid;
+  height: 36px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--color-background-light);
+}
+.bike-build__help-panel p {
+  margin-top: 2px;
+  color: #626262;
+  font-size: 13px;
+}
+.bike-build__help-panel a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: var(--space-16);
+  border-top: var(--border-width) solid var(--color-border-light);
+  font-weight: 700;
+}
+.bike-build__help-panel a:hover {
+  text-decoration: underline;
+}
+.bike-build__help-panel a svg:last-child {
+  margin-left: auto;
+}
+
+.bike-build__help-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bike-build__help-heading > svg {
+  flex-shrink: 0;
+  color: var(--build-red);
+}
+.bike-build__help-heading h2 {
+  flex: 1;
+  font-size: clamp(14px, 2.5vw, 18px);
+}
+.bike-build__help-heading button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+}
+
+.bike-build__stage {
+  display: grid;
+  flex: 1;
+  place-items: end center;
+  padding-bottom: var(--space-24);
+}
+
+.bike-build__stage-photo {
+  width: min(100%, 900px);
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  transform-origin: center 65%;
+  transition: scale 0.2s ease;
+  position: relative;
+}
+.bike-build__stage-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bike-build__preview-status {
+  position: absolute;
+  inset: auto 1rem 4rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.bike-build__controls {
+  display: flex;
+  align-self: center;
+  justify-content: space-evenly;
+  width: min(100%, 396px);
+  min-height: 52px;
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: 99px;
+  background: var(--color-background);
+  z-index: 1;
+}
+.bike-build__controls button {
+  display: grid;
+  width: 48px;
+  place-items: center;
+}
+.bike-build__controls button:disabled {
+  opacity: 0.42;
+}
+.bike-build__controls svg {
+  width: 21px;
+}
+
+.bike-build__summary-slot {
+  display: grid;
+  min-width: 0;
+}
+
+.bike-build__summary-clip {
+  display: flex;
+  min-height: var(--summary-tab-height);
+  overflow: clip;
+}
+
+.bike-build__summary {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 0 23px var(--space-24);
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: 13px;
+  background: var(--color-background);
+  transition: transform 280ms ease;
+}
+.bike-build__summary h2 {
+  margin-block: var(--space-8) 6px;
+  font-size: 23px;
+}
+.bike-build__summary dl {
+  margin-block: 20px 18px;
+}
+
+.bike-build__summary-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.bike-build__summary-top {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: stretch;
+  height: calc(var(--summary-tab-height) - 1px);
+}
+.bike-build__summary-top button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bike-build__summary-top button:focus-visible {
+  outline-offset: -3px;
+}
+
+.bike-build__summary-toggle {
+  justify-content: center;
+  min-width: 32px;
+}
+.bike-build__summary-toggle svg {
+  transition: transform 280ms ease;
+}
+
+.bike-build__workspace[data-summary=false] .bike-build__summary {
+  transform: translateY(calc(100% - var(--summary-tab-height)));
+}
+.bike-build__workspace[data-summary=false] .bike-build__summary-save {
+  display: none;
+}
+.bike-build__workspace[data-summary=false] .bike-build__summary-toggle {
+  width: 100%;
+  font-weight: 700;
+}
+.bike-build__workspace[data-summary=false] .bike-build__summary-toggle svg {
+  transform: rotate(180deg);
+}
+
+.bike-build__model {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.bike-build__summary-row {
+  position: relative;
+  min-height: 45px;
+  padding: 7px 36px 7px 6px;
+  border-bottom: var(--border-width) solid var(--color-background-light);
+}
+.bike-build__summary-row dt {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.bike-build__summary-row dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.bike-build__summary-row button {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-decoration: underline;
+}
+.bike-build__summary-row[data-current=true] {
+  box-shadow: -3px 0 var(--build-red);
+}
+.bike-build__summary-row[data-current=true] dd {
+  color: var(--build-red);
+}
+.bike-build__summary-row[data-pending=true] :is(dt, dd) {
+  color: #999;
+}
+
+.bike-build__total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-top: 16px;
+  padding-block: 20px var(--space-16);
+  border-top: var(--border-width) solid var(--color-border-light);
+}
+.bike-build__total span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.bike-build__total strong {
+  font-size: clamp(20px, 1.55vw, 30px);
+}
+
+.bike-build__purchase {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.bike-build__purchase button {
+  display: grid;
+  place-items: center;
+  min-height: 2.8rem;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: 0.2rem;
+  background: #232426;
+  color: var(--color-on-dark);
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.bike-build__purchase button:disabled {
+  background: var(--color-border-light);
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.bike-build__purchase .bike-build__buy:not(:disabled) {
+  background: var(--color-primary);
+}
+
+.bike-build__cart-link {
+  display: inline-block;
+  margin-top: var(--space-8);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+}
+
+.bike-build__notice {
+  margin-top: var(--space-8);
+  font-size: 13px;
+}
+
+.bike-build__steps {
+  display: flex;
+  overflow-x: auto;
+  align-items: center;
+  gap: 14px;
+  padding: var(--space-12) var(--build-gutter);
+  border-block: var(--border-width) solid var(--color-border-light);
+}
+.bike-build__steps button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  height: 40px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-align: left;
+}
+.bike-build__steps button + button::before {
+  color: #aaa;
+  content: "›";
+}
+.bike-build__steps button[aria-current] .bike-build__step-marker span {
+  background: var(--build-red);
+  transform: scale(1);
+}
+.bike-build__steps button:disabled {
+  color: var(--color-text-secondary);
+}
+.bike-build__steps button:disabled .bike-build__step-marker span {
+  background: var(--color-background-light);
+  color: var(--color-text-secondary);
+}
+
+.bike-build__step-marker {
+  width: 36px;
+  height: 36px;
+}
+.bike-build__step-marker span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 2px;
+  background: #050505;
+  color: var(--color-on-dark);
+  transform: scale(0.75);
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+
+.bike-build__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: var(--space-12);
+  block-size: min(360px, 60svh);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 18px var(--build-gutter);
+  background: var(--color-background-light);
+}
+
+.bike-build__options :is(.bike-build__color, .bike-build__option) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: 15px;
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: 6px;
+  background: var(--color-background);
+  text-align: left;
+}
+.bike-build__options :is(.bike-build__color, .bike-build__option)[aria-pressed=true] {
+  border-color: var(--build-red);
+  box-shadow: inset 0 0 0 1px var(--build-red);
+}
+
+.bike-build__color {
+  position: relative;
+  width: min(280px, 100%);
+  min-height: 136px;
+}
+.bike-build__color > span:nth-child(2) {
+  position: relative;
+}
+.bike-build__color small {
+  display: block;
+  margin-top: var(--space-8);
+  max-width: 122px;
+}
+
+.bike-build__color-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--build-red);
+  color: var(--color-on-dark);
+}
+
+.bike-build__swatch {
+  flex: none;
+  width: 100px;
+  aspect-ratio: 1;
+  border-radius: 16px;
+}
+
+@media (min-width: 1200px) {
+  .bike-build__stage {
+    position: relative;
+    min-height: 0;
+  }
+  .bike-build__stage img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(100%, 1125px);
+    max-height: calc(100% + 80px);
+    object-fit: contain;
+    translate: -50% -50%;
+  }
+  .bike-build__color {
+    width: min(304px, 100%);
+  }
+}
+@media (min-width: 851px) {
+  .bike-build__workspace {
+    transition: grid-template-columns 280ms ease, column-gap 280ms ease;
+  }
+  .bike-build__workspace[data-summary=false] {
+    grid-template-columns: minmax(0, 1fr) 0px;
+    column-gap: 0;
+  }
+  .bike-build__summary-slot {
+    width: var(--summary-width);
+    justify-self: end;
+    z-index: 1;
+  }
+  .bike-build__workspace[data-summary=false] .bike-build__summary-slot {
+    pointer-events: none;
+  }
+  .bike-build__workspace[data-summary=false] .bike-build__summary-toggle {
+    pointer-events: auto;
+  }
+}
+@media (851px <= width <= 1120px) {
+  .bike-build__workspace[data-summary=false] .bike-build__controls {
+    align-self: flex-start;
+  }
+}
+@media (max-width: 850px) {
+  .bike-build__workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+  .bike-build__preview {
+    min-height: 0;
+  }
+  .bike-build__stage {
+    padding-block: 18px;
+  }
+  .bike-build__summary-slot {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 280ms ease;
+  }
+  .bike-build__workspace[data-summary=false] .bike-build__summary-slot {
+    grid-template-rows: 0fr;
+  }
+  .bike-build__workspace[data-summary=false] .bike-build__summary {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bike-build__stage img,
+  .bike-build__summary,
+  .bike-build__summary-toggle svg,
+  .bike-build__summary-slot,
+  .bike-build__step-marker span,
+  .bike-build__workspace {
+    transition: none;
+  }
+}
+.bike-build__start-title {
+  margin: var(--space-16) var(--build-gutter) var(--space-24);
+  font-size: clamp(24px, 3vw, 38px);
+}
+
+.bike-build__options .bike-build__bike-card {
+  align-items: flex-start;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  gap: var(--space-8);
+}
+.bike-build__options .bike-build__bike-card strong {
+  display: block;
+  line-height: 1.35;
+}
+
+.bike-build__photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(180px, (100% - 24px) / 3)), 1fr));
+  width: min(100%, 1080px);
+  gap: var(--space-12);
+}
+
+.bike-build__option-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-background-light);
+}
+.bike-build__option-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bike-build__category-card .bike-build__option-photo {
+  aspect-ratio: 4/3;
+}
+.bike-build__category-card img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.bike-build__part-options[data-part=tire] img {
+  transform-origin: center bottom;
+}
+
+.bike-build__part-options {
+  display: grid;
+  width: 100%;
+  gap: var(--space-12);
+}
+
+.bike-build__part-card {
+  position: relative;
+}
+
+.bike-build .bike-build__part-default {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 var(--space-12);
+  text-decoration: underline;
+}
+.bike-build .bike-build__part-default[aria-pressed=true] {
+  color: var(--build-red);
+  font-weight: 700;
+}
+
+.bike-build__gear {
+  width: 100%;
+}
+.bike-build__gear li {
+  min-width: 0;
+  overflow: hidden;
+  padding: 15px;
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: 6px;
+  background: var(--color-background);
+}
+.bike-build__gear strong {
+  display: block;
+  line-height: 1.35;
+}
+
+.bike-build .bike-build__finish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 40px;
+  padding: var(--space-8) var(--space-16);
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.bike-build .bike-build__finish {
+  background: var(--build-red);
+  color: var(--color-on-dark);
+}
+
+.bike-build .bike-build__finish:hover {
+  background: #830000;
+}
+
+.bike-build__stage[data-view="3d"] {
+  position: relative;
+  min-height: clamp(19rem, 43vw, 38rem);
+  padding: 0;
+  place-items: center;
+}
+
+.bike-build__stage-3d {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.bike-build__stage-3d:active {
+  cursor: grabbing;
+}
+.bike-build__stage-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+.bike-build__mode-note {
+  margin: var(--space-4) 0 var(--space-8);
+  color: #353535;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.bike-build--detail {
+  --build-surface: var(--color-background-light);
+  --build-paper: var(--color-background);
+  --build-line: var(--color-border-light);
+  padding: var(--space-16) 0 clamp(var(--space-48), 6.25vw, var(--space-120));
+  background: var(--build-paper);
+  color: var(--color-text);
+}
+.bike-build--detail .bike-build__workspace {
+  --summary-width: clamp(290px, 23vw, 440px);
+  gap: clamp(14px, 1.25vw, var(--space-24));
+  margin-bottom: var(--space-16);
+}
+.bike-build--detail .bike-build__preview {
+  min-height: clamp(500px, 37.2vw, 715px);
+  padding: clamp(20px, 2.5vw, var(--space-48));
+  padding-bottom: var(--space-24);
+  border-radius: 8px;
+  background: var(--build-surface);
+}
+.bike-build--detail .bike-build__preview header {
+  color: inherit;
+  pointer-events: none;
+}
+.bike-build--detail .bike-build__preview header span {
+  padding: 0;
+  background: none;
+  color: var(--build-red);
+}
+.bike-build--detail .bike-build__preview h1 {
+  margin-top: var(--space-8);
+  color: inherit;
+  font-size: clamp(26px, 2vw, 38px);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.bike-build--detail .bike-build__preview .bike-build__help {
+  top: clamp(20px, 2.1vw, 40px);
+  right: clamp(16px, 2.5vw, 48px);
+  display: inline-flex;
+  gap: var(--space-8);
+  width: auto;
+  min-height: 36px;
+  padding: 0 13px;
+  aspect-ratio: auto;
+  border-color: var(--build-line);
+  border-radius: 99px;
+  background: var(--build-paper);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.bike-build--detail .bike-build__preview .bike-build__help[aria-expanded=true], .bike-build--detail .bike-build__preview .bike-build__help:hover {
+  background: var(--color-text);
+  color: var(--color-on-dark);
+}
+.bike-build--detail .bike-build__preview .bike-build__help svg {
+  width: 16px;
+}
+.bike-build--detail .bike-build__help-panel {
+  top: clamp(64px, 5vw, 96px);
+  right: clamp(16px, 2.5vw, 48px);
+  max-height: calc(100% - 110px);
+  border-color: #383838;
+  border-radius: 8px;
+  background: var(--color-text);
+  color: var(--color-on-dark);
+}
+.bike-build--detail .bike-build__help-panel p {
+  color: var(--color-border);
+}
+.bike-build--detail .bike-build__help-panel li > span {
+  background: #3d3d3d;
+}
+.bike-build--detail .bike-build__help-panel a {
+  border-color: var(--color-text-secondary);
+}
+.bike-build--detail .bike-build__stage {
+  position: relative;
+  min-height: clamp(290px, 27vw, 530px);
+  padding: 0;
+  place-items: center;
+}
+.bike-build--detail .bike-build__stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  aspect-ratio: auto;
+}
+.bike-build--detail .bike-build__stage-photo img {
+  inset: 0;
+  width: 100%;
+  max-height: none;
+  height: 100%;
+  translate: none;
+}
+.bike-build--detail .bike-build__controls {
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0 6px;
+  border-color: var(--build-line);
+}
+.bike-build--detail .bike-build__controls button {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px clamp(7px, 0.65vw, 13px);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.bike-build--detail .bike-build__controls button + button {
+  border-left: var(--border-width) solid var(--build-line);
+}
+.bike-build--detail .bike-build__controls svg {
+  width: 17px;
+  flex: none;
+}
+.bike-build--detail .bike-build__summary {
+  padding: var(--space-16) clamp(14px, 1.45vw, 28px) 22px;
+  border-color: var(--build-line);
+  border-radius: 8px;
+  background: var(--build-paper);
+}
+.bike-build--detail .bike-build__summary h2 {
+  margin: 0 auto 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.4vw, 26px);
+  font-style: italic;
+}
+.bike-build--detail .bike-build__summary dl {
+  margin: var(--space-16) -10px;
+}
+.bike-build--detail .bike-build__summary-top {
+  align-items: center;
+  gap: var(--space-8);
+  height: 36px;
+}
+.bike-build--detail .bike-build__summary-top button {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.bike-build--detail .bike-build__summary-row {
+  display: grid;
+  grid-template-columns: minmax(72px, 34%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 4px;
+}
+.bike-build--detail .bike-build__summary-row dd {
+  display: block;
+  margin: 0;
+  font-weight: 600;
+  min-width: 0;
+}
+.bike-build--detail .bike-build__summary-row:not(.bike-build__summary-gear-row) dd {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bike-build--detail .bike-build__summary-row button {
+  position: static;
+  transform: none;
+}
+.bike-build--detail .bike-build__summary-row[data-current=true] {
+  background: var(--build-surface);
+  box-shadow: none;
+}
+.bike-build--detail .bike-build__summary-row[data-current=true] dt {
+  color: var(--build-red);
+}
+.bike-build--detail .bike-build__summary-row[data-current=true] dd {
+  color: inherit;
+}
+.bike-build--detail .bike-build__total strong {
+  font-style: italic;
+  font-weight: 900;
+}
+.bike-build--detail .bike-build__purchase button {
+  min-height: 44px;
+  border-radius: 4px;
+}
+.bike-build--detail .bike-build__purchase .bike-build__buy {
+  background: var(--build-red);
+  color: var(--color-on-dark);
+}
+.bike-build--detail .bike-build__steps {
+  gap: clamp(7px, 0.85vw, var(--space-16));
+  padding-block: var(--space-8);
+  border-color: var(--build-line);
+}
+.bike-build--detail .bike-build__steps button {
+  gap: 9px;
+  font-size: 12px;
+}
+.bike-build--detail .bike-build__steps small {
+  display: block;
+  margin-top: 2px;
+  color: #686868;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.bike-build--detail .bike-build__steps button + button::before {
+  margin-right: 2px;
+}
+.bike-build--detail .bike-build__step-marker {
+  width: 28px;
+  height: 28px;
+}
+.bike-build--detail .bike-build__step-marker span {
+  border-radius: 4px;
+  transform: none;
+}
+.bike-build--detail .bike-build__options {
+  display: block;
+  block-size: auto;
+  overflow: visible;
+  padding: var(--space-16) var(--build-gutter) 26px;
+  background: var(--build-surface);
+}
+.bike-build--detail .bike-build__options-heading {
+  display: flex;
+  min-height: 37px;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-8);
+  padding-right: 76px;
+}
+.bike-build--detail .bike-build__options-heading h2 {
+  font-size: 18px;
+  font-style: italic;
+}
+.bike-build--detail .bike-build__options-heading > span {
+  color: #676767;
+  font-size: 13px;
+}
+.bike-build--detail .bike-build__options-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.bike-build--detail .bike-build__options-actions > button {
+  min-height: 32px;
+  padding: var(--space-4) var(--space-12);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.bike-build--detail .bike-build__options-actions :is(.bike-build__part-default, .bike-build__previous) {
+  border: var(--border-width) solid var(--build-line);
+  background: var(--build-paper);
+  text-decoration: none;
+}
+.bike-build--detail .bike-build__options-actions .bike-build__finish {
+  background: var(--color-text);
+}
+.bike-build--detail .bike-build__options-actions .bike-build__finish:enabled:hover {
+  background: var(--build-red);
+}
+.bike-build--detail .bike-build__options-actions .bike-build__finish:disabled {
+  opacity: 0.55;
+}
+.bike-build--detail .bike-build__option-carousel {
+  position: relative;
+}
+.bike-build--detail .bike-build__option-rail {
+  display: flex;
+  gap: var(--space-12);
+  min-height: 112px;
+  overflow-x: auto;
+  padding: 3px 2px 10px;
+  scroll-snap-type: x proximity;
+}
+.bike-build--detail .bike-build__option-arrows {
+  position: absolute;
+  inset: -43px 0 auto auto;
+  display: flex;
+  gap: 6px;
+}
+.bike-build--detail .bike-build__option-arrows button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: var(--border-width) solid var(--build-line);
+  border-radius: 50%;
+  background: var(--build-paper);
+}
+.bike-build--detail .bike-build__option-arrows button:disabled {
+  opacity: 0.4;
+}
+.bike-build--detail .bike-build__option-arrows button:enabled:hover {
+  border-color: var(--color-text);
+}
+.bike-build--detail .bike-build__photo-grid {
+  display: flex;
+  width: max-content;
+  gap: var(--space-12);
+}
+.bike-build--detail .bike-build__part-options,
+.bike-build--detail .bike-build__gear {
+  width: max-content;
+}
+.bike-build--detail .bike-build__option-rail :is(.bike-build__option, .bike-build__color, li) {
+  position: relative;
+  flex: none;
+  width: clamp(185px, 15.2vw, 292px);
+  min-height: 99px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 14px;
+  border: var(--border-width) solid transparent;
+  border-radius: 9px;
+  background: var(--build-paper);
+  scroll-snap-align: start;
+  font-size: 13px;
+}
+.bike-build--detail .bike-build__option-rail :is(.bike-build__option, .bike-build__color, li):hover, .bike-build--detail .bike-build__option-rail :is(.bike-build__option, .bike-build__color, li):focus-within {
+  border-color: #b8b8b8;
+}
+.bike-build--detail .bike-build__option-rail :is(.bike-build__option, .bike-build__color, li)[aria-pressed=true] {
+  border-color: var(--build-red);
+}
+.bike-build--detail .bike-build__option-rail .bike-build__bike-card {
+  flex-direction: row;
+}
+.bike-build--detail .bike-build__option-rail .bike-build__category-card {
+  font-size: 17px;
+}
+.bike-build--detail .bike-build__option-rail .bike-build__size {
+  width: clamp(104px, 10.5vw, 200px);
+  font-size: 20px;
+}
+.bike-build--detail .bike-build__option-rail .bike-build__color {
+  width: clamp(230px, 18.8vw, 360px);
+}
+.bike-build--detail .bike-build__color small {
+  max-width: none;
+  margin-top: var(--space-4);
+  color: var(--color-text-secondary);
+}
+.bike-build--detail .bike-build__swatch {
+  width: clamp(44px, 3.3vw, 64px);
+  border-radius: 9px;
+}
+.bike-build--detail .bike-build__option-photo {
+  flex: none;
+  width: clamp(50px, 4vw, 76px);
+  aspect-ratio: 1;
+  background: transparent;
+}
+.bike-build--detail .bike-build__color-check {
+  top: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+}
+.bike-build--detail :is(.bike-build__color, .bike-build__size, .bike-build__bike-card)[aria-pressed=true] {
+  padding-right: 25px;
+}
+.bike-build--detail .bike-build__options[data-gear=true] .bike-build__options-heading h2 {
+  font-style: normal;
+  font-weight: 700;
+}
+.bike-build--detail .bike-build__option-rail .bike-build__gear-card {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  width: clamp(240px, 15.2vw, 292px);
+  min-height: 104px;
+  padding: 10px 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  text-align: left;
+}
+.bike-build--detail .bike-build__option-rail .bike-build__gear-card .bike-build__option-photo {
+  width: clamp(64px, 4.2vw, 80px);
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: #f0f0f0;
+}
+.bike-build--detail .bike-build__option-rail .bike-build__gear-card strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.bike-build--detail .bike-build__option-rail .bike-build__gear-card[aria-pressed=true] {
+  border-color: var(--build-red);
+  padding-right: 32px;
+}
+.bike-build--detail .bike-build__gear-status {
+  position: fixed;
+  z-index: 30;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  inset-inline: 16px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.bike-build--detail .bike-build__gear-status p {
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: var(--color-text);
+  color: var(--color-on-dark);
+  font-size: 14px;
+}
+.bike-build--detail .bike-build__summary-gear-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 3px;
+}
+.bike-build--detail .bike-build__summary-gear-row > button {
+  grid-area: 1/2;
+}
+.bike-build--detail .bike-build__summary-gear {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.bike-build--detail .bike-build__summary-gear ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  max-height: none;
+  overflow: visible;
+}
+.bike-build--detail .bike-build__summary-gear li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 26px;
+}
+.bike-build--detail .bike-build__summary-gear li > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bike-build--detail .bike-build__summary-gear li .bike-build__gear-remove {
+  display: grid;
+  flex: 0 0 24px;
+  height: 24px;
+  place-items: center;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.bike-build--detail .bike-build__summary-gear li .bike-build__gear-remove:hover {
+  color: var(--build-red);
+}
+.bike-build--detail .bike-build__workspace[data-summary=false] .bike-build__summary {
+  padding-top: var(--space-4);
+}
+.bike-build--detail .bike-build__workspace[data-summary=false] .bike-build__summary-content {
+  visibility: hidden;
+}
+.bike-build--detail .bike-build__workspace[data-summary=false] .bike-build__summary-toggle {
+  justify-content: space-between;
+  color: var(--color-text);
+}
+
+@media (min-width: 851px) {
+  .bike-build--detail .bike-build__workspace[data-summary=false] {
+    column-gap: 0;
+  }
+}
+@media (max-width: 850px) {
+  .bike-build--detail .bike-build__preview {
+    min-height: 0;
+  }
+  .bike-build--detail .bike-build__stage {
+    min-height: clamp(240px, 56vw, 430px);
+  }
+  .bike-build--detail .bike-build__options-heading {
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-8);
+  }
+  .bike-build--detail .bike-build__options-actions {
+    flex-basis: 100%;
+  }
+  .bike-build--detail .bike-build__workspace[data-summary=false] .bike-build__summary-clip {
+    height: var(--summary-tab-height);
+  }
+}
+@media (hover: hover) {
+  .bike-build--detail .bike-build__option-carousel[data-overflow=true] .bike-build__option-arrows {
+    inset: 50% -9px auto;
+    justify-content: space-between;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .bike-build--detail .bike-build__option-carousel[data-overflow=true]:hover .bike-build__option-arrows, .bike-build--detail .bike-build__option-carousel[data-overflow=true]:focus-within .bike-build__option-arrows {
+    opacity: 1;
+  }
+  .bike-build--detail .bike-build__option-carousel[data-overflow=true]:hover .bike-build__option-arrows button:enabled, .bike-build--detail .bike-build__option-carousel[data-overflow=true]:focus-within .bike-build__option-arrows button:enabled {
+    pointer-events: auto;
+  }
+}
+.bike-build--detail .bike-build__configurator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bike-build--detail .bike-build__configurator .bike-build__workspace {
+  min-height: 0;
+  margin-bottom: 0;
+}
+.bike-build--detail .bike-build__configurator .bike-build__preview {
+  min-height: 0;
+}
+.bike-build--detail .bike-build__configurator .bike-build__stage {
+  min-height: 0;
+}
+.bike-build--detail .bike-build__configurator .bike-build__summary-slot {
+  min-height: 0;
+}
+.bike-build--detail .bike-build__configurator .bike-build__summary-clip {
+  min-height: 0;
+}
+.bike-build--detail .bike-build__configurator .bike-build__summary {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.bike-build--detail .bike-build__configurator .bike-build__summary-top {
+  flex: 0 0 36px;
+}
+.bike-build--detail .bike-build__configurator .bike-build__options {
+  min-width: 0;
+}
+.bike-build--detail .bike-build__configurator .bike-build__option-rail {
+  min-width: 0;
+}
+
+@media (min-width: 851px) {
+  .bike-build--detail .bike-build__configurator {
+    min-height: 420px;
+    height: calc(100svh - var(--site-header-height) - var(--space-16));
+    min-height: min-content;
+    grid-template-rows: minmax(590px, 1fr) auto auto;
+    row-gap: var(--space-8);
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__summary-slot {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__summary {
+    overflow: hidden;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__summary-content {
+    min-height: 0;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__summary-content > dl {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-block: 8px;
+    overflow: visible;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__summary-content > :not(dl) {
+    flex-shrink: 0;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__workspace[data-summary=false] .bike-build__summary {
+    overflow: clip;
+    transform: translateY(calc(100% - var(--summary-tab-height)));
+  }
+}
+@media (max-width: 850px) {
+  .bike-build--detail .bike-build__configurator .bike-build__workspace {
+    display: contents;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__preview {
+    grid-row: 1;
+    height: clamp(174px, 100svh - var(--site-header-height) - 288px, 42svh);
+    margin-inline: var(--build-gutter);
+    padding: var(--space-12);
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__steps {
+    grid-row: 2;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__options {
+    grid-row: 3;
+    padding-block: var(--space-12);
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__summary-slot {
+    grid-row: 4;
+    margin: var(--space-12) var(--build-gutter) 0;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__options-heading {
+    padding-inline-end: 68px;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__options-actions {
+    flex-wrap: wrap;
+    margin-inline-start: 0;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__preview .bike-build__help {
+    top: 12px;
+    right: 12px;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__preview h1 {
+    font-size: clamp(20px, 4vw, 26px);
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__controls {
+    min-height: 36px;
+  }
+}
+@media (max-height: 760px) {
+  .bike-build--detail .bike-build__configurator .bike-build__options {
+    padding-block: var(--space-8);
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__option-rail {
+    min-height: 0;
+    padding-block-end: var(--space-4);
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__option-rail :is(.bike-build__option, .bike-build__color, li) {
+    min-height: 76px;
+  }
+  .bike-build--detail .bike-build__configurator .bike-build__option-photo {
+    width: 50px;
+  }
+}
+/* Final customization design: preserve the existing interactive preview and option rails. */
+.bike-build--detail .bike-build__purchase > button:not(.bike-build__buy) {
+  background: var(--build-paper);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.bike-build--detail .bike-build__option-arrows[hidden] {
+  display: none;
+}
+.bike-build--detail .bike-build__engraving {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-32);
+  width: 100%;
+  font-size: 14px;
+  padding-bottom: var(--space-8);
+}
+.bike-build--detail .bike-build__engraving label, .bike-build--detail .bike-build__engraving legend {
+  display: block;
+  margin-bottom: var(--space-8);
+  font-weight: 600;
+}
+.bike-build--detail .bike-build__engraving fieldset {
+  border: 0;
+  min-width: 0;
+}
+.bike-build--detail .bike-build__engraving fieldset > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.bike-build--detail .bike-build__engraving fieldset button, .bike-build--detail .bike-build__engraving .bike-build__engraving-skip {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 62px;
+  min-width: 104px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  background: var(--build-paper);
+}
+.bike-build--detail .bike-build__engraving fieldset button {
+  width: 120px;
+}
+.bike-build--detail .bike-build__engraving fieldset button[aria-pressed=true] {
+  border-color: var(--build-red);
+}
+.bike-build--detail .bike-build__engraving fieldset button[aria-pressed=true] small {
+  color: var(--build-red);
+}
+.bike-build--detail .bike-build__engraving small {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.bike-build--detail .bike-build__engraving .bike-build__engraving-skip {
+  margin-top: 26px;
+  color: var(--color-text-secondary);
+}
+.bike-build--detail .bike-build__engraving-input {
+  width: min(560px, 100%);
+}
+.bike-build--detail .bike-build__engraving-input > div {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-text);
+  border-radius: 4px;
+  background: var(--build-paper);
+  padding: 0 16px;
+  min-height: 52px;
+}
+.bike-build--detail .bike-build__engraving-input input {
+  border: 0;
+  outline: none;
+  background: transparent;
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+  padding: 12px 0;
+}
+.bike-build--detail .bike-build__engraving-input span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.bike-build--detail .bike-build__engraving-input > small {
+  display: block;
+  margin-top: var(--space-8);
+}
+.bike-build--detail .bike-build__engraving-preview {
+  position: absolute;
+  z-index: 2;
+  top: 16%;
+  left: 70%;
+  padding: 12px 16px;
+  display: grid;
+  gap: 4px;
+  border-radius: 8px;
+  background: var(--build-paper);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1333333333);
+  pointer-events: none;
+}
+.bike-build--detail .bike-build__engraving-preview small {
+  color: var(--build-red);
+  font-weight: 700;
+}
+.bike-build--detail .bike-build__engraving-preview strong {
+  font-size: 22px;
+}
+.bike-build--detail .bike-build__engraving-preview span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.bike-build--detail [data-font=이탤릭] strong {
+  font-style: italic;
+}
+.bike-build--detail [data-font=라이트] strong {
+  font-weight: 300;
+}
+@media (max-width: 767px) {
+  .bike-build--detail .bike-build__engraving {
+    gap: var(--space-16);
+  }
+  .bike-build--detail .bike-build__engraving-preview {
+    left: auto;
+    right: 0;
+    top: 0;
+  }
+}
+
+@media (min-width: 851px) {
+  .bike-build--detail .bike-build__configurator {
+    height: auto;
+    grid-template-rows: clamp(500px, 40vw, 770px) auto auto;
+  }
+}
