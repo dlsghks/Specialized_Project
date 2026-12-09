@@ -115,7 +115,6 @@ img {
         border: 1px solid currentColor;
         border-radius: 18px;
 
-        img, .header-account__indicator { display: none; }
         .header-account__login {
             display: block;
             font-size: var(--type-button-medium);
@@ -125,8 +124,6 @@ img {
             white-space: nowrap;
         }
     }
-
-    .header-account[data-signed-in="true"] .header-account__indicator { background: var(--color-primary); }
 
     @media (max-width: 420px) {
         > .header-icon { width: 26px; }
@@ -158,25 +155,14 @@ img {
     pointer-events: none;
 }
 
-.site-header .header-account { position: relative; }
-
-.header-account__indicator {
-    position: absolute;
-    top: 5px;
-    right: 4px;
-    width: 8px;
-    height: 8px;
-    border: 1px solid currentColor;
+.header-account__avatar {
+    display: grid;
+    place-items: center;
+    width: min(100%, 36px);
+    aspect-ratio: 1;
     border-radius: 50%;
-    color: inherit;
-    background: var(--color-text-secondary);
-    pointer-events: none;
-}
-
-.header-account[data-signed-in="true"] .header-account__indicator {
-    width: 10px;
-    height: 10px;
-    background: #1b9a57;
+    background: var(--color-on-dark);
+    color: var(--color-text);
 }
 
 :is(.account-access, .account-profile, .order-flow, .order-dialog, .my-account, .test-ride, .review-write, .bike-finder)
