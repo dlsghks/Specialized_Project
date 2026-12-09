@@ -393,6 +393,8 @@
 .dealer-finder--page {
     .dealer-finder__result-card {
         display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
         gap: var(--space-8);
         padding: var(--space-12);
         border: 1px solid var(--color-border-light);
@@ -405,14 +407,29 @@
         gap: var(--space-8);
     }
 
+    .dealer-finder__results .dealer-finder__result-card > button:first-child {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-column: 1 / -1;
+        min-height: 56px;
+        border: 0;
+        padding: var(--space-8) 0;
+
+        > span:last-child { grid-column: 2; text-align: start; color: var(--color-text-secondary); }
+    }
+
+    .dealer-finder__results .dealer-finder__result-card:has(.dealer-finder__result-book) > button:first-child { grid-column: 1; }
+
     .dealer-finder__results .dealer-finder__result-book {
         display: block;
+        grid-column: 2;
+        min-height: 44px;
         justify-self: end;
         width: auto;
         background: var(--color-text);
         color: var(--color-on-dark);
         border-radius: 4px;
         padding: var(--space-8) var(--space-12);
+        white-space: nowrap;
     }
 }
 
