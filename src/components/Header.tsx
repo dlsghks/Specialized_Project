@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { UserRound } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { SiteNavigation, type NavigationScreen } from "./SiteNavigation";
 import { HeaderSearch } from "./HeaderSearch";
+import { readAccountList, subscribeAccountActivity } from "../data/accountActivity";
 import { useShop } from "../data/commerce";
 
 const iconDirectory = `${import.meta.env.BASE_URL}images/icons/`;
@@ -12,14 +13,18 @@ export const Header = () => {
     const loginState = { returnTo: pathname + search + hash, returnState: state };
     const { cart } = useShop();
     const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
-    const [signedIn, setSignedIn] = useState(false);
+    const [uid, setUid] = useState<string | null>(null);
+    const signedIn = uid !== null;
+    const avatar = useSyncExternalStore(subscribeAccountActivity, () => uid ? readAccountList(uid, "profile")[0]?.image : undefined);
+    const [failedAvatar, setFailedAvatar] = useState<string>();
+    const visibleAvatar = avatar && avatar !== failedAvatar ? avatar : undefined;
 
     useEffect(() => {
         let active = true;
         let unsubscribe: (() => void) | undefined;
         void import("../firebase/firebase").then(({ auth }) => {
-            if (active) unsubscribe = auth.onAuthStateChanged((user) => setSignedIn(Boolean(user)), () => setSignedIn(false));
-        }).catch(() => { if (active) setSignedIn(false); });
+            if (active) unsubscribe = auth.onAuthStateChanged((user) => setUid(user?.uid ?? null), () => setUid(null));
+        }).catch(() => { if (active) setUid(null); });
         return () => { active = false; unsubscribe?.(); };
     }, []);
 
@@ -68,7 +73,9 @@ export const Header = () => {
         <Link className="header-icon header-account" to={signedIn ? "/mypage" : "/login"} state={signedIn ? undefined : loginState}
             aria-label={signedIn ? "마이페이지 · 로그인 상태" : "로그인"} title={signedIn ? "로그인됨 · 마이페이지" : "로그인"}
             data-signed-in={signedIn} onClick={closeMenu}>
-            {signedIn ? <span className="header-account__avatar" aria-hidden="true"><UserRound size={22} /></span> :
+            {signedIn ? <span className="header-account__avatar" aria-hidden="true">
+                {visibleAvatar ? <img src={visibleAvatar} alt="" onError={() => setFailedAvatar(visibleAvatar)} /> : <UserRound size={22} />}
+            </span> :
                 <span className="header-account__login">로그인</span>}
         </Link>
     </>;
