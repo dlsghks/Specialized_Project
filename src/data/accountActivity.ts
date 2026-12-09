@@ -30,6 +30,15 @@ export function readAccountList(uid: string, list: AccountList): AccountEntry[] 
     }
 }
 
+export function subscribeAccountActivity(onChange: () => void) {
+    window.addEventListener(eventName, onChange);
+    window.addEventListener("storage", onChange);
+    return () => {
+        window.removeEventListener(eventName, onChange);
+        window.removeEventListener("storage", onChange);
+    };
+}
+
 export function writeAccountList(uid: string, list: AccountList, entries: AccountEntry[]) {
     localStorage.setItem(key(uid, list), JSON.stringify(entries));
     window.dispatchEvent(new Event(eventName));
