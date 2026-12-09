@@ -236,7 +236,9 @@
 .order-note strong { display: block; margin-bottom: var(--space-8); }
 .order-validation { display: flex; align-items: center; gap: var(--space-8); margin-bottom: var(--space-16); background: #f8eeee; }
 .order-agreements .order-validation { margin-bottom: 0; }
-.order-checkout[data-invalid="true"] :is(input, select):invalid { border-color: var(--order-red); }
+.order-checkout input[aria-invalid="true"] { border-color: var(--order-red); }
+.order-field-error { color: var(--order-red); font-size: .875rem; line-height: 1.4; }
+p.order-field-error { margin: var(--space-8) 0 0; }
 .order-fulfillment-heading { display: flex; align-items: center; gap: var(--space-16); border-bottom: 1px solid var(--order-border); padding-bottom: var(--space-24); }
 .order-fulfillment-heading svg { flex: none; }
 .order-fulfillment-heading p { color: var(--order-muted); font-size: .875rem; }
