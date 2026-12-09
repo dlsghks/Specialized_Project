@@ -10,7 +10,7 @@ import { CheckoutDiscounts } from "./sections/CheckoutDiscounts";
 import { PickupStoreDialog, type PickupStore } from "../../components/commerce/PickupStoreDialog";
 import { CheckoutPayment } from "../../components/commerce/CheckoutPayment";
 import {
-    calculateTotals, CartChangedError, confirmDemoOrder, createOrderId, demoPoints, useShop,
+    calculateTotals, preferredOrderShipping, requiresStorePickup, CartChangedError, confirmDemoOrder, createOrderId, demoPoints, useShop,
     type OrderRequest, type PaymentMethod, type ShippingMethod,
 } from "../../data/commerce";
 import { getAccountUser, readAccountList, writeAccountList, type AccountEntry } from "../../data/accountActivity";
@@ -31,9 +31,9 @@ export function Checkout() {
     const items = singleItem
         ? cart.filter(({ id }) => id === buyNowId).map((item) => ({ ...item, quantity: 1 }))
         : Array.isArray(selectedIds) ? cart.filter(({ id }) => selectedIds.includes(id)) : cart;
-    const pickupOnly = items.some((item) => item.pickupOnly);
-    const [shipping, setShipping] = useState<ShippingMethod>(state?.shipping === "pickup" ? "pickup" : "delivery");
-    const fulfillment = pickupOnly ? "pickup" : shipping;
+    const pickupOnly = items.some(requiresStorePickup);
+    const [shipping, setShipping] = useState<ShippingMethod | null>(state?.shipping === "pickup" || state?.shipping === "delivery" ? state.shipping : null);
+    const fulfillment = pickupOnly ? "pickup" : shipping ?? preferredOrderShipping(items);
     const [payment, setPayment] = useState<PaymentMethod>("신용카드");
     const [contact, setContact] = useState({ ...emptyPerson, email: "" });
     const [recipient, setRecipient] = useState(emptyPerson);

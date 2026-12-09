@@ -11,11 +11,23 @@ export type CartItem = {
     image?: string;
     options?: string[];
     pickupOnly?: boolean;
+    preferredShipping?: ShippingMethod;
     productId?: string;
 };
 
 export const shippingMethods = { delivery: "택배 배송", pickup: "매장 픽업" } as const;
 export type ShippingMethod = keyof typeof shippingMethods;
+
+// Standard catalog lines also support delivery, including older lines with a pickup-only flag.
+export function requiresStorePickup(item: CartItem) {
+    return Boolean(item.pickupOnly && !item.productId);
+}
+
+export function preferredOrderShipping(items: readonly CartItem[]): ShippingMethod {
+    return items.some((item) => item.preferredShipping === "pickup" ||
+        (item.preferredShipping === undefined && item.pickupOnly)) ? "pickup" : "delivery";
+}
+
 export const paymentMethods = ["신용카드", "무통장입금", "카카오페이", "네이버페이", "토스페이", "계좌이체"] as const;
 export type PaymentMethod = typeof paymentMethods[number];
 export const demoCoupon = 10_000;
@@ -255,10 +267,13 @@ async function updateShop(update: (state: Shop) => Shop, orderId?: string): Prom
 export function addCartItem(item: CartItem, once = false) {
     return updateShop((state) => {
         const existing = state.cart.find(({ id }) => id === item.id);
-        if (once && existing) return state;
-        const cart = existing
-            ? state.cart.map((line) => line.id === item.id ? { ...line, quantity: Math.min(maxQuantity, line.quantity + item.quantity) } : line)
-            : [...state.cart, item];
+        const preferredShipping = item.preferredShipping ?? existing?.preferredShipping;
+        if (once && existing && preferredShipping === existing.preferredShipping) return state;
+        const cart = existing ? state.cart.map((line) => line.id !== item.id ? line : {
+            ...line,
+            ...(preferredShipping ? { preferredShipping } : {}),
+            quantity: once ? line.quantity : Math.min(maxQuantity, line.quantity + item.quantity),
+        }) : [...state.cart, item];
         return { ...state, cart };
     });
 }
@@ -307,7 +322,7 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
         const reviewed = new Map(request.items.map((item) => [item.id, item]));
         if (!items.length || items.length !== request.items.length ||
             items.some(({ id, quantity, price }) => quantity !== reviewed.get(id)?.quantity || price !== reviewed.get(id)?.price) ||
-            (request.shipping === "delivery" && items.some(({ pickupOnly }) => pickupOnly))) {
+            (request.shipping === "delivery" && items.some(requiresStorePickup))) {
             throw new CartChangedError("장바구니 내용이 바뀌었어요. 주문 상품을 다시 확인해 주세요.");
         }
 
