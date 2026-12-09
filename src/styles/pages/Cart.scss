@@ -161,11 +161,15 @@
     }
 }
 .order-cart .order-item {
-    grid-template-columns: auto clamp(72px, 8vw, 120px) minmax(0, 1fr) auto minmax(128px, 160px) auto;
+    position: relative;
+    grid-template-columns: auto clamp(72px, 8vw, 120px) minmax(0, 1fr) minmax(116px, auto) minmax(108px, auto);
     gap: var(--space-24);
     padding: var(--space-24);
     border: 1px solid var(--order-border);
     border-radius: 8px;
+    padding-inline-end: var(--space-48);
+    &__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-12); }
+    &__remove { position: absolute; inset-block-start: var(--space-8); inset-inline-end: var(--space-8); }
     &__info { gap: var(--space-8); }
     &__info h3 { font-size: 1.125rem; }
     &__amount strong { font-size: 1.125rem; }
@@ -334,10 +338,9 @@ p.order-field-error { margin: var(--space-8) 0 0; }
 @media (prefers-reduced-motion: reduce) { .order-processing svg { animation: none; } }
 
 @media (max-width: 1050px) {
-    .order-cart .order-item { gap: var(--space-12); grid-template-columns: auto 72px minmax(0, 1fr) auto; }
-    .order-cart .order-item__quantity { grid-column: 3; grid-row: 2; justify-self: start; }
-    .order-cart .order-item__amount { grid-column: 3; grid-row: 3; text-align: start; }
-    .order-cart .order-icon-button { grid-column: 4; grid-row: 1; }
+    .order-cart .order-item { gap: var(--space-12); grid-template-columns: auto 72px minmax(0, 1fr); }
+    .order-cart .order-item__actions { grid-column: 3; }
+    .order-cart .order-item__amount { grid-column: 3; text-align: start; }
 }
 @media (max-width: 800px) {
     .order-flow__columns { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
@@ -351,8 +354,8 @@ p.order-field-error { margin: var(--space-8) 0 0; }
     .order-form-row, .order-form-row--three { grid-template-columns: minmax(0, 1fr); }
     .order-block, .order-summary, .order-cart .order-item { padding: var(--space-16); }
     .order-checkout__pay > .order-button { width: 100%; }
-    .order-cart .order-item { grid-template-columns: auto minmax(44px, 56px) minmax(0, 1fr) auto; }
-    .order-cart .order-item__quantity { grid-column: 2 / -1; }
+    .order-cart .order-item { grid-template-columns: auto minmax(44px, 56px) minmax(0, 1fr); padding-inline-end: var(--space-48); }
+    .order-cart .order-item__actions { grid-column: 2 / -1; }
     .order-cart .order-item__amount { grid-column: 2 / -1; }
     .order-pickup { flex-wrap: wrap; }
     .order-payment__bank-list { grid-template-columns: minmax(0, 1fr); }
