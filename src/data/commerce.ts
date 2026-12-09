@@ -227,6 +227,35 @@ export function useShop(): ShopSnapshot {
     }, [member, guest]);
 }
 
+const guestOrderIdPattern = /^SP-[0-9]{8}-[0-9A-F]{32}$/;
+
+function guestOrderItems(items: CartItem[]): CartItem[] {
+    return items.map(({ id, name, price, quantity, image, options }) => ({
+        id, name, price, quantity,
+        ...(typeof image === "string" && /^\/[^/\\\s]/.test(image) ? { image } : {}),
+        ...(options ? { options } : {}),
+    }));
+}
+
+function decodeGuestOrder(data: Record<string, unknown> | undefined, id: string): Order | null {
+    if (!data) return null;
+    const { date, itemsJson, shipping, pickupStore, pickupAddress, pickupFitting, payment, totals } = data;
+    if (typeof itemsJson !== "string") throw new Error("Invalid guest order items");
+    const order = { id, date, items: JSON.parse(itemsJson), shipping, pickupStore, pickupAddress, pickupFitting, payment, totals };
+    if (!isOrder(order)) throw new Error("Invalid guest order");
+    return { ...order, items: guestOrderItems(order.items) };
+}
+
+export async function findGuestOrder(id: string): Promise<Order | null> {
+    if (!guestOrderIdPattern.test(id)) {
+        return parseShop(guestSnapshot()).orders.find((order) => order.id === id && !order.ownerId) ?? null;
+    }
+    if (!configured) throw new Error("Firestore is not configured");
+    const [{ db }, fs] = await Promise.all([import("../firebase/firebase"), import("firebase/firestore")]);
+    const snapshot = await fs.getDocFromServer(fs.doc(db, "guestOrders", id));
+    return decodeGuestOrder(snapshot.data(), id);
+}
+
 async function updateShop(update: (state: Shop) => Shop, orderId?: string): Promise<Shop> {
     const user = configured ? await getAccountUser() : null;
     if (user) {
@@ -252,7 +281,39 @@ async function updateShop(update: (state: Shop) => Shop, orderId?: string): Prom
             return next;
         });
     }
-    const save = () => {
+    const save = async () => {
+        if (orderId) {
+            if (!configured || !guestOrderIdPattern.test(orderId)) throw new Error("Guest order storage is unavailable");
+            const [{ db }, fs] = await Promise.all([import("../firebase/firebase"), import("firebase/firestore")]);
+            const ref = fs.doc(db, "guestOrders", orderId);
+            const result = await fs.runTransaction(db, async (transaction) => {
+                const existing = decodeGuestOrder((await transaction.get(ref)).data(), orderId);
+                const current = parseShop(readStorage());
+                if (existing) return { order: existing, current, cart: null };
+
+                const next = update(current);
+                const { date, items, shipping, pickupStore, pickupAddress, pickupFitting, payment, totals } = next.orders[0];
+                const data = {
+                    date, shipping, payment, totals,
+                    ...(pickupStore ? { pickupStore } : {}),
+                    ...(pickupAddress ? { pickupAddress } : {}),
+                    ...(pickupFitting ? { pickupFitting } : {}),
+                    itemsJson: JSON.stringify(guestOrderItems(items)),
+                };
+                const order = decodeGuestOrder(data, orderId);
+                if (!order) throw new Error("Invalid guest order");
+                transaction.set(ref, data);
+                return { order, current, cart: next.cart };
+            });
+            if (result.cart) {
+                try {
+                    localStorage.setItem(shopKey, JSON.stringify({ ...result.current, cart: result.cart }));
+                    window.dispatchEvent(new Event(shopEvent));
+                } catch { /* The order is already confirmed by Firestore. */ }
+            }
+            return { cart: result.cart ?? result.current.cart, orders: [result.order] };
+        }
+
         const state = parseShop(readStorage());
         const next = update(state);
         if (next !== state) {
@@ -305,7 +366,7 @@ export function removeCartItems(ids: readonly string[]) {
 
 export function createOrderId() {
     const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
-    return `SP-${day}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    return `SP-${day}-${crypto.randomUUID().replaceAll("-", "").toUpperCase()}`;
 }
 
 export class CartChangedError extends Error {}
