@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, ChevronRight, X, UserRound, ShoppingCart } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { User } from "firebase/auth";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../styles/components/SiteNavigation.scss";
 
 export type NavigationScreen = "main" | "bikes" | "equipment";
@@ -34,6 +34,8 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
     changeScreen: (screen: NavigationScreen) => void;
     close: () => void;
 }) {
+    const { pathname, search, hash, state } = useLocation();
+    const loginState = { returnTo: pathname + search + hash, returnState: state };
     const [user, setUser] = useState<User | null>(null);
     const [signingOut, setSigningOut] = useState(false);
     const [authError, setAuthError] = useState("");
@@ -49,7 +51,7 @@ export function SiteNavigation({ screen, open, changeScreen, close }: {
         catch { setAuthError("로그아웃하지 못했습니다. 다시 시도해 주세요."); }
         finally { setSigningOut(false); }
     };
-    const footer = <div className="site-navigation__footer">{user ? <><div className="site-navigation__account"><Link to="/mypage" aria-label="마이페이지" onClick={close}><UserRound size={19} /></Link><Link to="/cart" aria-label="장바구니" onClick={close}><ShoppingCart size={19} /></Link></div><button type="button" disabled={signingOut} onClick={() => void logout()}>로그아웃</button></> : <Link to="/login" onClick={close}>로그인</Link>}{authError && <p role="alert">{authError}</p>}</div>;
+    const footer = <div className="site-navigation__footer">{user ? <><div className="site-navigation__account"><Link to="/mypage" aria-label="마이페이지" onClick={close}><UserRound size={19} /></Link><Link to="/cart" aria-label="장바구니" onClick={close}><ShoppingCart size={19} /></Link></div><button type="button" disabled={signingOut} onClick={() => void logout()}>로그아웃</button></> : <Link to="/login" state={loginState} onClick={close}>로그인</Link>}{authError && <p role="alert">{authError}</p>}</div>;
     const back = useRef<HTMLButtonElement>(null);
     const bikes = useRef<HTMLButtonElement>(null);
     const equipment = useRef<HTMLButtonElement>(null);
