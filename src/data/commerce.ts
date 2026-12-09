@@ -11,11 +11,23 @@ export type CartItem = {
     image?: string;
     options?: string[];
     pickupOnly?: boolean;
+    preferredShipping?: ShippingMethod;
     productId?: string;
 };
 
 export const shippingMethods = { delivery: "택배 배송", pickup: "매장 픽업" } as const;
 export type ShippingMethod = keyof typeof shippingMethods;
+
+// Standard catalog lines also support delivery, including older lines with a pickup-only flag.
+export function requiresStorePickup(item: CartItem) {
+    return Boolean(item.pickupOnly && !item.productId);
+}
+
+export function preferredOrderShipping(items: readonly CartItem[]): ShippingMethod {
+    return items.some((item) => item.preferredShipping === "pickup" ||
+        (item.preferredShipping === undefined && item.pickupOnly)) ? "pickup" : "delivery";
+}
+
 export const paymentMethods = ["신용카드", "무통장입금", "카카오페이", "네이버페이", "토스페이", "계좌이체"] as const;
 export type PaymentMethod = typeof paymentMethods[number];
 export const demoCoupon = 10_000;
@@ -32,6 +44,8 @@ export type Order = {
     items: CartItem[];
     shipping: ShippingMethod;
     pickupStore?: string;
+    pickupAddress?: string;
+    pickupFitting?: boolean;
     deliveryNote?: string;
     payment: PaymentMethod;
     totals: Totals;
@@ -45,6 +59,8 @@ export type OrderRequest = {
     singleItem?: boolean;
     shipping: ShippingMethod;
     pickupStore?: string;
+    pickupAddress?: string;
+    pickupFitting?: boolean;
     deliveryNote?: string;
     payment: PaymentMethod;
     coupon: boolean;
@@ -112,6 +128,8 @@ function isOrder(value: unknown): value is Order {
         Array.isArray(order.items) && order.items.every(isCartItem) &&
         (order.shipping === "delivery" || order.shipping === "pickup") &&
         (order.pickupStore === undefined || typeof order.pickupStore === "string") &&
+        (order.pickupAddress === undefined || typeof order.pickupAddress === "string") &&
+        (order.pickupFitting === undefined || typeof order.pickupFitting === "boolean") &&
         order.payment !== undefined && paymentMethods.includes(order.payment) &&
         typeof order.totals?.subtotal === "number" && typeof order.totals.discount === "number" && typeof order.totals.total === "number";
 }
@@ -209,6 +227,35 @@ export function useShop(): ShopSnapshot {
     }, [member, guest]);
 }
 
+const guestOrderIdPattern = /^SP-[0-9]{8}-[0-9A-F]{32}$/;
+
+function guestOrderItems(items: CartItem[]): CartItem[] {
+    return items.map(({ id, name, price, quantity, image, options }) => ({
+        id, name, price, quantity,
+        ...(typeof image === "string" && /^\/[^/\\\s]/.test(image) ? { image } : {}),
+        ...(options ? { options } : {}),
+    }));
+}
+
+function decodeGuestOrder(data: Record<string, unknown> | undefined, id: string): Order | null {
+    if (!data) return null;
+    const { date, itemsJson, shipping, pickupStore, pickupAddress, pickupFitting, payment, totals } = data;
+    if (typeof itemsJson !== "string") throw new Error("Invalid guest order items");
+    const order = { id, date, items: JSON.parse(itemsJson), shipping, pickupStore, pickupAddress, pickupFitting, payment, totals };
+    if (!isOrder(order)) throw new Error("Invalid guest order");
+    return { ...order, items: guestOrderItems(order.items) };
+}
+
+export async function findGuestOrder(id: string): Promise<Order | null> {
+    if (!guestOrderIdPattern.test(id)) {
+        return parseShop(guestSnapshot()).orders.find((order) => order.id === id && !order.ownerId) ?? null;
+    }
+    if (!configured) throw new Error("Firestore is not configured");
+    const [{ db }, fs] = await Promise.all([import("../firebase/firebase"), import("firebase/firestore")]);
+    const snapshot = await fs.getDocFromServer(fs.doc(db, "guestOrders", id));
+    return decodeGuestOrder(snapshot.data(), id);
+}
+
 async function updateShop(update: (state: Shop) => Shop, orderId?: string): Promise<Shop> {
     const user = configured ? await getAccountUser() : null;
     if (user) {
@@ -234,7 +281,39 @@ async function updateShop(update: (state: Shop) => Shop, orderId?: string): Prom
             return next;
         });
     }
-    const save = () => {
+    const save = async () => {
+        if (orderId) {
+            if (!configured || !guestOrderIdPattern.test(orderId)) throw new Error("Guest order storage is unavailable");
+            const [{ db }, fs] = await Promise.all([import("../firebase/firebase"), import("firebase/firestore")]);
+            const ref = fs.doc(db, "guestOrders", orderId);
+            const result = await fs.runTransaction(db, async (transaction) => {
+                const existing = decodeGuestOrder((await transaction.get(ref)).data(), orderId);
+                const current = parseShop(readStorage());
+                if (existing) return { order: existing, current, cart: null };
+
+                const next = update(current);
+                const { date, items, shipping, pickupStore, pickupAddress, pickupFitting, payment, totals } = next.orders[0];
+                const data = {
+                    date, shipping, payment, totals,
+                    ...(pickupStore ? { pickupStore } : {}),
+                    ...(pickupAddress ? { pickupAddress } : {}),
+                    ...(pickupFitting ? { pickupFitting } : {}),
+                    itemsJson: JSON.stringify(guestOrderItems(items)),
+                };
+                const order = decodeGuestOrder(data, orderId);
+                if (!order) throw new Error("Invalid guest order");
+                transaction.set(ref, data);
+                return { order, current, cart: next.cart };
+            });
+            if (result.cart) {
+                try {
+                    localStorage.setItem(shopKey, JSON.stringify({ ...result.current, cart: result.cart }));
+                    window.dispatchEvent(new Event(shopEvent));
+                } catch { /* The order is already confirmed by Firestore. */ }
+            }
+            return { cart: result.cart ?? result.current.cart, orders: [result.order] };
+        }
+
         const state = parseShop(readStorage());
         const next = update(state);
         if (next !== state) {
@@ -249,10 +328,13 @@ async function updateShop(update: (state: Shop) => Shop, orderId?: string): Prom
 export function addCartItem(item: CartItem, once = false) {
     return updateShop((state) => {
         const existing = state.cart.find(({ id }) => id === item.id);
-        if (once && existing) return state;
-        const cart = existing
-            ? state.cart.map((line) => line.id === item.id ? { ...line, quantity: Math.min(maxQuantity, line.quantity + item.quantity) } : line)
-            : [...state.cart, item];
+        const preferredShipping = item.preferredShipping ?? existing?.preferredShipping;
+        if (once && existing && preferredShipping === existing.preferredShipping) return state;
+        const cart = existing ? state.cart.map((line) => line.id !== item.id ? line : {
+            ...line,
+            ...(preferredShipping ? { preferredShipping } : {}),
+            quantity: once ? line.quantity : Math.min(maxQuantity, line.quantity + item.quantity),
+        }) : [...state.cart, item];
         return { ...state, cart };
     });
 }
@@ -284,7 +366,7 @@ export function removeCartItems(ids: readonly string[]) {
 
 export function createOrderId() {
     const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
-    return `SP-${day}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    return `SP-${day}-${crypto.randomUUID().replaceAll("-", "").toUpperCase()}`;
 }
 
 export class CartChangedError extends Error {}
@@ -301,7 +383,7 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
         const reviewed = new Map(request.items.map((item) => [item.id, item]));
         if (!items.length || items.length !== request.items.length ||
             items.some(({ id, quantity, price }) => quantity !== reviewed.get(id)?.quantity || price !== reviewed.get(id)?.price) ||
-            (request.shipping === "delivery" && items.some(({ pickupOnly }) => pickupOnly))) {
+            (request.shipping === "delivery" && items.some(requiresStorePickup))) {
             throw new CartChangedError("장바구니 내용이 바뀌었어요. 주문 상품을 다시 확인해 주세요.");
         }
 
@@ -310,7 +392,11 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
             date: new Date().toISOString(),
             items,
             shipping: request.shipping,
-            ...(request.pickupStore ? { pickupStore: request.pickupStore } : {}),
+            ...(request.shipping === "pickup" && request.pickupStore ? {
+                pickupStore: request.pickupStore,
+                ...(request.pickupAddress ? { pickupAddress: request.pickupAddress } : {}),
+                ...(request.pickupFitting ? { pickupFitting: true } : {}),
+            } : {}),
             ...(request.shipping === "delivery" && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
             payment: request.payment,
             totals: calculateTotals(items, request.coupon, request.points),

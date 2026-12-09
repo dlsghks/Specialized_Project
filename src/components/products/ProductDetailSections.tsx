@@ -70,7 +70,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, pr
                 <h2 id="product-shopping-title">쇼핑 안내</h2>
                 <dl className="product-detail__rows">
                     <div><dt>상품 재고 및 수령</dt><dd>컬러와 사이즈를 선택한 후 매장별 재고와 수령 가능 여부를 확인해 주세요.</dd></div>
-                    <div><dt>배송 및 픽업</dt><dd>{page.pickupOnly ? "매장 수령 상품입니다. 방문 전에 선택한 대리점에 문의해 주세요." : "주문 시 선택 가능한 배송 방법을 확인해 주세요."}</dd></div>
+                    <div><dt>배송 및 픽업</dt><dd>상품 상세에서 집으로 수령 또는 매장 수령을 선택해 주세요.</dd></div>
                     <div><dt>교환 · 반품 및 보증</dt><dd>교환·반품 조건과 보증 범위는 구매처에서 확인해 주세요. {detailsUrl && <a href={detailsUrl} target="_blank" rel="noreferrer">공식 상품 정보 보기</a>}</dd></div>
                     {!hasSpecifications && <div><dt>{checkLabel}</dt><dd>{checkText}</dd></div>}
                 </dl>

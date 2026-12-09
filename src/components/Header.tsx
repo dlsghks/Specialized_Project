@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { UserRound } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { SiteNavigation, type NavigationScreen } from "./SiteNavigation";
 import { HeaderSearch } from "./HeaderSearch";
 import { useShop } from "../data/commerce";
@@ -7,6 +8,8 @@ import { useShop } from "../data/commerce";
 const iconDirectory = `${import.meta.env.BASE_URL}images/icons/`;
 
 export const Header = () => {
+    const { pathname, search, hash, state } = useLocation();
+    const loginState = { returnTo: pathname + search + hash, returnState: state };
     const { cart } = useShop();
     const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
     const [signedIn, setSignedIn] = useState(false);
@@ -62,12 +65,11 @@ export const Header = () => {
             <img src={`${iconDirectory}cart.png`} alt="" width={24} height={24} />
             {cartCount > 0 && <span className="header-cart__count" aria-hidden="true">{cartCount > 9 ? "9+" : cartCount}</span>}
         </Link>
-        <Link className="header-icon header-account" to={signedIn ? "/mypage" : "/login"}
+        <Link className="header-icon header-account" to={signedIn ? "/mypage" : "/login"} state={signedIn ? undefined : loginState}
             aria-label={signedIn ? "마이페이지 · 로그인 상태" : "로그인"} title={signedIn ? "로그인됨 · 마이페이지" : "로그인"}
             data-signed-in={signedIn} onClick={closeMenu}>
-            <img src={`${iconDirectory}user.png`} alt="" width={24} height={24} />
-            {!signedIn && <span className="header-account__login">로그인</span>}
-            <span className="header-account__indicator" aria-hidden="true" />
+            {signedIn ? <span className="header-account__avatar" aria-hidden="true"><UserRound size={22} /></span> :
+                <span className="header-account__login">로그인</span>}
         </Link>
     </>;
 

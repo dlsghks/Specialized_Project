@@ -77,9 +77,9 @@ export function OrderItems({ items, selection, actions, remove }: { items: reado
     );
 }
 
-export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결제 금액", items, before, children }: {
+export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결제 금액", items, before, children, shipping }: {
     totals: ReturnType<typeof calculateTotals>; title?: string; totalLabel?: string;
-    items?: readonly CartItem[]; before?: ReactNode; children?: ReactNode;
+    items?: readonly CartItem[]; before?: ReactNode; children?: ReactNode; shipping?: Order["shipping"];
 }) {
     return (
         <section className="order-summary">
@@ -89,7 +89,7 @@ export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결
             <dl>
                 <div><dt>상품 소계</dt><dd>{won.format(totals.subtotal)}</dd></div>
                 <div><dt>쿠폰 할인</dt><dd className="order-summary__discount">−{won.format(totals.discount)}</dd></div>
-                <div><dt>배송비</dt><dd>무료</dd></div>
+                <div><dt>{shipping === "pickup" ? "매장 수령" : "배송비"}</dt><dd>무료</dd></div>
                 <div className="order-summary__total"><dt>{totalLabel}</dt><dd>{won.format(totals.total)}</dd></div>
             </dl>
             {children}
@@ -108,7 +108,10 @@ export function OrderReceipt({ order }: { order: Order }) {
         </ol>}
         <h2>{pickup ? "매장 수령" : "집 배송"}</h2>
         <OrderItems items={order.items} />
-        {order.pickupStore && <p className="order-hint">픽업 매장 · {order.pickupStore}</p>}
+        {order.pickupStore && <div className="order-note"><strong>픽업 매장 · {order.pickupStore}</strong>
+            {order.pickupAddress && <p>{order.pickupAddress}</p>}
+            {order.pickupFitting && <p>매장 수령 피팅 쿠폰 · 시연 혜택</p>}
+        </div>}
         <p className="order-hint">{shippingMethods[order.shipping]} · {order.payment} · 가상 결제</p>
     </section>;
 }

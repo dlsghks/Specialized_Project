@@ -2,10 +2,11 @@ import { Heart, Share } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CartAddedDrawer } from "../../components/commerce/CartAddedDrawer";
+import { ProductFulfillment } from "../../components/products/ProductFulfillment";
 import { ProductGallery } from "../../components/products/ProductGallery";
 import { ProductDetailSections } from "../../components/products/ProductDetailSections";
 import { getAccountUser, readAccountList, saveAccountEntry, writeAccountList } from "../../data/accountActivity";
-import { addCartItem, type CartItem } from "../../data/commerce";
+import { addCartItem, type CartItem, type ShippingMethod } from "../../data/commerce";
 import { frameColorGallery } from "../../data/productColorFraming";
 import { bikes, formatProductPrice, products } from "../../data/products";
 import { showcaseProductIds } from "../../data/showcaseProducts";
@@ -33,6 +34,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const colors = page?.colors ?? [];
     const [colorIndex, setColorIndex] = useState(initialColor);
     const [galleryVersion, setGalleryVersion] = useState(0);
+    const [shipping, setShipping] = useState<ShippingMethod>(page?.pickupOnly ? "pickup" : "delivery");
     const [size, setSize] = useState<ProductSize | null>(null);
     const [purchaseStatus, setPurchaseStatus] = useState("");
     const [addedItem, setAddedItem] = useState<CartItem | null>(null);
@@ -86,7 +88,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const customModel = Object.entries(showcaseProductIds).find(([, id]) => id === product.id)?.[0];
     const canPurchase = product.price !== null;
     const needsSize = sizes.length > 0 && size === null;
-    const summary = [color?.name, sizes.length ? size ?? "사이즈 미선택" : null, page?.pickupOnly ? "매장 수령" : null]
+    const summary = [color?.name, sizes.length ? size ?? "사이즈 미선택" : null, shipping === "pickup" ? "매장 수령" : "집으로 수령"]
         .filter((value) => value != null).join(" / ");
 
     useLayoutEffect(() => {
@@ -131,11 +133,11 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                 price: product.price,
                 quantity: 1,
                 image: gallery[0]?.image,
-                pickupOnly: page?.pickupOnly,
+                preferredShipping: shipping,
                 options: [color ? `색상 ${color.name}` : "", size === null ? "" : `사이즈 ${size}`].filter(Boolean),
             };
             await addCartItem(item, buyNow);
-            if (buyNow) navigate("/checkout", { state: { buyNowId: id } });
+            if (buyNow) navigate("/checkout", { state: { buyNowId: id, shipping } });
             else setAddedItem({ ...item, image: gallery[0]?.fallbackImage ?? item.image ?? product.image });
         } catch {
             setPurchaseStatus("error");
@@ -205,21 +207,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         {page?.reviews && <a href="#product-reviews">라이더 구매 후기</a>}
                     </div>
                 </div>
-                {page?.pickupOnly && (
-                    <div className="product-fulfillment">
-                        <fieldset>
-                            <legend>배송 방법</legend>
-                            <div className="product-fulfillment__choices">
-                                <button type="button" disabled>집으로 수령</button>
-                                <button type="button" aria-pressed="true">매장 수령</button>
-                            </div>
-                        </fieldset>
-                        <div className="product-fulfillment__store">
-                            <div><strong>대리점에서 수령하기</strong><p>가까운 대리점에서 수령할 수 있어요.</p><Link to="/dealers">가까운 매장 찾기</Link></div>
-                            <div><strong>오늘 수령 가능 여부</strong><p>{size ? `${size} 사이즈 재고를 매장에 문의해 주세요.` : "사이즈 선택 후 수령할 매장에 재고를 문의해 주세요."}</p></div>
-                        </div>
-                    </div>
-                )}
+                <ProductFulfillment value={shipping} size={size} needsSize={needsSize} onChange={setShipping} />
                 <div className="product-purchase">
                     <div>
                         <h2>{summary ? "선택 요약" : "구매 안내"}</h2>
