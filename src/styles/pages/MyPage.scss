@@ -1,10 +1,10 @@
 .my-account {
     width: var(--content-width);
     margin-inline: auto;
-    padding: var(--space-24) 0 var(--space-80);
+    padding: clamp(24px, 2.08vw, 40px) 0 var(--space-80);
     color: var(--color-text);
 
-    h1 { font-size: var(--type-heading-3); line-height: 1.1; margin-bottom: var(--space-24); }
+    h1 { font-size: clamp(1.75rem, 2.08vw, 40px); line-height: 1.1; margin-bottom: var(--space-24); }
     h2, h3 { color: var(--color-text); line-height: 1.25; }
     h3 { font-size: 1.125rem; }
     p { overflow-wrap: anywhere; }
@@ -14,7 +14,7 @@
 
 .my-account__loading { width: var(--content-width); margin: var(--space-64) auto; text-align: center; }
 .my-account__loading p { margin-block: var(--space-16); }
-.my-account__breadcrumb { margin-bottom: var(--space-48); color: var(--color-text-secondary); font-size: .875rem; }
+.my-account__breadcrumb { margin-bottom: clamp(24px, 2.08vw, 40px); color: var(--color-text-secondary); font-size: .875rem; }
 .my-account__layout { display: grid; grid-template-columns: clamp(165px, 13vw, 248px) minmax(0, 1fr); gap: clamp(24px, 3.4vw, 64px); }
 
 .my-account__wordmark {
@@ -23,11 +23,11 @@
     white-space: nowrap;
 }
 .my-account__name { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-secondary); font-size: .875rem; min-height: 28px; margin-top: var(--space-8); overflow-wrap: anywhere; }
-.my-account__sidebar nav { margin-top: var(--space-24); border-top: 1px solid var(--color-border); }
+.my-account__sidebar nav { margin-top: var(--space-24); border-top: 2px solid var(--color-ui); }
 .my-account__sidebar nav section { border-top: 1px solid var(--color-border); padding-block: var(--space-16); }
 .my-account__sidebar nav h2 { font-size: 1rem; margin-bottom: var(--space-8); }
-.my-account__sidebar nav a { display: flex; align-items: center; min-height: 40px; padding: 6px var(--space-8); border-radius: 3px; font-size: .875rem; overflow-wrap: anywhere; }
-.my-account__sidebar nav a[aria-current="page"] { background: var(--color-background-light); color: var(--color-primary); font-weight: 700; }
+.my-account__sidebar nav a { display: flex; align-items: center; min-height: 40px; padding: 6px 0; font-size: .875rem; overflow-wrap: anywhere; }
+.my-account__sidebar nav a[aria-current="page"] { color: var(--color-primary); font-weight: 700; }
 .my-account__sidebar nav .my-account__home-link { margin-block: var(--space-8); }
 .my-account__logout { width: 100%; margin-top: var(--space-8); border: 0; border-top: 1px solid var(--color-border-light); padding: var(--space-16) 0; text-align: left; color: var(--color-text-secondary); background: transparent; font-size: .875rem; }
 
@@ -36,7 +36,7 @@
     min-height: 540px;
 
     &[data-section]:not([data-section="home"]) { padding-block: clamp(16px, 2.08vw, 40px); }
-    &[data-section="profile"] { padding-block-start: 0; }
+    &:is([data-section="profile"], [data-section="serials"]) { padding-block-start: 0; }
 
     &[data-section]:is([data-section="addresses"], [data-section="payments"]) {
         display: grid;
@@ -285,4 +285,204 @@
     .my-account__content[data-section]:is([data-section="addresses"], [data-section="payments"]) { gap: var(--space-12); }
     .my-account__content[data-section="reservations"] .my-account__row { padding: var(--space-16); }
     .my-account__dashboard h2, .my-account__recent h2 { flex-wrap: wrap; }
+}
+
+.my-account__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-24);
+    color: var(--color-text-secondary);
+    font-size: .875rem;
+}
+
+.my-account__button--outline {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.my-account__tabs button {
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+}
+
+.my-account__empty { border-style: solid; border-color: var(--color-border-light); }
+.my-account__feature .my-account__actions { margin-top: var(--space-24); }
+.my-account__recent .my-account__cards h3 { font: italic 700 clamp(1rem, 1.2vw, 1.5rem)/1.25 var(--font-display); }
+.my-account__content[data-section="activity"] .my-account__cards .my-account__photo { aspect-ratio: 4 / 5; }
+.my-account__content[data-section="activity"] .my-account__cards .my-account__photo img { object-fit: cover; }
+.my-account__content[data-section="finder"] .my-account__feature { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(16px, 2.9vw, 56px); }
+.my-account__content[data-section="finder"] .my-account__feature .my-account__photo { aspect-ratio: 8 / 5; }
+
+.my-account__order:not([data-progress="true"]) .my-account__status { color: var(--color-text); }
+.my-account__booking { border: 1px solid var(--color-border-light); overflow: hidden; }
+.my-account__booking-header {
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-12) var(--space-24);
+    background: var(--color-background-light);
+
+    p { color: var(--color-text-secondary); font-size: .875rem; }
+}
+
+.my-account__content[data-section="reservations"] .my-account__booking .my-account__row { gap: var(--space-16) 0; }
+
+.my-account__pagination {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-32);
+
+    button { min-width: 36px; min-height: 36px; border: 0; background: transparent; color: var(--color-text-secondary); }
+    button[aria-current="page"] { color: var(--color-text); font-weight: 700; }
+    button:disabled { opacity: .35; }
+}
+
+.my-account__profile,
+.my-account__gear,
+.my-account__serials {
+    display: grid;
+    gap: var(--space-24);
+}
+
+.my-account__profile-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+    gap: clamp(16px, 2.08vw, 40px);
+    border: 1px solid var(--color-border-light);
+    border-radius: 6px;
+    padding: clamp(16px, 2.08vw, 40px);
+
+    p { color: var(--color-text-secondary); margin-top: var(--space-8); font-size: .875rem; }
+}
+
+.my-account__profile-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16) var(--space-24);
+
+    label { display: grid; gap: var(--space-8); font-size: .875rem; font-weight: 700; }
+    input:not([type="checkbox"]) {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        padding: var(--space-8) var(--space-12);
+        border: 1px solid var(--color-border-light);
+        border-radius: 4px;
+        font: inherit;
+        font-weight: 400;
+        color: var(--color-text);
+        background: transparent;
+    }
+    .my-account__profile-check {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        font-weight: 400;
+    }
+    [type="checkbox"] { accent-color: var(--color-primary); }
+}
+
+.my-account__profile-actions,
+.my-account__withdraw-entry,
+.my-account__fit-banner,
+.my-account__card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+}
+
+.my-account__profile-actions {
+    justify-content: flex-end;
+    .my-account__button { min-height: 48px; min-width: 128px; }
+    .my-account__button--dark { min-width: min(100%, 208px); }
+}
+
+.my-account__withdraw-entry {
+    border-top: 1px solid var(--color-border-light);
+    margin-top: var(--space-32);
+    padding-top: var(--space-24);
+
+    p { color: var(--color-text-secondary); font-size: .875rem; margin-top: var(--space-8); }
+}
+
+.my-account__gear section > .my-account__card-header { margin-bottom: var(--space-16); border-bottom: 1px solid var(--color-border-light); padding-bottom: var(--space-12); }
+.my-account__gear-card { min-width: 0; }
+.my-account__gear-card .my-account__photo { aspect-ratio: 4 / 3; }
+.my-account__serials .my-account__gear-card {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: clamp(16px, 2.9vw, 56px);
+
+    > .my-account__info:only-child { grid-column: 1 / -1; }
+    .my-account__photo { aspect-ratio: 8 / 5; }
+    .my-account__info { padding: 0; border: 0; }
+    dl div { padding-block: var(--space-16); border-bottom: 1px solid var(--color-border-light); }
+}
+
+.my-account__intro { margin-top: calc(-1 * var(--space-12)); margin-bottom: var(--space-24); }
+.my-account__fit-banner {
+    padding: clamp(16px, 2vw, 32px);
+    background: var(--color-background-light);
+
+    p { color: var(--color-text-secondary); margin-top: var(--space-8); }
+    .my-account__actions { margin-top: 0; }
+}
+.my-account__fit-heading { margin: var(--space-48) 0 var(--space-24); padding-bottom: var(--space-16); border-bottom: 1px solid var(--color-border-light); }
+.my-account__fit-details {
+    [data-fit="kitFit"] { grid-column: 1 / -1; }
+    dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: var(--space-16); }
+    dl div { grid-template-columns: minmax(0, 1fr); }
+    dt { font-size: .875rem; }
+    dd { font-weight: 700; }
+}
+
+.my-account__toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    border-radius: 6px;
+    box-shadow: 0 6px 24px #0002;
+
+    p { display: flex; align-items: center; gap: var(--space-8); }
+    svg { flex: none; }
+    button { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; background: transparent; }
+}
+
+.my-account__withdrawn > svg { margin-bottom: var(--space-24); }
+.my-account-dialog .my-account__actions .my-account__button { min-width: min(112px, 100%); }
+
+@media (max-width: 1100px) {
+    .my-account__profile-panel { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 680px) {
+    .my-account__profile-fields,
+    .my-account__serials .my-account__gear-card,
+    .my-account__content[data-section="finder"] .my-account__feature {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.my-account__list-toolbar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--space-8);
+    margin-bottom: var(--space-24);
+    border-bottom: 1px solid var(--color-border-light);
+
+    .my-account__tabs { border-bottom: 0; margin: 0; padding-bottom: var(--space-12); }
+    .my-account__sort { margin-bottom: var(--space-8); }
+}
+
+.my-account__content:is([data-section="addresses"], [data-section="payments"]) .my-account__details .my-account__info {
+    background: var(--color-background-light);
 }
