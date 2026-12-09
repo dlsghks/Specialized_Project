@@ -1,13 +1,18 @@
 import { Check } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
+import { useGuestOrder } from "../../data/commerce/useGuestOrder";
 import { useShop } from "../../data/commerce";
 
 export function OrderComplete() {
     const [search] = useSearchParams();
-    const { orders, loading, error } = useShop();
+    const { orders, loading: shopLoading, error: shopError } = useShop();
     const id = search.get("order");
-    const order = id ? orders.find((entry) => entry.id === id) : orders[0];
+    const guest = search.get("guest") === "1";
+    const guestOrder = useGuestOrder(guest ? id ?? undefined : undefined);
+    const order = guest ? guestOrder.order : id ? orders.find((entry) => entry.id === id) : orders[0];
+    const loading = guest ? guestOrder.loading : shopLoading;
+    const error = guest ? guestOrder.error : shopError;
 
     return (
         <OrderPage step={2}>
@@ -22,7 +27,7 @@ export function OrderComplete() {
                     <div className="order-flow__receipt">
                         <OrderReceipt order={order} />
                         {order.deliveryNote && <p className="order-note">배송 요청사항 · {order.deliveryNote}</p>}
-                        <OrderTotals totals={order.totals}>
+                        <OrderTotals shipping={order.shipping} totals={order.totals}>
                             <div className="order-flow__actions">
                                 <Link className="order-button" to="/products">쇼핑 계속하기</Link>
                                 <Link className="order-button order-button--primary" to={`/${order.ownerId ? "mypage/orders" : "guest-orders"}/${order.id}`}>{order.ownerId ? "주문 내역 보기" : "비회원 주문 상세 보기"}</Link>

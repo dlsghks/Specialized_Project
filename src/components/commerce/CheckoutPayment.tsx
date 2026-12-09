@@ -12,9 +12,10 @@ const options: Array<{ id: PaymentMethod; label: string; guide: string }> = [
     { id: "네이버페이", label: "네이버페이", guide: "N Pay" },
 ];
 
-export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, cardId, onCardChange }: {
+export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, cardId, onCardChange, validationMessage }: {
     method: PaymentMethod; onMethodChange: (value: PaymentMethod) => void;
     bank: string; onBankChange: (value: string) => void;
+    validationMessage: string;
     cardId: string; onCardChange: (value: string) => void;
 }) {
     const [uid, setUid] = useState("");
@@ -59,9 +60,10 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
                         {cards.map((card) => <button className="order-button" aria-pressed={cardId === card.id} key={card.id} type="button" onClick={() => onCardChange(card.id)}>
                             <CreditCard size={22} /><span>{card.title}<small>•••• {card.fields?.["끝 4자리"]}</small></span>
                         </button>)}
-                        <button className="order-button" type="button" onClick={() => { setAlias(""); setIssuer(""); setDigits(""); setVerify(false); setError(""); cardDialog.current?.showModal(); }}><Plus size={16} /> 카드 등록하기</button>
+                        <button className="order-button" type="button" aria-describedby={validationMessage ? "checkout-payment-error" : undefined} onClick={() => { setAlias(""); setIssuer(""); setDigits(""); setVerify(false); setError(""); cardDialog.current?.showModal(); }}><Plus size={16} /> 카드 등록하기</button>
                     </div>}
-                    {method === option.id && method === "계좌이체" && <button data-checkout-field="payment" className="order-button order-payment__bank" type="button" onClick={() => bankDialog.current?.showModal()}>{bank || "출금 은행 선택"} ›</button>}
+                    {method === option.id && method === "계좌이체" && <button data-checkout-field="payment" aria-describedby={validationMessage ? "checkout-payment-error" : undefined} className="order-button order-payment__bank" type="button" onClick={() => bankDialog.current?.showModal()}>{bank || "출금 은행 선택"} ›</button>}
+                    {method === option.id && validationMessage && <p className="order-field-error" id="checkout-payment-error" role="alert">{validationMessage}</p>}
                 </div>)}
             </div>
         </section>

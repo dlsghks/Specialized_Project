@@ -1,11 +1,9 @@
-import { lazy, Suspense } from "react";
-import { Outlet, Routes, Route } from "react-router-dom";
+import { lazy } from "react";
+import { Routes, Route } from "react-router-dom";
 import { Layout } from "../layouts/Layout";
 
 import { Home } from "../pages/home/Home";
 import { BikeFinder } from "../pages/bike-finder/BikeFinder";
-import { Products } from "../pages/catalog/Products";
-import { ProductDetail } from "../pages/catalog/ProductDetail";
 import { Customize, CustomizeStart } from "../pages/customize/Customize";
 import { Compare } from "../pages/catalog/Compare";
 import { Cart } from "../pages/commerce/Cart";
@@ -16,12 +14,14 @@ import { Signup } from "../pages/account/Signup";
 import { AccountWithdrawn, MyPage } from "../pages/account/MyPage";
 import { GuestOrderLookup, OrderDetail } from "../pages/commerce/OrderDetail";
 import { Support } from "../pages/support/Support";
-import { Dealers } from "../pages/dealers/Dealers";
 import { TestRideReservation } from "../pages/dealers/TestRideReservation";
 import { CustomizeIntro } from "../pages/customize/CustomizeIntro";
 import { FooterPage } from "../pages/support/FooterPage";
 import { NotFound } from "../pages/errors/NotFound";
 
+const Products = lazy(async () => ({ default: (await import("../pages/catalog/Products")).Products }));
+const ProductDetail = lazy(async () => ({ default: (await import("../pages/catalog/ProductDetail")).ProductDetail }));
+const Dealers = lazy(async () => ({ default: (await import("../pages/dealers/Dealers")).Dealers }));
 const Community = lazy(async () => ({ default: (await import("../pages/community/Community")).Community }));
 const RiderReviewDetail = lazy(async () => ({ default: (await import("../pages/community/RiderReviewDetail")).RiderReviewDetail }));
 const ReviewWrite = lazy(async () => ({ default: (await import("../pages/community/ReviewWrite")).ReviewWrite }));
@@ -41,7 +41,7 @@ export const AppRoutes = () => {
                 <Route path="customize" element={<CustomizeStart />} />
                 <Route path="customize/intro" element={<CustomizeIntro />} />
                 <Route path="customize/:id" element={<Customize />} />
-                <Route path="community" element={<Suspense fallback={null}><Outlet /></Suspense>}>
+                <Route path="community">
                     <Route index element={<Community />} />
                     <Route path="reviews/write" element={<ReviewWrite kind="bike" />} />
                     <Route path="store-reviews/write" element={<ReviewWrite kind="store" />} />
