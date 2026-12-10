@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "../../components/products/ProductCard";
+import { ProductThumbnail } from "../../components/products/ProductThumbnail";
 import { bikes, equipment, formatProductPrice, products as allProducts, saleProducts } from "../../data/products";
 import { saleEquipmentDisciplines } from "../../data/saleListings";
 import { findProducts } from "../../data/productSearch";
@@ -319,7 +320,7 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                     <ul id="catalog-compare-slots" className="catalog-compare__slots" hidden={comparisonCollapsed}>
                         {comparedProducts.map(({ id, name, price, image, page }) => (
                             <li key={id} className="catalog-compare__product">
-                                <div className="catalog-compare__thumbnail" aria-hidden="true">{image && <img src={image} alt="" />}</div>
+                                <div className="catalog-compare__thumbnail" aria-hidden="true">{image && <ProductThumbnail src={image} />}</div>
                                 <div><strong title={name}>{name}</strong><p>{formatProductPrice(price, page?.priceFrom)}</p></div>
                                 <button type="button" aria-label={`${name} 비교에서 제거`} onClick={() => removeComparison(id)}><X size={16} /></button>
                             </li>

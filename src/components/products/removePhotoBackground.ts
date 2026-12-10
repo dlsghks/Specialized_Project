@@ -83,6 +83,8 @@ export function removePhotoBackground(image: HTMLImageElement, preserveForegroun
         }
     }
 
+    // Keep edge estimates independent of pixels already processed in this pass.
+    const original = light && background ? data.slice() : data;
     for (let i = 0; i < data.length; i += 4) {
         const pixel = i / 4;
         const distance = distanceFromMatte(i);
@@ -96,11 +98,28 @@ export function removePhotoBackground(image: HTMLImageElement, preserveForegroun
                 (x < width - 1 && background[pixel + 1] === 1) ||
                 background[pixel - width] === 1 || background[pixel + width] === 1;
             if (!besideMatte) continue;
-            // Estimate the visible coverage of an anti-aliased edge against the light matte.
-            alpha = Math.max(...matte.map((channel, c) => {
-                const difference = data[i + c] - channel;
-                return difference < 0 ? -difference / channel : difference / Math.max(1, 255 - channel);
-            }));
+            // Use nearby product color to estimate coverage at the edge. A bright
+            // compression artifact on a light matte should not become opaque.
+            let nearestContrast = 0;
+            for (let dy = -2; dy <= 2; dy++) {
+                for (let dx = -2; dx <= 2; dx++) {
+                    const neighborX = x + dx;
+                    const neighborY = Math.floor(pixel / width) + dy;
+                    if (neighborX < 0 || neighborX >= width || neighborY < 0 || neighborY >= height) continue;
+                    const neighbor = neighborY * width + neighborX;
+                    if (background[neighbor] === 1) continue;
+                    const offset = neighbor * 4;
+                    nearestContrast = Math.max(nearestContrast,
+                        matte[0] - original[offset], matte[1] - original[offset + 1], matte[2] - original[offset + 2]);
+                }
+            }
+            const darker = Math.max(matte[0] - data[i], matte[1] - data[i + 1], matte[2] - data[i + 2]);
+            alpha = nearestContrast >= 85
+                ? Math.max(0, Math.min(1, darker / nearestContrast))
+                : Math.max(...matte.map((channel, c) => {
+                    const difference = data[i + c] - channel;
+                    return difference < 0 ? -difference / channel : difference / Math.max(1, 255 - channel);
+                }));
         } else {
             if ((background && background[pixel] !== 1) || distance >= opaqueDistance) continue;
             alpha = Math.max(0, (distance - transparentDistance) / (opaqueDistance - transparentDistance));
@@ -112,7 +131,7 @@ export function removePhotoBackground(image: HTMLImageElement, preserveForegroun
         }
     }
     context.putImageData(frame, 0, 0);
-    return canvas.toDataURL("image/webp", 0.94);
+    return canvas.toDataURL("image/png");
 }
 
 export function preparePhoto(image: HTMLImageElement, photo: Pick<ProductPhoto, "removeBackground" | "preserveForeground" | "backgroundSeeds"> = {}) {
