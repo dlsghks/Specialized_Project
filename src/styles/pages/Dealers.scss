@@ -43,7 +43,6 @@
 
     input { flex: 1; min-width: 0; padding-block: .65rem; border: 0; background: transparent; font-size: .9rem; }
     input:focus-visible { outline: none; }
-    &:focus-within { outline: 2px solid var(--color-text); outline-offset: -2px; }
     button { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; color: var(--color-text); background: transparent; }
 }
 
@@ -571,7 +570,6 @@
     }
     .dealer-finder__map { aspect-ratio: 1.95; }
     .dealer-finder__search input:focus-visible { outline: none; }
-    .dealer-finder__search:focus-within { border-color: var(--color-text-secondary); }
 
     @media (max-width: 760px) {
         .dealer-finder__layout { grid-template-columns: minmax(0, 1fr); }

@@ -11,6 +11,7 @@ import { frameColorGallery } from "../../data/productColorFraming";
 import { bikes, formatProductPrice, products } from "../../data/products";
 import { showcaseProductIds } from "../../data/showcaseProducts";
 import { productDetailPage } from "../../data/verifiedProductOptions";
+import { getRiderReviews } from "../../data/riderReviews";
 import type { Product, ProductDetailData, ProductSize } from "../../data/productTypes";
 import { NotFound } from "../errors/NotFound";
 import "../../styles/pages/ProductDetail.scss";
@@ -80,6 +81,23 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const premium = page?.presentation === "premium" || [product.name, product.grade, page?.badge].some((value) =>
         /^(?:s[-– ]?works|에스웍스)(?:\b|\s|$)/i.test(value ?? "")
     );
+    // One product-ID-filtered list drives both the count and the preview cards.
+    const [productReviews, setProductReviews] = useState(() =>
+        getRiderReviews().filter(review => review.productId === product.id),
+    );
+    useEffect(() => {
+        const refresh = () => setProductReviews(getRiderReviews().filter(review => review.productId === product.id));
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === "specialized-rider-reviews" || event.key === null) refresh();
+        };
+        window.addEventListener("storage", onStorage);
+        window.addEventListener("focus", refresh);
+        return () => {
+            window.removeEventListener("storage", onStorage);
+            window.removeEventListener("focus", refresh);
+        };
+    }, [product.id]);
+    const showReviews = premium || !!page?.reviews || productReviews.length > 0;
     const color = colors[colorIndex];
     const sizes = color?.sizes ?? page?.sizes ?? [];
     const gallery = frameColorGallery(product.id, color?.name,
@@ -204,7 +222,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                             </p>
                         )}
                         <strong>{formatProductPrice(product.price, page?.priceFrom)}</strong>
-                        {page?.reviews && <a href="#product-reviews">라이더 구매 후기</a>}
+                        {showReviews && <a className="product-order__review-link" href="#product-reviews">리뷰 {productReviews.length}개</a>}
                     </div>
                 </div>
                 <ProductFulfillment value={shipping} size={size} needsSize={needsSize} onChange={setShipping} />
@@ -230,7 +248,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
             </section>
 
             {addedItem && <CartAddedDrawer item={addedItem} isBike={bikes.includes(product)} onClose={() => setAddedItem(null)} />}
-            <ProductDetailSections product={product} page={page} detailsUrl={purchaseUrl} size={size} premium={premium} geometryPanel={geometryPanel} />
+            <ProductDetailSections product={product} page={page} detailsUrl={purchaseUrl} size={size} premium={premium} geometryPanel={geometryPanel} matchingReviews={productReviews} showReviews={showReviews} />
         </article>
     );
 }

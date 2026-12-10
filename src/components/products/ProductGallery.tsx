@@ -1,7 +1,5 @@
 import { CarouselArrow } from "../ui/CarouselArrow";
-import { useHorizontalSwipe } from "../../hooks/useHorizontalSwipe";
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Search, X } from "lucide-react";
 import { photoFramingStyle } from "../../data/photoFraming";
 import { studioPhotoProps } from "./removePhotoBackground";
 import type { ProductPhoto } from "../../data/productTypes";
@@ -21,7 +19,6 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
         view: 0, direction: 0, previousView: null as number | null,
     });
     const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
-    const zoom = useRef<HTMLDialogElement>(null);
     const selected = gallery[view];
     const outgoing = previousView === null ? undefined : gallery[previousView];
     const hasMultipleViews = gallery.length > 1;
@@ -51,8 +48,6 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
         const y = event.clientY - start.y;
         if (Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) moveGallery(x < 0 ? 1 : -1);
     };
-
-    const zoomSwipe = useHorizontalSwipe(offset => { void moveGallery(offset); }, hasMultipleViews);
 
     return (
         <div className="product-detail__hero">
@@ -89,9 +84,6 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
                         </div>
                     </div>
 
-                    <button className="product-gallery__zoom" type="button" aria-label="이미지 확대" onClick={() => zoom.current?.showModal()}>
-                        <Search size={20} aria-hidden="true" />
-                    </button>
                     {hasMultipleViews && (
                         <>
                             <CarouselArrow direction="previous" className="product-gallery__previous" label="이전 이미지" onClick={() => moveGallery(-1)} />
@@ -108,12 +100,7 @@ export function ProductGallery({ name, subtitle, badge, category, actions, color
                 </>}
             </section>
 
-            {selected && <dialog className="product-detail__dialog" ref={zoom} aria-label="확대 이미지">
-                <form method="dialog"><button aria-label="확대 이미지 닫기"><X size={22} aria-hidden="true" /></button></form>
-                <div className="product-detail__dialog-photo" {...zoomSwipe}>
-                    <img draggable={false} loading="lazy" key={selected.image} src={selected.image} {...studioPhotoProps(selected)} alt={selectedPhotoName} width={1440} height={810} style={photoFramingStyle(selected.framing)} />
-                </div>
-            </dialog>}
+
         </div>
     );
 }

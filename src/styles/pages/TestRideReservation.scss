@@ -664,8 +664,6 @@
         line-height: 26px;
 
         &::placeholder { color: var(--color-text-secondary); }
-        &:focus { border-color: var(--color-text); }
-        &:focus-visible { outline: 0; border-color: var(--color-text); }
         &[aria-invalid=true] { border-color: var(--color-primary); }
     }
     input:not([type=checkbox]) { height: 48px; min-height: 48px; padding: 0 var(--space-16); }

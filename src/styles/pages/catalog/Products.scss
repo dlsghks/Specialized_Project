@@ -395,36 +395,134 @@
         > p:last-child { font-size: 1rem; }
     }
 
+    // Figma 1023:2647 — filter circle, count, finder and sorting toolbar.
     .catalog__toolbar {
         margin-inline: var(--catalog-gutter);
-        gap: var(--space-24);
-        padding: clamp(20px, 2.7vw, 52px) 0;
+        gap: 10px;
+        padding: clamp(20px, 2.8125vw, 54px) 0 clamp(24px, 3.3333vw, 64px);
         border-bottom: 0;
     }
     .catalog__filter-toggle {
-        gap: var(--space-8);
-        padding: var(--space-8) var(--space-16);
-        background: var(--color-background-light);
-        white-space: nowrap;
-        span { width: auto; height: auto; border: 0; border-radius: 0; background: transparent; color: inherit; }
-        &[aria-expanded="true"] { color: var(--color-on-dark); background: var(--color-text); }
+        padding: 0;
+        border: 0;
+        border-radius: 22px;
+        background: transparent;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        span {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid #111;
+            border-radius: 22px;
+            background: #fff;
+        }
+        // The open-filter Figma frame uses the same white circular button.
+        &[aria-expanded="true"] span { background: #fff; color: var(--color-text); }
     }
-    .catalog__count { margin-inline-start: 0; white-space: nowrap; }
+    .catalog__count {
+        margin-inline-start: 0;
+        white-space: nowrap;
+        font-size: 18px;
+        line-height: 22px;
+        color: #5c5c5c;
+    }
     .catalog__finder {
         display: flex;
         align-items: center;
-        gap: var(--space-8);
+        gap: 6px;
         margin-inline-start: auto;
+        margin-inline-end: 14px;
         color: var(--color-text-secondary);
+        font-size: var(--type-body-medium);
+        line-height: 26px;
         white-space: nowrap;
-        img { flex: none; width: 18px; height: 18px; object-fit: contain; }
+    }
+    .catalog__finder-icon {
+        position: relative;
+        flex: none;
+        width: 32px;
+        height: 35px;
+        overflow: hidden;
+        img {
+            position: absolute;
+            top: 0;
+            left: -23.38%;
+            width: 132.62%;
+            height: 120.07%;
+            max-width: none;
+        }
     }
     .catalog__sort {
-        padding-inline-start: var(--space-16);
-        border-inline-start: 1px solid var(--catalog-border);
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 44px;
+        padding-inline-start: 25px;
+        border-inline-start: 0;
         flex: none;
-        ul { z-index: 2; box-shadow: 0 8px 20px #0001; }
+        &::before {
+            position: absolute;
+            inset-inline-start: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 20px;
+            background: var(--color-border);
+            content: "";
+        }
+        > button {
+            padding: 0;
+            gap: var(--space-8);
+            font-size: var(--type-button-medium);
+            line-height: 18px;
+            letter-spacing: .9px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        ul {
+            z-index: 10;
+            inset: calc(100% + 1px) 0 auto auto;
+            width: min(240px, calc(100vw - 2 * var(--catalog-gutter)));
+            padding: 8px 7px;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            background: var(--color-background);
+            box-shadow: 0 8px 24px #00000014;
+        }
+        ul:not([hidden]) { display: grid; gap: 4px; }
+        ul[hidden] { display: none; }
+        li button {
+            height: 40px;
+            padding: 0 var(--space-12);
+            border-radius: 4px;
+            font-size: var(--type-body-small);
+            line-height: 22px;
+            font-weight: 400;
+            letter-spacing: .05px;
+            color: var(--color-text);
+            white-space: nowrap;
+            &:hover { background: var(--color-background-light); }
+            &[aria-pressed="true"] {
+                background: rgb(196 196 196 / 24%);
+                font-weight: 700;
+                line-height: 18px;
+                letter-spacing: .9px;
+            }
+        }
     }
+    .catalog__sort-chevron, .catalog__sort-check {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        overflow: hidden;
+        img { max-width: none; }
+    }
+    .catalog__sort-chevron { width: 17px; height: 18px; }
     .catalog__results { padding-top: 0; }
     .catalog__layout { --catalog-filter-width: clamp(11rem, 12.5vw, 16rem); }
     .catalog__filter-content {
@@ -438,8 +536,8 @@
 
     @media (max-width: 760px) {
         .catalog__toolbar { gap: var(--space-12); flex-wrap: wrap; }
-        .catalog__filter-toggle { padding-inline: var(--space-8); }
         .catalog__sort { margin-inline-start: auto; padding-inline-start: var(--space-8); }
+        .catalog__sort::before { display: none; }
         .catalog__finder { display: none; }
         .catalog__layout { --catalog-filter-width: min(42vw, 12.5rem); }
     }

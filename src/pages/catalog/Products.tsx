@@ -11,6 +11,7 @@ import type { Product } from "../../data/productTypes";
 import { customizeParts, partSteps } from "../../data/customize/customizeParts";
 import "../../styles/pages/catalog/Products.scss";
 
+const toolbarAsset = (file: string) => `${import.meta.env.BASE_URL}images/catalog-toolbar/${file}`;
 const sorts = ["추천순", "인기순", "가격 낮은 순", "가격 높은 순", "최신순"] as const;
 type Sort = typeof sorts[number];
 const searchPageSize = 12;
@@ -216,11 +217,15 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                 <p>{query ? `“${query}” 검색 결과입니다.` : isSale ? "할인 중인 자전거, 부품과 라이딩 장비를 둘러보세요." : isEquipment ? "라이딩에 필요한 장비를 둘러보세요." : title}</p>
             </header>
             <div className="catalog__toolbar">
-                <button type="button" className="catalog__filter-toggle" aria-expanded={filterOpen} aria-controls="catalog-filters" onClick={() => setFilterOpen(!filterOpen)}>
-                    <span><SlidersHorizontal size={19} aria-hidden="true" /></span>{filterOpen ? "필터 닫기" : listDesign ? "필터 열기" : "필터"}
+                <button type="button" className="catalog__filter-toggle" aria-expanded={filterOpen} aria-controls="catalog-filters"
+                    aria-label={filterOpen ? "필터 닫기" : "필터 열기"} onClick={() => setFilterOpen(!filterOpen)}>
+                    <span>{listDesign
+                        ? <img src={toolbarAsset("filter.svg")} alt="" />
+                        : <SlidersHorizontal size={19} aria-hidden="true" />}</span>
+                    {!listDesign && (filterOpen ? "필터 닫기" : "필터")}
                 </button>
                 <span className="catalog__count" role="status">{listDesign ? `상품 ${filtered.length}개` : `${filtered.length}개 상품`}</span>
-                {listDesign && <Link className="catalog__finder" to="/bike-finder" state={{ returnViaHistory: true }}>자전거 파인더 <img src={`${import.meta.env.BASE_URL}images/home/hero-specialized-mark.png`} alt="" width={18} height={18} /></Link>}
+                {listDesign && <Link className="catalog__finder" to="/bike-finder" state={{ returnViaHistory: true }}>자전거 파인더 <span className="catalog__finder-icon"><img src={toolbarAsset("finder-mark.png")} alt="" /></span></Link>}
                 <div className="catalog__sort" onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) setSortOpen(false);
                 }} onKeyDown={(event) => {
@@ -229,7 +234,9 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                         setSortOpen(false);
                     }
                 }}>
-                    <button type="button" aria-expanded={sortOpen} aria-controls="catalog-sort-options" aria-label={`정렬: ${sort}`} onClick={() => setSortOpen(!sortOpen)}>{listDesign ? sort : `정렬: ${sort}`} <span className="catalog-arrow catalog-arrow--down" aria-hidden="true" /></button>
+                    <button type="button" aria-expanded={sortOpen} aria-controls="catalog-sort-options" aria-label={`정렬: ${sort}`} onClick={() => setSortOpen(!sortOpen)}>{listDesign ? sort : `정렬: ${sort}`} {listDesign
+                        ? <span className="catalog__sort-chevron" aria-hidden="true"><img src={toolbarAsset("chevron-down.svg")} alt="" /></span>
+                        : <span className="catalog-arrow catalog-arrow--down" aria-hidden="true" />}</button>
                     <ul id="catalog-sort-options" hidden={!sortOpen}>
                         {sorts.map((option) => (
                             <li key={option}><button type="button" aria-pressed={sort === option} onClick={(event) => {
@@ -237,7 +244,9 @@ function Catalog({ isEquipment, isSale, query, category, group, model, disciplin
                                 setPage(1);
                                 event.currentTarget.closest(".catalog__sort")?.querySelector("button")?.focus();
                                 setSortOpen(false);
-                            }}>{option}{sort === option && <Check size={16} />}</button></li>
+                            }}>{option}{sort === option && (listDesign
+                                ? <span className="catalog__sort-check" aria-hidden="true"><img src={toolbarAsset("check.svg")} alt="" /></span>
+                                : <Check size={16} aria-hidden="true" />)}</button></li>
                         ))}
                     </ul>
                 </div>
