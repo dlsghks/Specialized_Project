@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEve
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { DealerBookingDialog, type BookingStore } from "./DealerBookingDialog";
-import { ArrowLeft, ArrowRight, LocateFixed, MapPin, Search, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, LocateFixed, Search, Store } from "lucide-react";
 import { dealerDistanceMeters, formatDealerDistance } from "../../utils/dealerDistance";
 import { findTestRideStore, testRideStores } from "../../data/testRideStores";
 import { Breadcrumbs } from "../ui/Breadcrumbs";
@@ -97,7 +97,9 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "", i
     // 시승·피팅 예약은 회원 전용: 비회원이 예약을 누르면 로그인·회원가입 안내 팝업을 띄운다.
     const bookingDialog = useRef<HTMLDialogElement>(null);
     const [bookingStore, setBookingStore] = useState<BookingStore | null>(null);
-    const [member, setMember] = useState(false);
+    // null: 로그인 상태 확인 중 (안내 바가 깜빡이지 않게 확인 전에는 비회원 안내를 숨긴다)
+    const [member, setMember] = useState<boolean | null>(null);
+    const guest = member === false;
     useEffect(() => {
         if (onSelectStore) return;
         let active = true;
@@ -108,7 +110,7 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "", i
         return () => { active = false; stop?.(); };
     }, [onSelectStore]);
     const guardBooking = (event: MouseEvent<HTMLAnchorElement>, store: BookingStore) => {
-        if (member) return;
+        if (!guest) return;
         event.preventDefault();
         setBookingStore(store);
         bookingDialog.current?.showModal();
@@ -346,6 +348,11 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "", i
                     {!showSearchPanel && origin && <p className="dealer-finder__accuracy">{approximate ? "정확도가 낮아 기기가 알려준 대략적인 위치로 검색했어요. " : "지도에서 내 위치를 확인하세요. "}브라우저 위치 오차 약 {formatDealerDistance(origin.accuracy)}</p>}
                     {showSearchPanel && visiblePlaces.length > 0 && <div className="dealer-finder__results dealer-finder__results--cards">
                         <div className="dealer-finder__results-head"><h3>검색 결과 {visiblePlaces.length}곳</h3>{nearby && <span>가까운 순</span>}</div>
+                        {guest && <p className="dealer-finder__members-bar">
+                            <b>MEMBERS ONLY</b>
+                            <span>회원 전용 · 로그인 후 예약할 수 있어요</span>
+                            <Link to="/login" state={{ returnTo: "/dealers" }}>로그인</Link>
+                        </p>}
                         <ul>{visiblePlaces.map((place, index) => <li key={place.id}>
                             <button type="button" className="dealer-finder__card" aria-pressed={selected?.id === place.id} aria-label={`${index + 1}. ${place.place_name}`} onClick={() => choose(place)}>
                                 <span className="dealer-finder__card-name"><strong>{place.place_name}</strong><span>{placeAddress(place)}</span></span>
@@ -387,13 +394,12 @@ export function DealerFinder({ home = false, onSelectStore, initialStore = "", i
                         <rect x="22.93" y="6.67" width="2.13" height="6.67" /><rect x="22.93" y="34.67" width="2.13" height="6.67" />
                         <rect x="6.67" y="22.93" width="6.67" height="2.13" /><rect x="34.67" y="22.93" width="6.67" height="2.13" />
                     </svg></button>
-                    <p className="dealer-finder__map-caption" style={{ zIndex: 5 }}><MapPin size={14} strokeWidth={1.8} aria-hidden="true" />지도 · 매장 위치 핀</p>
                 </div>
             </div>
             {showSearchPanel && selected && createPortal(<div className="dealer-finder__popup" role="dialog" aria-label={`${selected.place_name} 매장 정보`}>
                 <div className="dealer-finder__popup-head">
                     <h3>{selected.place_name}</h3>
-                    <ul className="dealer-finder__tags"><li>시승 · 피팅 가능</li></ul>
+                    <ul className="dealer-finder__tags"><li>시승 · 피팅 가능</li>{guest && <li className="dealer-finder__tag--members">회원 전용 예약</li>}</ul>
                 </div>
                 <dl>
                     <div><dt>주소</dt><dd>{placeAddress(selected)}</dd></div>

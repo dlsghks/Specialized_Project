@@ -231,24 +231,6 @@
     &:disabled { color: var(--color-text-secondary); cursor: default; }
 }
 
-.dealer-finder__map-caption {
-    position: absolute;
-    left: 24px;
-    bottom: 24px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 5px;
-    background: var(--color-background);
-    color: var(--color-text-secondary);
-    font-size: var(--type-caption-large);
-    line-height: 18px;
-    letter-spacing: .2px;
-    pointer-events: none;
-
-    svg { flex: none; color: var(--dealer-red); }
-}
 
 
 // 지도 매장 핀: 40 원 + 흰 테두리 2 + S 로고. 호버·선택한 매장은 빨강
@@ -299,6 +281,22 @@
 
     h3 { font-size: var(--type-button-large); line-height: 20px; letter-spacing: 1px; }
     span { color: var(--color-text-secondary); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
+}
+// 비회원 안내 바 (40 높이): MEMBERS ONLY · 안내 문구 · 로그인
+.dealer-finder__members-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 40px;
+    margin: 0;
+    padding: 0 20px;
+    border-radius: 4px;
+    background: #f5f5f5;
+
+    b { flex: none; color: var(--dealer-red); font-family: var(--font-display); font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 1.2px; }
+    span { flex: 1; min-width: 0; color: var(--color-text-secondary); font-size: var(--type-caption-small); font-weight: 500; line-height: 16px; letter-spacing: .3px; }
+    a { flex: none; color: var(--color-text); font-size: var(--type-button-small); font-weight: 700; line-height: 16px; letter-spacing: .8px; text-decoration: underline; text-underline-offset: 2px; }
 }
 .dealer-finder__card {
     display: grid;
@@ -394,6 +392,8 @@
     gap: var(--space-8);
 
     li { padding: 4px 8px; border-radius: 4px; background: #f5f5f5; font-size: var(--type-caption-small); font-weight: 500; line-height: 16px; letter-spacing: .3px; }
+    // 비회원: 빨간 테두리 "회원 전용" 태그
+    .dealer-finder__tag--members { border: 1px solid var(--dealer-red); background: var(--color-background); color: var(--dealer-red); }
 }
 .dealer-finder__popup-actions {
     display: grid;
@@ -636,25 +636,6 @@
 
     strong { color: var(--color-primary); }
     p { margin-top: var(--space-8); }
-}
-
-.dealer-booking-dialog {
-    width: min(480px, calc(100% - 32px));
-    max-height: calc(100dvh - 32px);
-    margin: auto;
-    padding: clamp(16px, 2.08vw, 40px);
-    border: 0;
-    border-radius: 6px;
-    color: var(--color-text);
-    background: var(--color-background);
-
-    &::backdrop { background: #0006; }
-    h2 { font-size: clamp(1.125rem, 1.4vw, 1.5rem); }
-    p { margin-block: var(--space-8) var(--space-16); font-size: .875rem; }
-    &__eyebrow { color: var(--color-primary); font-weight: 900; }
-    &__store { padding: var(--space-16); margin-bottom: var(--space-16); background: var(--color-background-light); }
-    .dealer-finder__action { display: flex; width: 100%; justify-content: center; margin-top: var(--space-8); }
-    &__cancel { display: block; margin: var(--space-16) auto 0; padding: var(--space-8); border: 0; background: transparent; }
 }
 
 .dealer-finder__map-card {
