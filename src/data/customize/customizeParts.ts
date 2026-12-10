@@ -64,7 +64,7 @@ export const customizeParts = {
                 productUrl: officialStore + "s-works-power-evo-with-mirror/p/1000150989?color=1000150991-1000150989",
             },
             {
-                id: "power-arc-expert", name: "Power Arc Expert", thumbnailScale: 1.42,
+                id: "power-arc-expert", name: "Power Arc Expert", thumbnailScale: 0.9,
                 productUrl: officialStore + "power-arc-expert/p/156800?color=233329-156800",
             },
             {
