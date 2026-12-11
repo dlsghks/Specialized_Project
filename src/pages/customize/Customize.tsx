@@ -1,10 +1,11 @@
 import { CarouselArrow } from "../../components/ui/CarouselArrow";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Eye, List, MessageCircle, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { PageLoading } from "../../components/ui/PageLoading";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Bookmark, Check, ChevronDown, ChevronUp, CircleHelp, Box, MousePointerClick, SquareCheck, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
 import "../../styles/pages/Customize.scss";
-import { getAccountUser, saveAccountEntry } from "../../data/accountActivity";
-import { addCartItem, calculateTotals, gearCartId, gearCartItem, replaceCartItem, useShop } from "../../data/commerce";
+import { getAccountUser, readAccountList, saveAccountEntry, subscribeAccountActivity } from "../../data/accountActivity";
+import { addCartItem, calculateTotals, gearCartItem, replaceCartItem, useShop } from "../../data/commerce";
 import { studioPhotoProps } from "../../components/products/removePhotoBackground";
 import { photoFramingStyle } from "../../data/photoFraming";
 
@@ -23,6 +24,7 @@ const firstPartStep = 4;
 const steps = ["CATEGORY", "MODEL", "SIZE", "COLOR", ...partSteps.map(({ label }) => label), "추천 장비", "각인"];
 const gearStep = steps.length - 2;
 const engravingStep = steps.length - 1;
+const categoryNames: Record<string, string> = { "tarmac-sl9": "ROAD", "crux-5": "GRAVEL", "demo-11": "MOUNTAIN" };
 const engravingFonts = ["이탤릭", "스탠다드", "라이트"] as const;
 type EngravingFont = typeof engravingFonts[number];
 
@@ -32,6 +34,31 @@ type Build = {
     color: number | null;
     parts: Partial<Record<PartKind, string | null>>;
 };
+
+type LoginBuildDraft = {
+    build: Partial<Build>;
+    categoryId: string;
+    step: number;
+    furthestStep: number;
+    gearImages: string[];
+    summaryOpen: boolean;
+};
+
+function parseLoginBuild(value: unknown): LoginBuildDraft | undefined {
+    if (!value || typeof value !== "object") return undefined;
+    const draft = value as Partial<LoginBuildDraft>;
+    if (!draft.build || typeof draft.build !== "object" || typeof draft.categoryId !== "string"
+        || !Object.hasOwn(customizeCategories, draft.categoryId)
+        || !Number.isInteger(draft.step) || !Number.isInteger(draft.furthestStep)
+        || !Array.isArray(draft.gearImages)) return undefined;
+    const step = Math.max(0, Math.min(steps.length, draft.step!));
+    const furthestStep = Math.max(step, Math.min(steps.length, draft.furthestStep!));
+    return {
+        build: draft.build, categoryId: draft.categoryId, step, furthestStep,
+        gearImages: draft.gearImages.filter((image): image is string => typeof image === "string"),
+        summaryOpen: draft.summaryOpen !== false,
+    };
+}
 
 function restoreBuild(saved: Partial<Build> | null, sizes: (number | string)[], colors: FrameColor[], catalog: PartCatalog, confirmedParts = 0): Build {
     const parts: Build["parts"] = {};
@@ -70,29 +97,46 @@ export function customCartBuild(id: string) {
     }
 }
 
-function readBuild(storageKey: string): Partial<Build> | null {
+// A configuration is transient unless the signed-in user explicitly saves it.
+function clearLegacyBuildDrafts() {
+    // Remove only obsolete, unscoped configurator caches. Account builds and carts are untouched.
     try {
-        return JSON.parse(localStorage.getItem(storageKey) ?? "null");
+        for (const bike of customizeBikes) localStorage.removeItem(`specialized-${bike.id}-build`);
     } catch {
-        return null;
+        // Storage may be disabled by the browser.
+    }
+    try {
+        for (const key of Object.keys(sessionStorage)) {
+            if (customizeBikes.some(({ id }) =>
+                key.startsWith(`specialized-${id}-draft-`) || key.startsWith(`specialized-start-${id}-`))) {
+                sessionStorage.removeItem(key);
+            }
+        }
+    } catch {
+        // No storage access is needed to configure a bike.
     }
 }
 
-type BuildDraft = {
-    build: Partial<Build>;
-    categoryId: string;
-    step: number;
-    furthestStep: number;
-    confirmedParts?: number;
-    summaryOpen: boolean;
-};
+function useBuildMember() {
+    const [uid, setUid] = useState<string | null | undefined>(undefined);
 
-function readDraft(key: string): BuildDraft | null {
-    try {
-        return JSON.parse(sessionStorage.getItem(key) ?? "null");
-    } catch {
-        return null;
-    }
+    useEffect(() => {
+        let active = true;
+        let unsubscribe: (() => void) | undefined;
+        void import("../../firebase/firebase").then(({ auth }) => {
+            if (!active) return;
+            unsubscribe = auth.onAuthStateChanged(
+                (user) => { if (active) setUid(user && !user.isAnonymous ? user.uid : null); },
+                () => { if (active) setUid(null); },
+            );
+        }).catch(() => { if (active) setUid(null); });
+        return () => {
+            active = false;
+            unsubscribe?.();
+        };
+    }, []);
+
+    return uid;
 }
 
 const stepDescriptions = ["카테고리를 선택하세요", "모델을 선택하세요", "사이즈를 선택하세요", "컬러를 선택하세요",
@@ -112,7 +156,7 @@ function BuildSteps({ step, furthestStep, onSelect, detail = false }: { step: nu
     return (
         <nav ref={track} className="bike-build__steps" aria-label="커스터마이징 단계">
             {steps.map((label, index) => (
-                <button key={label} type="button" aria-current={step === index ? "step" : undefined} disabled={index > furthestStep} onClick={() => onSelect(index)}>
+                <button key={label} type="button" data-completed={detail && index < step} aria-current={step === index ? "step" : undefined} disabled={index > furthestStep} onClick={() => onSelect(index)}>
                     <span className="bike-build__step-marker"><span>{detail && index < step ? <Check size={14} aria-hidden="true" /> : index + 1}</span></span>
                     <span>{label}{detail && step === index && <small>{stepDescriptions[index]}</small>}</span>
                 </button>
@@ -130,71 +174,80 @@ function OptionPhoto({ src, scale, removeBackground }: { src: string; scale?: nu
 }
 
 function CategoryOptions({ categoryId, onSelect, compact = false }: { categoryId?: string; compact?: boolean; onSelect: (id: string) => void }) {
-    return Object.entries(customizeCategories).map(([id, { label, image }]) => (
-        <button key={id} type="button" className="bike-build__option bike-build__bike-card bike-build__category-card"
-            aria-pressed={categoryId === id} onClick={() => onSelect(id)}>
-            {!compact && <OptionPhoto src={`${import.meta.env.BASE_URL}images/customize/categories/${image}`} />}
-            <strong>{label}</strong>
-            {compact && categoryId === id && <SelectionCheck />}
-        </button>
-    ));
+    const categoryIds = [...new Set(customizeBikes.map(({ categoryId }) => categoryId))];
+    return categoryIds.map((id) => {
+        const { label, image } = customizeCategories[id];
+        return (
+            <button key={id} type="button" className="bike-build__option bike-build__bike-card bike-build__category-card"
+                aria-pressed={categoryId === id} onClick={() => onSelect(id)}>
+                {!compact && <OptionPhoto src={`${import.meta.env.BASE_URL}images/customize/categories/${image}`} />}
+                <strong>{categoryNames[id] ?? label}</strong>
+                {compact && categoryId === id && <SelectionCheck />}
+            </button>
+        );
+    });
 }
 
 function ModelOption({ bike }: { bike: CustomizeBike }) {
     return (
         <Link className="bike-build__option bike-build__bike-card" to={`/customize/${bike.id}`} state={{ modelSelected: true }}>
             <OptionPhoto src={bike.colors[0].image ?? bikePhoto(bike.image)} />
-            <strong>{bike.name}</strong>
+            <span className="bike-build__option-info"><strong>{bike.name}</strong><small>{categoryNames[bike.categoryId]}</small></span>
         </Link>
     );
 }
 
 export function CustomizeStart() {
-    const [params, setParams] = useSearchParams();
+    const [params] = useSearchParams();
+    const { key } = useLocation();
+    const memberUid = useBuildMember();
     const categoryId = params.get("category");
-    const bikes = customizeBikes.filter((bike) => bike.categoryId === categoryId);
-    const step = bikes.length ? 1 : 0;
+    const selected = customizeBikes.find((bike) => bike.categoryId === categoryId);
+    const bike = selected ?? customizeBikes[0];
 
     useLayoutEffect(() => {
         window.scrollTo(0, 0);
     }, []);
 
-    return (
-        <article className="bike-build">
-            <h1 className="bike-build__start-title">자전거 커스터마이징</h1>
-            <BuildSteps step={step} furthestStep={step} onSelect={(nextStep) => {
-                if (nextStep !== step) setParams({}, { replace: true });
-            }} />
-            <section key={step} className="bike-build__options" aria-label={`${steps[step]} 옵션`}>
-                <div className="bike-build__photo-grid">
-                    {bikes.length
-                        ? bikes.map((bike) => <ModelOption key={bike.id} bike={bike} />)
-                        : <CategoryOptions onSelect={(id) => setParams({ category: id })} />}
-                </div>
-            </section>
-        </article>
-    );
+    // The entry route uses the same viewer and step rail as every other stage.
+    return <BikeCustomizer key={`start:${bike.id}:${key}`} bike={bike}
+        initialStep={selected ? 1 : 0} memberUid={memberUid} fromStart />;
 }
 
 export function Customize() {
     const { id } = useParams();
     const { key, state } = useLocation();
+    const navigationType = useNavigationType();
+    const memberUid = useBuildMember();
     const bike = customizeBikes.find((item) => item.id === id);
     const editId = typeof state?.editId === "string" ? state.editId : undefined;
     const edit = editId ? customCartBuild(editId) : null;
     const editing = edit && edit.bikeId === bike?.id;
-    return bike ? <BikeCustomizer key={`${bike.id}:${key}`} bike={bike}
-        initialStep={editing || state?.modelSelected || state?.savedBuild ? 2 : 0}
-        savedBuild={editing ? edit.build : state?.savedBuild} editId={editing ? editId : undefined}
-        draftKey={`specialized-${bike.id}-draft-${key}`} /> : <Link to="/customize">카테고리 선택으로 돌아가기</Link>;
+
+    // Explicitly opened cart edits are preserved even for guests. A saved account
+    // build can be restored only from a fresh member-account navigation, not from history.
+    const openingSavedBuild = navigationType !== "POP" && Boolean(state?.savedBuild);
+    const openingLoginBuild = navigationType !== "POP" ? parseLoginBuild(state?.loginBuild) : undefined;
+    if (bike && (openingLoginBuild || (!editing && openingSavedBuild)) && memberUid === undefined) return <PageLoading />;
+    const loginBuild = memberUid ? openingLoginBuild : undefined;
+    const savedBuild = !editing && openingSavedBuild && memberUid && state?.savedBuild
+        && readAccountList(memberUid, "builds").some((entry) =>
+            entry.href === `/customize/${bike?.id}` && JSON.stringify(entry.configuration) === JSON.stringify(state.savedBuild))
+        ? state.savedBuild as Partial<Build>
+        : undefined;
+    const modelSelected = navigationType !== "POP" && Boolean(state?.modelSelected);
+    return bike ? <BikeCustomizer key={`${bike.id}:${key}:${savedBuild || loginBuild ? memberUid : "default"}`} bike={bike}
+        initialStep={loginBuild?.step ?? (editing || modelSelected || savedBuild ? 2 : 0)}
+        savedBuild={loginBuild?.build ?? (editing ? edit.build : savedBuild)} editId={editing ? editId : undefined}
+        memberUid={memberUid} loginBuild={loginBuild} /> : <Link to="/customize">카테고리 선택으로 돌아가기</Link>;
 }
 
 function SelectionCheck() {
     return <span className="bike-build__color-check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>;
 }
 
-function DetailOptions({ label, description, count, actions, children }: {
-    label: string; description: string; count: number; actions?: React.ReactNode; children: React.ReactNode;
+function DetailOptions({ label, description, count, selectedCount = 0, actions, children }: {
+    label: string; description: string; count: number; selectedCount?: number; actions?: React.ReactNode; children: React.ReactNode;
 }) {
     const rail = useRef<HTMLDivElement>(null);
     const [edges, setEdges] = useState({ start: true, end: true });
@@ -222,17 +275,17 @@ function DetailOptions({ label, description, count, actions, children }: {
     };
 
     return (
-        <section className="bike-build__options" data-gear={label === "추천 장비"} aria-label={`${label} 옵션`}>
+        <section className="bike-build__options" data-option={label} data-gear={label === "추천 장비"} data-engraving={label === "각인"} aria-label={`${label} 옵션`}>
             <div className="bike-build__options-heading">
                 <h2>{label}</h2>
-                <span>{label === "추천 장비" ? `${count}개 제품` : <>{description}{label !== "각인" && ` · ${count}개`}</>}</span>
+                <span>{label === "각인" ? description : label === "COLOR" ? `프레임 컬러 · ${count}개` : `${count}개 ${label === "CATEGORY" ? "카테고리" : label === "MODEL" ? "모델" : label === "SIZE" ? "사이즈" : "제품"}${label === "추천 장비" && selectedCount > 1 ? ` · ${selectedCount}개 선택` : ""}`}</span>
                 <div className="bike-build__options-actions">{actions}</div>
             </div>
             <div className="bike-build__option-carousel" data-overflow={!edges.start || !edges.end}>
                 <div className="bike-build__option-rail" ref={rail} onScroll={updateEdges}>
                     {children}
                 </div>
-                <div className="bike-build__option-arrows" hidden={label === "각인"}>
+                <div className="bike-build__option-arrows" hidden={label === "각인" || (edges.start && edges.end)}>
                     <CarouselArrow direction="previous" label="이전 옵션" disabled={edges.start} onClick={() => scrollOptions(-1)} icon={{ size: 16 }} />
                     <CarouselArrow direction="next" label="다음 옵션" disabled={edges.end} onClick={() => scrollOptions(1)} icon={{ size: 16 }} />
                 </div>
@@ -241,15 +294,23 @@ function DetailOptions({ label, description, count, actions, children }: {
     );
 }
 
-function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { bike: CustomizeBike; initialStep: number; draftKey: string; savedBuild?: Partial<Build>; editId?: string }) {
+function BikeCustomizer({ bike, initialStep, savedBuild, editId, memberUid, loginBuild, fromStart = false }: { bike: CustomizeBike; initialStep: number; savedBuild?: Partial<Build>; editId?: string; memberUid: string | null | undefined; loginBuild?: LoginBuildDraft; fromStart?: boolean }) {
     const { name: model, sizes, colors, price, parts: catalog } = bike;
     const gear = bike.gear ?? defaultRecommendedGear;
     const navigate = useNavigate();
-    const category = customizeCategories[bike.categoryId].label;
-    const storageKey = `specialized-${bike.id}-build`;
-    const [draft] = useState(() => readDraft(draftKey));
-    const [categoryId, setCategoryId] = useState(draft?.categoryId ?? bike.categoryId);
-    const [build, setBuild] = useState(() => restoreBuild(draft?.build ?? savedBuild ?? readBuild(storageKey), sizes, colors, catalog, draft?.confirmedParts));
+    useEffect(clearLegacyBuildDrafts, []);
+    const [categoryId, setCategoryId] = useState(loginBuild?.categoryId ?? bike.categoryId);
+    const [build, setBuild] = useState<Build>(() => {
+        const restored = restoreBuild(savedBuild ?? null, sizes, colors, catalog);
+        return {
+            ...restored,
+            size: restored.size ?? sizes[0] ?? null,
+            color: restored.color ?? 0,
+            parts: Object.fromEntries(partSteps.map(({ key }) => [
+                key, restored.parts[key] ?? catalog[key][0]?.id,
+            ])),
+        } satisfies Build;
+    });
     const previewColor = colors[build.color ?? 0];
     const requestedColor = previewColor.image ? previewColor : colors[0];
     const [stageColor, setStageColor] = useState(requestedColor);
@@ -272,8 +333,8 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
         });
         return () => { current = false; };
     }, [requestedColor, stageColor, basePhoto]);
-    const [step, setStep] = useState(draft?.step ?? initialStep);
-    const [furthestStep, setFurthestStep] = useState(draft?.furthestStep ?? (editId ? engravingStep : initialStep));
+    const [step, setStep] = useState(initialStep);
+    const [furthestStep, setFurthestStep] = useState(loginBuild?.furthestStep ?? (editId ? engravingStep : initialStep));
     const activePart = partSteps[step - firstPartStep];
     const engraving = build.engraving ?? { text: "", font: "이탤릭" as EngravingFont };
     const setEngraving = (text: string, font: EngravingFont = engraving.font) => setBuild(current => ({ ...current, engraving: { text: text.toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 12), font } }));
@@ -282,26 +343,26 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
         setOverviewStep(null);
         setStep(nextStep);
     };
+    const canAdvance = step === 1 ? categoryId === bike.categoryId
+        : step === 2 ? build.size !== null
+        : step === 3 ? build.color !== null
+        : activePart ? build.parts[activePart.key] !== undefined
+        : true;
     const advance = () => {
+        if (!canAdvance) return;
+        if (fromStart && step === 1) {
+            navigate(`/customize/${bike.id}`, { state: { modelSelected: true } });
+            return;
+        }
+        if (activePart) setZoom(1);
         const nextStep = step + 1;
         setFurthestStep((furthest) => Math.max(furthest, nextStep));
         changeStep(nextStep);
     };
     const selectPart = (kind: PartKind, id: string | null) => {
         setBuild((current) => ({ ...current, parts: { ...current.parts, [kind]: id } }));
-        setZoom(1);
-        advance();
     };
-    const [summaryOpen, setSummaryOpen] = useState(draft?.summaryOpen ?? true);
-
-    useEffect(() => {
-        const currentDraft: BuildDraft = { build, categoryId, step, furthestStep, summaryOpen };
-        try {
-            sessionStorage.setItem(draftKey, JSON.stringify(currentDraft));
-        } catch {
-            // The current configuration stays usable when browser storage is unavailable.
-        }
-    }, [build, categoryId, step, furthestStep, summaryOpen, draftKey]);
+    const [summaryOpen, setSummaryOpen] = useState(loginBuild?.summaryOpen ?? true);
 
     const [helpOpen, setHelpOpen] = useState(false);
     const [zoom, setZoom] = useState(1);
@@ -312,9 +373,6 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
     const overview = overviewStep === step;
     const partZoom = useRef(1);
     const canTogglePartView = show3D && Boolean(activePart);
-    const cameraButtonLabel = canTogglePartView
-        ? overviewStep === step ? "부품 확대 보기" : "자전거 전체 보기"
-        : "미리보기 초기화";
     const toggleCameraView = () => {
         if (canTogglePartView && overview) {
             setZoom(partZoom.current);
@@ -333,7 +391,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
     const { cart: cartItems } = useShop();
     const [addingBike, setAddingBike] = useState(false);
     const purchasePending = useRef(false);
-    const [selectedGearImages, setSelectedGearImages] = useState<string[]>([]);
+    const [selectedGearImages, setSelectedGearImages] = useState<string[]>(() => loginBuild?.gearImages.filter(image => gear.some(item => item.image === image)) ?? []);
     const selectedGear = gear.filter(({ image }) => selectedGearImages.includes(image));
     const summaryGear = selectedGear.map(gearCartItem);
     const buildTotal = price + calculateTotals(summaryGear).subtotal;
@@ -350,13 +408,13 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
         helpToggle.current?.focus();
     };
     const values = [
-        category,
-        model.toUpperCase(),
+        categoryNames[categoryId] ?? categoryId,
+        categoryId === bike.categoryId ? model.toUpperCase() : undefined,
         build.size?.toString(),
         build.color === null ? undefined : colors[build.color].name,
         ...partSteps.map(({ key }) => {
             const id = build.parts[key];
-            return id === null ? "기본 구성" : catalog[key].find((option) => option.id === id)?.name;
+            return id === null ? catalog[key][0]?.name : catalog[key].find((option) => option.id === id)?.name;
         }),
     ];
 
@@ -366,9 +424,15 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
     const optionDescription = ["자전거 카테고리", "자전거 모델", "프레임 사이즈", "프레임 컬러",
         "타이어", "휠", "핸들바", "안장", "추천 제품", "선택 사항"][step];
 
-    const canAddBike = build.size !== null && build.color !== null && partSteps.every(({ key }) => build.parts[key] !== undefined);
+    const canAddBike = !fromStart && furthestStep >= 2 && categoryId === bike.categoryId && build.size !== null && build.color !== null && partSteps.every(({ key }) => build.parts[key] !== undefined);
     const configuredId = JSON.stringify(["custom", bike.id, build.size, previewColor.name, ...partSteps.map(({ key }) => build.parts[key]), ...(engraving.text ? [engraving] : [])]);
 
+    // Reflect the signed-in member's actual saved configurations, not a transient click.
+    const isBuildSaved = useSyncExternalStore(
+        subscribeAccountActivity,
+        () => Boolean(memberUid && readAccountList(memberUid, "builds").some(({ id }) => id === configuredId)),
+        () => false,
+    );
     const bikeInCart = cartItems.some(({ id }) => id === configuredId);
 
     const addBike = async (buyNow: boolean) => {
@@ -404,25 +468,47 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
         }
     };
 
+    const loginForSave = () => {
+        // This is an explicit login handoff only, not automatic draft persistence.
+        // Back/refresh does not reload this draft; only a successful login returns it.
+        const loginBuild: LoginBuildDraft = {
+            build, categoryId, step, furthestStep,
+            gearImages: selectedGearImages, summaryOpen,
+        };
+        navigate("/login", {
+            state: {
+                returnTo: `/customize/${bike.id}`,
+                returnState: { loginBuild, ...(editId ? { editId } : {}) },
+            },
+        });
+    };
+
     const save = async () => {
+        setNotice("");
+        // Check Firebase even if the authentication listener is still loading.
         try {
-            const user = await getAccountUser().catch(() => null);
-            if (user) {
-                const image = requestedColor.image ?? basePhoto;
-                saveAccountEntry(user.uid, "builds", {
-                    id: configuredId, title: model, image, configuration: build, href: `/customize/${bike.id}`,
-                    details: [previewColor.name, build.size !== null ? `사이즈 ${build.size}` : undefined].filter(Boolean).join(" · "),
-                    date: new Date().toISOString(),
-                    cartItem: canAddBike ? {
-                        id: configuredId, name: model, price, image, quantity: 1, pickupOnly: true,
-                        options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성")), ...(engraving.text ? [`각인 ${engraving.text} · ${engraving.font}`] : [])],
-                    } : undefined,
-                });
+            const user = await getAccountUser();
+            if (!user || user.isAnonymous) {
+                loginForSave();
+                return;
             }
-            localStorage.setItem(storageKey, JSON.stringify(build));
-            setNotice("이 브라우저에 구성을 저장했어요.");
+            if (memberUid && user.uid !== memberUid) {
+                setNotice("로그인 상태가 변경됐어요. 다시 저장해 주세요.");
+                return;
+            }
+            const image = requestedColor.image ?? basePhoto;
+            saveAccountEntry(user.uid, "builds", {
+                id: configuredId, title: model, image, configuration: build, href: `/customize/${bike.id}`,
+                details: [previewColor.name, build.size !== null ? `사이즈 ${build.size}` : undefined].filter(Boolean).join(" · "),
+                date: new Date().toISOString(),
+                cartItem: canAddBike ? {
+                    id: configuredId, name: model, price, image, quantity: 1, pickupOnly: true,
+                    options: [`색상 ${previewColor.name}`, `사이즈 ${build.size}`, ...values.slice(firstPartStep).filter((value): value is string => Boolean(value && value !== "기본 구성")), ...(engraving.text ? [`각인 ${engraving.text} · ${engraving.font}`] : [])],
+                } : undefined,
+            });
         } catch {
-            setNotice("구성을 저장하지 못했어요.");
+            if (!memberUid) loginForSave();
+            else setNotice("구성을 저장하지 못했어요.");
         }
     };
 
@@ -434,7 +520,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
     );
 
     return (
-        <article className="bike-build bike-build--detail">
+        <article className="bike-build bike-build--detail" data-engraving-step={step === engravingStep} data-step={step}>
             <div className="bike-build__configurator">
                 <div className="bike-build__workspace" data-summary={summaryOpen}>
                     <section className="bike-build__preview" aria-label="자전거 미리보기">
@@ -445,16 +531,18 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                         <section id="bike-build-help" className="bike-build__help-panel" aria-labelledby="bike-build-help-title" hidden={!helpOpen}
                             onKeyDown={(event) => { if (event.key === "Escape") closeHelp(); }}>
                             <div className="bike-build__help-heading">
-                                <CircleHelp size={20} aria-hidden="true" />
-                                <h2 id="bike-build-help-title">3D 커스터마이징 도움말</h2>
+                                <div className="bike-build__help-title">
+                                    <span>HELP</span>
+                                    <h2 id="bike-build-help-title">3D 커스터마이징 도움말</h2>
+                                    <p>세 가지만 알면 바로 시작할 수 있어요.</p>
+                                </div>
                                 <button type="button" aria-label="도움말 닫기" onClick={closeHelp}><X size={20} aria-hidden="true" /></button>
                             </div>
                             <ul>
-                                <li><span><List size={20} aria-hidden="true" /></span><div><strong>옵션 선택</strong><p>옵션 목록에서 원하는 구성을 선택하세요.</p></div></li>
-                                <li><span><RotateCcw size={20} aria-hidden="true" /></span><div><strong>3D 화면 조작</strong><p>드래그해서 자전거를 돌려보세요. 부품 단계에서는 해당 부품을 가까이 보여드려요.</p></div></li>
-                                <li><span><Eye size={20} aria-hidden="true" /></span><div><strong>선택 결과 확인</strong><p>선택한 옵션은 SUMMARY에 반영돼요. 3D 미리보기에서 컬러와 부품을 확인할 수 있어요.</p></div></li>
+                                <li><span><MousePointerClick size={20} aria-hidden="true" /></span><div><strong>옵션 선택</strong><p>아래 단계 바에서 옵션을 골라 주세요.</p></div></li>
+                                <li><span><Box size={20} aria-hidden="true" /></span><div><strong>3D 화면 조작</strong><p>드래그로 자전거를 회전하고,<br />버튼으로 확대 · 축소해요.</p></div></li>
+                                <li><span><SquareCheck size={20} aria-hidden="true" /></span><div><strong>선택 결과 확인</strong><p>3D 화면과 SUMMARY에 바로 반영돼요.</p></div></li>
                             </ul>
-                            <Link to="/support"><MessageCircle size={19} aria-hidden="true" /> 고객 지원 연결 <ChevronRight size={19} aria-hidden="true" /></Link>
                         </section>
                         <div className="bike-build__stage" data-view={show3D ? "3d" : "photo"}>
                             {show3D ? (
@@ -463,7 +551,17 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                                         part={activePart?.key} overview={overview} zoom={zoom} cameraReset={cameraReset} onUnavailable={on3DUnavailable} />
                                 </Suspense>
                             ) : photoPreview}
-                            {step >= engravingStep && engraving.text && <div className="bike-build__engraving-preview" data-font={engraving.font}><small>● 각인 미리보기</small><strong>{engraving.text}</strong><span>글꼴 · {engraving.font}</span></div>}
+                            {step >= engravingStep && engraving.text && (
+                                <div className="bike-build__engraving-preview" data-font={engraving.font}>
+                                    <span className="bike-build__engraving-marker" aria-hidden="true" />
+                                    <span className="bike-build__engraving-connector" aria-hidden="true" />
+                                    <div className="bike-build__engraving-card">
+                                        <small>각인 미리보기</small>
+                                        <strong>{engraving.text}</strong>
+                                        <span>글꼴 · {engraving.font}</span>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                         {webGLUnavailable && <p className="bike-build__mode-note" role="status">이 브라우저에서는 사진으로 미리보기를 표시해요.</p>}
                         {show3D && <p className="bike-build__mode-note">3D 데모 · 드래그하여 회전</p>}
@@ -473,15 +571,23 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                         <div className="bike-build__controls" aria-label="미리보기 조작">
                             <button type="button" disabled={zoom <= .7} onClick={() => setZoom(Math.max(.7, zoom - .15))}><ZoomOut aria-hidden="true" /> 축소</button>
                             <button type="button" disabled={zoom >= 1.6} onClick={() => setZoom(Math.min(1.6, zoom + .15))}><ZoomIn aria-hidden="true" /> 확대</button>
-                            <button type="button" disabled={!show3D} onClick={toggleCameraView}>{canTogglePartView ? cameraButtonLabel : <><RotateCcw aria-hidden="true" /> 초기화</>}</button>
+                            <button type="button" disabled={!show3D} onClick={toggleCameraView}><RotateCcw aria-hidden="true" /><span>{canTogglePartView ? (overview ? "부품 보기" : "전체 보기") : "초기화"}</span></button>
                         </div>
+                        {!summaryOpen && <button type="button" className="bike-build__summary-reopen" aria-controls="bike-build-summary-content" aria-expanded={false} onClick={() => setSummaryOpen(true)}>
+                            <strong>선택 요약 펼쳐보기</strong>
+                            <span>{Math.min(step + 1, steps.length)} / {steps.length} <ChevronUp size={16} aria-hidden="true" /></span>
+                        </button>}
                     </section>
                     <div className="bike-build__summary-slot">
                         <div className="bike-build__summary-clip">
                             <aside className="bike-build__summary" aria-label="선택 요약">
                                 <div className="bike-build__summary-top">
                                     {summaryOpen && <h2>SUMMARY</h2>}
-                                    <button className="bike-build__summary-save" type="button" onClick={save} inert={!summaryOpen}><Bookmark size={17} /> 저장</button>
+                                    <button className="bike-build__summary-save" type="button" onClick={save} inert={!summaryOpen}
+                                        aria-label={isBuildSaved ? "저장된 구성" : "구성 저장"}
+                                        title={isBuildSaved ? "저장된 구성" : memberUid ? "구성 저장" : "로그인 후 구성 저장"}>
+                                        <Bookmark size={17} fill={isBuildSaved ? "#222222" : "none"} color={isBuildSaved ? "#222222" : "currentColor"} aria-hidden="true" /> 저장
+                                    </button>
                                     <button className="bike-build__summary-toggle" type="button" aria-expanded={summaryOpen}
                                         aria-controls="bike-build-summary-content" aria-label={summaryOpen ? "선택 요약 접기" : "선택 요약 펼치기"}
                                         onClick={() => setSummaryOpen((open) => !open)}>
@@ -495,34 +601,27 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                                         {steps.slice(0, gearStep).map((label, index) => (
                                             <div key={label} className="bike-build__summary-row" data-current={step === index} data-pending={index > furthestStep}>
                                                 <dt>{label}</dt>
-                                                <dd>{values[index] ?? (step === index ? "선택 중" : "선택 전")}</dd>
+                                                <dd>{index > furthestStep ? "선택 전" : values[index] ?? (step === index ? "선택 중" : "선택 전")}</dd>
                                                 {values[index] && index <= furthestStep && <button type="button" aria-label={`${label} 변경`} onClick={() => changeStep(index)}>변경</button>}
                                             </div>
                                         ))}
                                         <div className="bike-build__summary-row bike-build__summary-gear-row" data-current={step === gearStep} data-pending={gearStep > furthestStep}>
                                             <dt>{steps[gearStep]}</dt>
-                                            <dd className="bike-build__summary-gear">
-                                                {summaryGear.length ? (
-                                                    <ul aria-label="담긴 추천 장비">
-                                                        {summaryGear.map(({ id, name }) => {
-                                                            const item = selectedGear.find(({ image }) => gearCartId(image) === id);
-                                                            return <li key={id}>
-                                                                <span title={name}>{name}</span>
-                                                                <button type="button" className="bike-build__gear-remove"
-                                                                    aria-label={`${name} 제거`} disabled={addingBike || !item}
-                                                                    onClick={() => { if (item) toggleGear(item); }}>
-                                                                    <X size={14} aria-hidden="true" />
-                                                                </button>
-                                                            </li>;
-                                                        })}
-                                                    </ul>
-                                                ) : "-"}
+                                            <dd className="bike-build__summary-gear" data-multiple={summaryGear.length > 1}>
+                                                {summaryGear.length > 1 ? (
+                                                    <>
+                                                        <strong>{summaryGear.length}개 선택</strong>
+                                                        <small title={summaryGear.map(item => item.name).join(", ")}>{summaryGear[0].name.toUpperCase()} 외 {summaryGear.length - 1}개</small>
+                                                    </>
+                                                ) : summaryGear.length === 1 ? (
+                                                    <span title={summaryGear[0].name}>{summaryGear[0].name.toUpperCase()}</span>
+                                                ) : gearStep > furthestStep ? "선택 전" : "-"}
                                             </dd>
                                             {gearStep <= furthestStep && <button type="button" aria-label="추천 장비 변경" onClick={() => changeStep(gearStep)}>변경</button>}
                                         </div>
-                                        <div className="bike-build__summary-row" data-current={step === engravingStep} data-pending={engravingStep > furthestStep}><dt>각인</dt><dd>{engraving.text || (build.engraving ? "각인 안 함" : "선택 전")}</dd>{engravingStep <= furthestStep && <button type="button" onClick={() => changeStep(engravingStep)}>변경</button>}</div>
+                                        <div className="bike-build__summary-row" data-current={step === engravingStep} data-pending={engravingStep > furthestStep}><dt>각인</dt><dd>{engravingStep > furthestStep ? "선택 전" : engraving.text || (build.engraving ? "각인 안 함" : "선택 전")}</dd>{engravingStep <= furthestStep && <button type="button" onClick={() => changeStep(engravingStep)}>변경</button>}</div>
                                     </dl>
-                                    <div className="bike-build__total"><span>합산 가격</span><strong>₩ {build.size && build.color !== null ? buildTotal.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
+                                    <div className="bike-build__total"><span>합산 가격</span><strong>₩ {furthestStep >= 2 && build.size !== null && build.color !== null ? buildTotal.toLocaleString("ko-KR") : "00,000,000"}</strong></div>
                                     <div className="bike-build__purchase">
                                         <button type="button" disabled={!canAddBike || addingBike || (bikeInCart && !editId && summaryGear.every(({ id }) => cartItems.some(item => item.id === id)))}
                                             onClick={() => { void addBike(false); }}>{editId ? "옵션 변경 저장" : bikeInCart && summaryGear.every(({ id }) => cartItems.some(item => item.id === id)) ? "장바구니에 담김" : "장바구니 담기"}</button>
@@ -537,21 +636,16 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                     </div>
                 </div>
                 <BuildSteps step={step} furthestStep={furthestStep} onSelect={changeStep} detail />
-                {step < steps.length && <DetailOptions key={step} label={steps[step]} description={optionDescription} count={optionCount} actions={<>
-                    {step > 0 && <button className="bike-build__previous" type="button" onClick={() => changeStep(step - 1)}>이전</button>}
-                    {activePart ? <>
-                        <button className="bike-build__part-default" type="button" aria-pressed={build.parts[activePart.key] === null}
-                            onClick={() => selectPart(activePart.key, null)}>기본 구성 유지</button>
-                    </> : step === gearStep ? (
-                        <button className="bike-build__finish" type="button" onClick={advance}>다음</button>
-                    ) : step === engravingStep ? (
+                {step < steps.length && <DetailOptions key={step} label={steps[step]} description={optionDescription} count={optionCount} selectedCount={selectedGear.length} actions={<>
+                    <button className="bike-build__previous" type="button" disabled={step === 0} onClick={() => changeStep(step - 1)}>이전</button>
+                    {step === engravingStep ? (
                         <button className="bike-build__finish" type="button" onClick={() => { setEngraving(engraving.text); setSummaryOpen(true); setNotice("구성이 완료됐어요."); advance(); }}>선택 완료</button>
-                    ) : step < furthestStep && step > 1 ? (
-                        <button className="bike-build__finish" type="button" onClick={advance}>다음</button>
-                    ) : null}
+                    ) : (
+                        <button className="bike-build__finish" type="button" disabled={!canAdvance} onClick={advance}>{step === gearStep ? "선택 완료" : "다음"}</button>
+                    )}
                 </>}>
                     {step === 3 && colors.map(({ name, finish }, index) => (
-                        <button className="bike-build__color" key={name} type="button" aria-pressed={build.color === index} onClick={() => { setBuild({ ...build, color: index }); advance(); }}>
+                        <button className="bike-build__color" key={name} type="button" aria-pressed={build.color === index} onClick={() => setBuild(current => ({ ...current, color: index }))}>
                             <span className="bike-build__swatch" style={{ background: finish }} />
                             <span>
                                 <strong>프레임 컬러 {index + 1}</strong>
@@ -560,40 +654,47 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                             {build.color === index && <SelectionCheck />}
                         </button>
                     ))}
-                    {step === 2 && sizes.map((size) => <button className="bike-build__option bike-build__size" key={size} type="button" aria-pressed={build.size === size} onClick={() => { setBuild({ ...build, size }); advance(); }}><strong>{size}</strong>{build.size === size && <SelectionCheck />}</button>)}
+                    {step === 2 && sizes.map((size) => <button className="bike-build__option bike-build__size" key={size} type="button" aria-pressed={build.size === size} onClick={() => setBuild(current => ({ ...current, size }))}><span className="bike-build__option-info"><strong>{size}</strong>{build.size === size && <small>선택한 사이즈</small>}</span>{build.size === size && <SelectionCheck />}</button>)}
                     {step < 2 && (
                         <div className="bike-build__photo-grid">
                             {step === 1 && modelOptions.map((option) => (
                                 option.id === bike.id ? (
-                                    <button key={option.id} className="bike-build__option bike-build__bike-card" type="button" aria-pressed="true" onClick={advance}>
+                                    <button key={option.id} className="bike-build__option bike-build__bike-card" type="button" aria-pressed="true" onClick={() => setCategoryId(bike.categoryId)}>
                                         <OptionPhoto src={option.colors[0].image ?? bikePhoto(option.image)} />
-                                        <strong>{option.name}</strong><SelectionCheck />
+                                        <span className="bike-build__option-info"><strong>{option.name}</strong><small>{categoryNames[option.categoryId]}</small></span><SelectionCheck />
                                     </button>
                                 ) : <ModelOption key={option.id} bike={option} />
                             ))}
                             {step === 0 && <CategoryOptions compact categoryId={categoryId} onSelect={(id) => {
                                 setCategoryId(id);
                                 if (id !== bike.categoryId) setFurthestStep(1);
-                                advance();
                             }} />}
                         </div>
                     )}
                     {activePart && (
                         <div className="bike-build__part-options" data-part={activePart.key}>
                             <div className="bike-build__photo-grid">
-                                {catalog[activePart.key].map(({ id, name, thumbnailScale }) => (
+                                {catalog[activePart.key].map(({ id, name, thumbnailScale, productUrl }, index) => (
                                     <button key={id} className="bike-build__option bike-build__bike-card bike-build__part-card"
-                                        type="button" aria-pressed={build.parts[activePart.key] === id} onClick={() => selectPart(activePart.key, id)}>
+                                        type="button" aria-pressed={build.parts[activePart.key] === id || (index === 0 && build.parts[activePart.key] === null)} onClick={() => selectPart(activePart.key, id)}>
                                         <OptionPhoto src={partImage(id)} scale={thumbnailScale} removeBackground />
-                                        <strong>{name}</strong>
-                                        {build.parts[activePart.key] === id && <SelectionCheck />}
+                                        <span className="bike-build__option-info"><strong>{name}</strong><small>{productUrl.match(/\/p\/(\d+)/)?.[1] ? `상품번호 ${productUrl.match(/\/p\/(\d+)/)?.[1]}` : ""}</small></span>
+                                        {(build.parts[activePart.key] === id || (index === 0 && build.parts[activePart.key] === null)) && <SelectionCheck />}
                                     </button>
                                 ))}
+
                             </div>
                         </div>
                     )}
                     {step === engravingStep && <div className="bike-build__engraving">
-                        <div className="bike-build__engraving-input"><label htmlFor="build-engraving">각인 문구</label><div><input id="build-engraving" value={engraving.text} maxLength={12} placeholder="RIDE FAST" onChange={e => setEngraving(e.target.value)} /><span>{engraving.text.length}/12</span></div><small>영문 대문자 · 숫자 최대 12자까지 입력할 수 있어요.</small></div>
+                        <div className="bike-build__engraving-input">
+                            <label htmlFor="build-engraving">각인 문구</label>
+                            <div>
+                                <input id="build-engraving" value={engraving.text} maxLength={12} placeholder="RIDE FAST" aria-describedby="build-engraving-hint" autoComplete="off" onChange={e => setEngraving(e.target.value)} />
+                                <span>{engraving.text.length}/12</span>
+                            </div>
+                            <small id="build-engraving-hint">영문 대문자 · 숫자 최대 12자까지 입력할 수 있어요.</small>
+                        </div>
                         <fieldset><legend>글꼴</legend><div>{engravingFonts.map(font => <button type="button" key={font} data-font={font} aria-pressed={engraving.font === font} onClick={() => setEngraving(engraving.text, font)}><strong>{engraving.text || "RIDE FAST"}</strong><small>{font}</small></button>)}</div></fieldset>
                         <button type="button" className="bike-build__engraving-skip" onClick={() => { setEngraving(""); setSummaryOpen(true); advance(); }}>각인 안 함</button>
                     </div>}
@@ -611,7 +712,7 @@ function BikeCustomizer({ bike, initialStep, draftKey, savedBuild, editId }: { b
                                                 <span className="bike-build__option-photo">
                                                     <img src={gearImage(image)} alt="" />
                                                 </span>
-                                                <strong>{name}</strong>
+                                                <span className="bike-build__option-info"><strong>{name}</strong></span>
                                                 {inCart && <SelectionCheck />}
                                             </button>
                                         );

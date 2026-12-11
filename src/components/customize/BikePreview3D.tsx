@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import {
     AmbientLight, Color, DirectionalLight, Group, HemisphereLight, Mesh, PerspectiveCamera,
-    Scene, Vector3, WebGLRenderer,
+    Scene, Vector3, WebGLRenderer, PMREMGenerator, ACESFilmicToneMapping, SRGBColorSpace, CanvasTexture, PlaneGeometry, MeshBasicMaterial,
 } from "three";
-import type { BufferGeometry, Material } from "three";
+import type { BufferGeometry, Material, Texture } from "three";
+import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { bikeLayout, buildBike } from "./bikeGeometry";
+import { bikeLayout, bikeEngravingPoint, buildBike, applyBikeOptions } from "./bikeGeometry";
 import type { BikeKind, PartVariants } from "./bikeGeometry";
 import type { PartKind } from "../../data/customize/customizeParts";
 
@@ -21,15 +23,25 @@ type Props = {
 };
 
 function disposeBike(group: Group) {
+    const textures = new Set<Texture>();
+    group.userData.paintMaps?.forEach((texture: Texture) => textures.add(texture));
+    group.userData.paintEmbeddedMaps?.forEach((texture: Texture) => textures.add(texture));
     const geometries = new Set<BufferGeometry>();
     const materials = new Set<Material>();
     group.traverse((object) => {
         if (!(object instanceof Mesh)) return;
         geometries.add(object.geometry);
-        for (const material of Array.isArray(object.material) ? object.material : [object.material]) materials.add(material);
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+            materials.add(material);
+            // Also release embedded cockpit textures and generated sidewall decals.
+            for (const value of Object.values(material)) {
+                if (value && typeof value === "object" && "isTexture" in value && value.isTexture) textures.add(value as Texture);
+            }
+        }
     });
-    geometries.forEach((item) => item.dispose());
-    materials.forEach((item) => item.dispose());
+    geometries.forEach(item => item.dispose());
+    materials.forEach(item => item.dispose());
+    textures.forEach(texture => texture.dispose());
 }
 
 type CameraPose = { target: Vector3; position: Vector3 };
@@ -43,6 +55,16 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
     renderer.domElement.setAttribute("aria-hidden", "true");
 
     const scene = new Scene();
+    renderer.outputColorSpace = SRGBColorSpace;
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    const pmrem = new PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    const environment = pmrem.fromScene(room, 0.025);
+    scene.environment = environment.texture;
+    scene.environmentIntensity = 1.0;
+    room.dispose();
+    pmrem.dispose();
     const camera = new PerspectiveCamera(37, 1, 0.05, 30);
     const controls = new OrbitControls(camera, renderer.domElement);
     renderer.domElement.style.touchAction = "pan-y";
@@ -51,19 +73,54 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
     controls.minPolarAngle = 0.55;
     controls.maxPolarAngle = 1.85;
     controls.rotateSpeed = 0.62;
-    const sky = new HemisphereLight(0xf5f8ff, 0x8b7770, 2);
-    const key = new DirectionalLight(0xfff0dc, 3);
+    const sky = new HemisphereLight(0xf8faff, 0x777b83, 0.55);
+    const key = new DirectionalLight(0xfffaf4, 1.3);
     key.position.set(1.5, 4, 4);
-    const rim = new DirectionalLight(0xd4e5ff, 2.2);
+    const rim = new DirectionalLight(0xf3f6ff, 0.85);
     rim.position.set(-1.5, 2.5, -3);
-    scene.add(sky, key, rim, new AmbientLight(new Color(0xffffff), 0.45));
+    scene.add(sky, key, rim, new AmbientLight(new Color(0xffffff), 0.08));
+
+    const shadowCanvas = document.createElement("canvas");
+    shadowCanvas.width = 256;
+    shadowCanvas.height = 128;
+    const shadowContext = shadowCanvas.getContext("2d")!;
+    shadowContext.translate(128, 64);
+    shadowContext.scale(1, 0.5);
+    const gradient = shadowContext.createRadialGradient(0, 0, 0, 0, 0, 125);
+    gradient.addColorStop(0, "rgba(20,20,20,0.28)");
+    gradient.addColorStop(0.45, "rgba(20,20,20,0.16)");
+    gradient.addColorStop(1, "rgba(20,20,20,0)");
+    shadowContext.fillStyle = gradient;
+    shadowContext.fillRect(-128, -128, 256, 256);
+    const shadowTexture = new CanvasTexture(shadowCanvas);
+    const shadow = new Mesh(new PlaneGeometry(2.7, 0.65), new MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -0.018;
+    scene.add(shadow);
 
     let bike: Group | undefined;
+    let studio: import("three").WebGLRenderTarget | undefined;
+    let studioLoading = false;
+    let disposed = false;
     let frame = 0;
     let shot: { target: Vector3; position: Vector3; startedAt: number } | undefined;
     let lastView: { kind: BikeKind; focus: PartKind | undefined; zoom: number } | undefined;
 
-    const draw = () => renderer.render(scene, camera);
+    // Reference points measured on each existing GLB's top tube. Project the
+    // marker with the same camera as the bike so rotation and zoom stay aligned.
+    const engravingPoint = new Vector3();
+    const draw = () => {
+        renderer.render(scene, camera);
+        const stage = host.parentElement;
+        if (!stage || !lastView) return;
+        engravingPoint.set(...bikeEngravingPoint(lastView.kind)).project(camera);
+        const x = (engravingPoint.x + 1) / 2;
+        const y = (1 - engravingPoint.y) / 2;
+        stage.style.setProperty("--engraving-anchor-x", `${x * 100}%`);
+        stage.style.setProperty("--engraving-anchor-y", `${y * 100}%`);
+        stage.dataset.engravingAnchorSide = x > .64 ? "left" : "right";
+        stage.dataset.engravingAnchorVisible = String(x >= 0 && x <= 1 && y >= 0 && y <= 1 && Math.abs(engravingPoint.z) <= 1);
+    };
     controls.addEventListener("change", draw);
     controls.addEventListener("start", () => {
         cancelAnimationFrame(frame);
@@ -76,6 +133,23 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
             disposeBike(bike);
         }
         bike = next;
+        const tarmac = !!next.userData.paintMaps;
+        sky.intensity = tarmac ? .28 : .55;
+        key.intensity = tarmac ? .78 : 1.3;
+        rim.intensity = tarmac ? .48 : .85;
+        scene.environmentIntensity = 1.0;
+        scene.environment = tarmac && studio ? studio.texture : environment.texture;
+        if (tarmac && !studio && !studioLoading) {
+            studioLoading = true;
+            new EXRLoader().load(`${import.meta.env.BASE_URL}models/customize/tarmac-studio.exr`, source => {
+                if (disposed) { source.dispose(); return; }
+                const generator = new PMREMGenerator(renderer);
+                studio = generator.fromEquirectangular(source);
+                source.dispose();
+                generator.dispose();
+                if (bike?.userData.paintMaps) { scene.environment = studio.texture; draw(); }
+            }, undefined, () => { studioLoading = false; });
+        }
         scene.add(bike);
         draw();
     };
@@ -83,11 +157,12 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
     const setView = (kind: BikeKind, focus: PartKind | undefined, zoom: number, immediate = false, pose?: CameraPose) => {
         lastView = { kind, focus, zoom };
         const layout = bikeLayout(kind);
-        const target = pose?.target ?? (focus ? new Vector3(...layout.focus[focus]) : new Vector3(0, 0.8, 0));
+        const target = pose?.target ?? (focus ? new Vector3(...layout.focus[focus]) : new Vector3(0, kind === "tarmac-sl9" ? .75 : .8, 0));
         const closeup = focus === "wheel" ? 1.85 : focus === "tire" ? 1.44 : 1.38;
-        const distance = (focus ? closeup * Math.max(1, 1 / camera.aspect) : Math.max(2.95, 4.25 / camera.aspect)) / zoom;
+        const distance = (focus ? closeup * Math.max(1, 1 / camera.aspect) : Math.max(kind === "tarmac-sl9" ? 3.15 : 2.75, 4.65 / camera.aspect)) / zoom;
         const direction = focus === "saddle" || focus === "handlebar"
-            ? new Vector3(0.8, 1.0, 2.9) : new Vector3(-0.38, 0.42, 3);
+            ? new Vector3(0.8, 1.0, 2.9) : focus ? new Vector3(-0.38, 0.42, 3)
+            : kind === "tarmac-sl9" ? new Vector3(0, .06, 3) : new Vector3(1.35, 0.45, 3);
         const position = pose?.position ?? target.clone().add(direction.normalize().multiplyScalar(distance));
         cancelAnimationFrame(frame);
         if (immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -130,16 +205,32 @@ function createViewer(host: HTMLDivElement, onUnavailable: () => void) {
 
     return {
         setBike,
+        updateBike(kind: BikeKind, color: number, parts: PartVariants) {
+            if (bike) { applyBikeOptions(bike, kind, color, parts); draw(); }
+        },
         setView,
         getPose: () => ({ target: controls.target.clone(), position: camera.position.clone() }),
         dispose() {
+            disposed = true;
+            studio?.dispose();
             cancelAnimationFrame(frame);
             observer.disconnect();
             controls.dispose();
             if (bike) disposeBike(bike);
             renderer.domElement.removeEventListener("webglcontextlost", onUnavailable);
+            shadow.geometry.dispose();
+            shadow.material.dispose();
+            shadowTexture.dispose();
+            environment.dispose();
             renderer.dispose();
             renderer.domElement.remove();
+            const stage = host.parentElement;
+            stage?.style.removeProperty("--engraving-anchor-x");
+            stage?.style.removeProperty("--engraving-anchor-y");
+            if (stage) {
+                delete stage.dataset.engravingAnchorSide;
+                delete stage.dataset.engravingAnchorVisible;
+            }
         },
     };
 }
@@ -151,6 +242,11 @@ export default function BikePreview3D({ kind, color, parts, part, overview, zoom
     const previousView = useRef<{ kind: BikeKind; part?: PartKind; overview: boolean; zoom: number; cameraReset: number } | undefined>(undefined);
     const partPose = useRef<CameraPose | undefined>(undefined);
     const { tire, wheel, handlebar, saddle } = parts;
+    const latestOptions = useRef({ color, parts: { tire, wheel, handlebar, saddle } });
+    useEffect(() => {
+        latestOptions.current = { color, parts: { tire, wheel, handlebar, saddle } };
+        viewer.current?.updateBike(kind, color, { tire, wheel, handlebar, saddle });
+    }, [kind, color, tire, wheel, handlebar, saddle]);
 
     useEffect(() => {
         if (!host.current) return;
@@ -171,12 +267,17 @@ export default function BikePreview3D({ kind, color, parts, part, overview, zoom
     useEffect(() => {
         const current = viewer.current;
         if (!current) return;
-        try {
-            current.setBike(buildBike(kind, color, { tire, wheel, handlebar, saddle }));
-        } catch {
-            onUnavailable();
-        }
-    }, [kind, color, tire, wheel, handlebar, saddle, onUnavailable]);
+        let cancelled = false;
+        buildBike(kind).then(model => {
+            if (cancelled || viewer.current !== current) {
+                disposeBike(model);
+                return;
+            }
+            applyBikeOptions(model, kind, latestOptions.current.color, latestOptions.current.parts);
+            current.setBike(model);
+        }).catch(() => { if (!cancelled) onUnavailable(); });
+        return () => { cancelled = true; };
+    }, [kind, onUnavailable]);
 
     useEffect(() => {
         const current = viewer.current;

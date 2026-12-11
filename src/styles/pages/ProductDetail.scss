@@ -763,3 +763,135 @@
     font-size: .8rem;
     color: var(--color-text-secondary);
 }
+
+// Figma 992:236 — shared S-Works review count and purchase-review cards.
+.product-detail[data-line="s-works"] {
+    .product-order__price {
+        gap: var(--space-16);
+        strong {
+            font-size: clamp(1.65rem, 2.5vw, 40px);
+            line-height: 1.1;
+            letter-spacing: -.4px;
+        }
+        .product-order__review-link {
+            font-family: var(--font-body);
+            font-size: var(--type-body-small);
+            font-weight: 400;
+            line-height: 22px;
+            letter-spacing: .05px;
+            color: var(--color-text-secondary);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+    }
+
+    #product-reviews {
+        > h2 {
+            margin-bottom: var(--space-32);
+            font-size: var(--type-heading-4);
+            line-height: calc(38 / 32);
+            letter-spacing: -.2px;
+        }
+        .product-reviews__cards {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 28px;
+        }
+        .product-review-card {
+            display: grid;
+            grid-template-columns: 192px minmax(0, 1fr);
+            align-items: center;
+            column-gap: var(--space-32);
+            min-height: 218px;
+            padding: var(--space-12) 30px var(--space-12) var(--space-12);
+            border: var(--border-width) solid var(--color-border);
+            border-radius: 6px;
+            background: var(--color-background);
+            text-decoration: none;
+
+            &:hover { text-decoration: none; }
+            &:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+        }
+        .product-review-card__photo {
+            width: 192px;
+            height: 192px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .product-review-card__content, .product-review-card__body {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .product-review-card__content { gap: var(--space-32); }
+        .product-review-card__body { gap: var(--space-12); }
+        .product-review-card__meta, .product-review-card__excerpt, .product-review-card__footer p {
+            margin: 0;
+            font-family: var(--font-body);
+            font-size: var(--type-body-medium);
+            font-weight: 400;
+            overflow-wrap: anywhere;
+        }
+        .product-review-card__meta {
+            color: var(--color-text-secondary);
+            line-height: 1.2;
+            white-space: pre-wrap;
+            -webkit-line-clamp: 1;
+        }
+        .product-review-card h3 {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
+            font-size: var(--type-heading-6);
+            line-height: 26px;
+            letter-spacing: .1px;
+            color: var(--color-text);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+        .product-review-card__excerpt {
+            color: #484848;
+            line-height: 26px;
+            -webkit-line-clamp: 2;
+        }
+        .product-review-card__footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-8);
+            p {
+                color: #5f5f5f;
+                line-height: 1.2;
+                display: block;
+                min-width: 0;
+            }
+            time { margin-left: var(--space-8); white-space: nowrap; }
+        }
+        .product-review-card__arrow {
+            display: grid;
+            place-items: center;
+            align-self: center;
+            flex: none;
+            width: 18px;
+            height: 18px;
+            img { width: auto; height: auto; aspect-ratio: auto; }
+        }
+    }
+}
+@media (max-width: 1100px) {
+    .product-detail[data-line="s-works"] #product-reviews .product-reviews__cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+    .product-detail[data-line="s-works"] #product-reviews {
+        > h2 { margin-bottom: var(--space-24); }
+        .product-review-card {
+            grid-template-columns: minmax(0, 1fr);
+            min-height: 0;
+            gap: var(--space-16);
+            padding: var(--space-12);
+        }
+        .product-review-card__photo { width: 100%; height: auto; aspect-ratio: 1; max-height: 230px; }
+        .product-review-card__content { gap: var(--space-16); }
+        .product-review-card h3 { -webkit-line-clamp: 2; }
+    }
+}

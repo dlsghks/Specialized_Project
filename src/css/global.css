@@ -265,19 +265,22 @@ img {
   border-radius: 50%;
   background: var(--color-on-dark);
   color: var(--color-text);
+  overflow: hidden;
+}
+.header-account__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-:is(.account-access, .account-profile, .order-flow, .order-dialog, .my-account, .test-ride, .review-write, .bike-finder) :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea):focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: -2px;
-  border-color: transparent;
-  box-shadow: none;
+:is(input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=image], [type=file], [type=color]),
+textarea,
+select,
+[contenteditable=true]):focus {
+  outline: none !important;
 }
 
-.dealer-finder .dealer-finder__search input:focus-visible {
-  outline: none;
-}
-.dealer-finder .dealer-finder__search:focus-within {
-  outline: 2px solid var(--color-text);
-  outline-offset: -2px;
+textarea {
+  resize: none !important;
 }

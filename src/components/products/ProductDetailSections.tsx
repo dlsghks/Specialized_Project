@@ -4,7 +4,7 @@ import { standardProductSpecs } from "../../data/standardProductSpecs";
 import { studioPhotoProps } from "./removePhotoBackground";
 import { ArrowDownToLine } from "lucide-react";
 import { formatProductPrice, products, won } from "../../data/products";
-import { getRiderReviews, riderReviewImage, riderReviewPath, riderReviews } from "../../data/riderReviews";
+import { riderReviewImage, riderReviewPath, riderReviews, type RiderReview } from "../../data/riderReviews";
 import type { Product, ProductDetailData, ProductSize } from "../../data/productTypes";
 
 type ProductDetailSectionsProps = {
@@ -14,6 +14,8 @@ type ProductDetailSectionsProps = {
     size: ProductSize | null;
     premium: boolean;
     geometryPanel: RefObject<HTMLDetailsElement | null>;
+    matchingReviews: readonly RiderReview[];
+    showReviews: boolean;
 };
 
 const purchaseChecks: Readonly<Partial<Record<string, readonly [string, string]>>> = {
@@ -30,7 +32,7 @@ const purchaseChecks: Readonly<Partial<Record<string, readonly [string, string]>
     슈즈: ["착용 사이즈", "발 길이와 클릿 장착 규격을 확인해 보세요."],
 };
 
-export function ProductDetailSections({ product, page = {}, detailsUrl, size, premium, geometryPanel }: ProductDetailSectionsProps) {
+export function ProductDetailSections({ product, page = {}, detailsUrl, size, premium, geometryPanel, matchingReviews, showReviews }: ProductDetailSectionsProps) {
     const { intro, story, features, highlights, specifications, geometry, manual, grades, frames, reviews } = page;
     const specsPanel = useRef<HTMLDetailsElement>(null);
     const recordedSpecs = new Map<string, string>([["분류", product.category]]);
@@ -50,7 +52,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, pr
     const hasSpecRows = !!standard || !!specifications?.length || recordedSpecs.size > 1;
     const specGeometry = geometry?.rows.length ? geometry : standard?.exampleGeometry;
     const hasSpecifications = specifications?.length || geometry?.rows.length || manual;
-    const matchingReviews = getRiderReviews().filter((review) => review.productId === product.id).slice(0, 2);
+    const previewReviews = premium ? matchingReviews : matchingReviews.slice(0, 2);
     const related = product.id === "4223511" ? products.find(({ id }) => id === "4223512") : undefined;
     const technicalSpecs = standard?.technical;
     const exampleBadge = <small className="product-specs__example">예시</small>;
@@ -193,21 +195,41 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, pr
                     </div>
                 </section>
             )}
-            {(reviews || matchingReviews.length > 0) && (
+            {showReviews && (
                 <section id="product-reviews" aria-labelledby="product-reviews-title">
                     <h2 id="product-reviews-title">라이더 구매 후기</h2>
-                    {matchingReviews.length > 0 ? <div className="product-reviews__cards">
-                        {matchingReviews.map((review) => (
-                            <Link key={review.id} to={riderReviewPath(review.id)}>
-                                <img src={riderReviewImage(review.image)} alt="" loading="lazy" />
-                                <div>
-                                    <small>{riderReviews.some(({ id }) => id === review.id) ? "예시 후기" : "라이더 후기"}{review.rider[2] && review.rider[2] !== "—" && ` / ${review.rider[2]} 사이즈`}</small>
-                                    <h3>{review.title}</h3><p>{review.body}</p>
-                                    <small>{review.author} {review.date}</small>
-                                </div>
-                                <span aria-hidden="true">→</span>
-                            </Link>
-                        ))}
+                    {previewReviews.length > 0 ? <div className="product-reviews__cards">
+                        {previewReviews.map((review) => {
+                            const sample = riderReviews.some(({ id }) => id === review.id);
+                            const reviewType = sample ? "예시 후기" : "라이딩 후기";
+                            const reviewSize = review.rider[2] && review.rider[2] !== "—" ? ` / ${review.rider[2]} 사이즈` : "";
+                            return premium ? (
+                                <Link key={review.id} to={riderReviewPath(review.id)} className="product-review-card">
+                                    <img className="product-review-card__photo" src={riderReviewImage(review.image)} alt="" loading="lazy" />
+                                    <div className="product-review-card__content">
+                                        <div className="product-review-card__body">
+                                            <p className="product-review-card__meta">{reviewType}{reviewSize}</p>
+                                            <h3>{review.title}</h3>
+                                            <p className="product-review-card__excerpt">{review.body}</p>
+                                        </div>
+                                        <div className="product-review-card__footer">
+                                            <p>{review.author || (sample ? "예시 후기" : "라이더")} <time dateTime={review.date}>{review.date.slice(5, 10).replace("-", ".")}</time></p>
+                                            <span className="product-review-card__arrow" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}images/product-detail/review-arrow.svg`} alt="" /></span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            ) : (
+                                <Link key={review.id} to={riderReviewPath(review.id)}>
+                                    <img src={riderReviewImage(review.image)} alt="" loading="lazy" />
+                                    <div>
+                                        <small>{sample ? "예시 후기" : "라이더 후기"}{reviewSize}</small>
+                                        <h3>{review.title}</h3><p>{review.body}</p>
+                                        <small>{review.author} {review.date}</small>
+                                    </div>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+                            );
+                        })}
                     </div> : <div className="product-reviews">
                         <p>아직 등록된 라이더 구매 후기가 없어요.</p>
                         {reviews && <a href={reviews.url} target="_blank" rel="noreferrer">공식 상품 페이지 보기</a>}

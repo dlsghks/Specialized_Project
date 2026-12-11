@@ -664,8 +664,6 @@
         line-height: 26px;
 
         &::placeholder { color: var(--color-text-secondary); }
-        &:focus { border-color: var(--color-text); }
-        &:focus-visible { outline: 0; border-color: var(--color-text); }
         &[aria-invalid=true] { border-color: var(--color-primary); }
     }
     input:not([type=checkbox]) { height: 48px; min-height: 48px; padding: 0 var(--space-16); }
@@ -865,14 +863,33 @@
     .test-ride__done-actions { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 비회원이 대리점 찾기에서 예약을 시작해 로그인한 뒤 돌아왔을 때 안내 */
-.test-ride .test-ride__resume {
-    width: fit-content;
-    margin: 0 0 var(--space-24);
-    padding: var(--space-12) var(--space-16);
+/* 로그인 완료 토스트: 헤더 아래 24, 가운데. 약 3초 뒤 사라진다. */
+.test-ride .test-ride__toast {
+    position: fixed;
+    z-index: 30;
+    top: calc(var(--site-header-height, 70px) + 24px);
+    left: 50%;
+    max-width: calc(100% - 32px);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 14px 24px;
     border-radius: 4px;
-    background: var(--color-background-light);
-    color: var(--color-text);
+    background: var(--color-text);
+    color: var(--color-background);
     font-size: var(--type-body-small);
     line-height: 22px;
+    letter-spacing: .05px;
+    text-align: center;
+    word-break: keep-all;
+    transform: translateX(-50%);
+    animation: test-ride-toast 3s ease both;
+    pointer-events: none;
+}
+@keyframes test-ride-toast {
+    0% { opacity: 0; transform: translate(-50%, -8px); }
+    8%, 88% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .test-ride .test-ride__toast { animation: none; }
 }

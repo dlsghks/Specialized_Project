@@ -42,6 +42,16 @@ type BookingDraft = {
 export const TestRideReservation = () => {
     const location = useLocation();
     const navigate = useNavigate();
+    // 대리점 찾기에서 로그인·회원가입 후 돌아오면 헤더 아래에 약 3초간 안내 토스트를 띄운다.
+    const [resumeToast, setResumeToast] = useState(() => location.state?.resumedBooking ? String(location.state?.store?.name ?? "선택한 매장") : "");
+    useEffect(() => {
+        if (!resumeToast) return;
+        // 새로고침이나 뒤로가기로 다시 들어와도 토스트가 반복되지 않게 표시 여부만 지운다 (매장 정보는 유지).
+        navigate(location.pathname + location.search, { replace: true, state: { ...location.state, resumedBooking: false } });
+        const timer = window.setTimeout(() => setResumeToast(""), 3000);
+        return () => window.clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const draft = location.state?.bookingDraft as BookingDraft | undefined;
     const [account, setAccount] = useState<"checking" | "guest" | "member" | "unavailable">("checking");
     useEffect(() => {
@@ -201,7 +211,7 @@ export const TestRideReservation = () => {
     return <main className="test-ride">
         <Breadcrumbs className="test-ride__breadcrumb" items={[{ label: "대리점 찾기", to: "/dealers" }, { label: "시승·피팅 예약" }]} />
         <header><h1>TEST RIDE BOOKING</h1><p>시승·피팅 예약</p></header>
-        {!confirmedId && location.state?.resumedBooking && preferredStore && <p className="test-ride__resume" role="status">{preferredStore} 시승·피팅 예약을 이어서 진행해 주세요.</p>}
+        {resumeToast && <p className="test-ride__toast" role="status">로그인되었어요. {resumeToast} 예약을 이어서 진행해 주세요.</p>}
         {confirmedId ? <section className="test-ride__done" aria-labelledby="reservation-complete-title">
             <div className="test-ride__done-message">
                 <b aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M7 15.5l5.25 5L23 9.5" /></svg></b>
