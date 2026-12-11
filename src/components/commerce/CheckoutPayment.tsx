@@ -5,11 +5,11 @@ import { getAccountUser, readAccountList, saveAccountEntry, type AccountEntry } 
 import { demoCardIssuers, demoCardNumber } from "../../data/demoCards";
 import type { PaymentMethod } from "../../data/commerce";
 
-export const checkoutBanks = ["국민은행", "신한은행", "우리은행", "하나은행", "농협은행", "기업은행", "카카오뱅크", "토스뱅크"];
-const options: Array<{ id: PaymentMethod; label: string; guide: string }> = [
+const checkoutBanks = ["국민은행", "신한은행", "우리은행", "하나은행", "농협은행", "기업은행", "카카오뱅크", "토스뱅크"];
+const options: Array<{ id: PaymentMethod; label: string; guide?: string }> = [
     { id: "신용카드", label: "카드결제", guide: "NHN KCP" },
     { id: "계좌이체", label: "실시간 계좌이체", guide: "계좌이체" },
-    { id: "네이버페이", label: "네이버페이", guide: "N Pay" },
+    { id: "네이버페이", label: "네이버페이" },
 ];
 
 export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, cardId, onCardChange, validationMessage }: {
@@ -54,7 +54,9 @@ export function CheckoutPayment({ method, onMethodChange, bank, onBankChange, ca
                 {options.map((option) => <div key={option.id}>
                     <label className="order-payment__method">
                         <input type="radio" name="checkout-payment" checked={method === option.id} onChange={() => onMethodChange(option.id)} />
-                        <span>{option.label}</span><small>{option.guide}</small>
+                        <span>{option.label}</span><small>{option.id === "네이버페이"
+                            ? <img src="/images/icons/naver-pay.svg" width="64" height="22" alt="" />
+                            : option.guide}</small>
                     </label>
                     {method === option.id && method === "신용카드" && <div className="order-payment__cards" data-checkout-field="payment">
                         {cards.map((card) => <button className="order-button" aria-pressed={cardId === card.id} key={card.id} type="button" onClick={() => onCardChange(card.id)}>

@@ -12,6 +12,7 @@ export type CartItem = {
     options?: string[];
     pickupOnly?: boolean;
     preferredShipping?: ShippingMethod;
+    pickupLocation?: { name: string; address?: string };
     productId?: string;
 };
 
@@ -23,9 +24,21 @@ export function requiresStorePickup(item: CartItem) {
     return Boolean(item.pickupOnly && !item.productId);
 }
 
+export function itemShipping(item: CartItem): ShippingMethod {
+    if (requiresStorePickup(item)) return "pickup";
+    return item.preferredShipping ?? (item.pickupOnly ? "pickup" : "delivery");
+}
+
+// Firestore expects a single shipping value. Pickup metadata requires "pickup";
+// the individual lines retain their own methods for mixed orders.
 export function preferredOrderShipping(items: readonly CartItem[]): ShippingMethod {
-    return items.some((item) => item.preferredShipping === "pickup" ||
-        (item.preferredShipping === undefined && item.pickupOnly)) ? "pickup" : "delivery";
+    return items.some(item => itemShipping(item) === "pickup") ? "pickup" : "delivery";
+}
+
+export function pickupLocation(items: readonly CartItem[]) {
+    const locations = items.flatMap(item => itemShipping(item) === "pickup" && item.pickupLocation ? [item.pickupLocation] : []);
+    const first = locations[0];
+    return first && locations.every(location => location.name === first.name && location.address === first.address) ? first : null;
 }
 
 export const paymentMethods = ["신용카드", "무통장입금", "카카오페이", "네이버페이", "토스페이", "계좌이체"] as const;
@@ -50,6 +63,10 @@ export type Order = {
     payment: PaymentMethod;
     totals: Totals;
 };
+
+export function isMixedOrder(order: Order) {
+    return order.items.some(item => item.preferredShipping && item.preferredShipping !== order.shipping);
+}
 
 type Shop = { cart: CartItem[]; orders: Order[] };
 type ShopSnapshot = Shop & { loading: boolean; error: boolean; member?: boolean };
@@ -119,6 +136,7 @@ function isCartItem(value: unknown): value is CartItem {
         typeof item.name === "string" &&
         typeof item.price === "number" && Number.isSafeInteger(item.price) && item.price >= 0 &&
         typeof item.quantity === "number" && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= maxQuantity &&
+        (item.preferredShipping === undefined || item.preferredShipping === "pickup" || item.preferredShipping === "delivery") &&
         (item.options === undefined || Array.isArray(item.options) && item.options.every((option) => typeof option === "string"));
 }
 
@@ -230,7 +248,8 @@ export function useShop(): ShopSnapshot {
 const guestOrderIdPattern = /^SP-[0-9]{8}-[0-9A-F]{32}$/;
 
 function guestOrderItems(items: CartItem[]): CartItem[] {
-    return items.map(({ id, name, price, quantity, image, options }) => ({
+    return items.map(({ id, name, price, quantity, image, options, preferredShipping }) => ({
+        ...(preferredShipping ? { preferredShipping } : {}),
         id, name, price, quantity,
         ...(typeof image === "string" && /^\/[^/\\\s]/.test(image) ? { image } : {}),
         ...(options ? { options } : {}),
@@ -411,7 +430,10 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
             : selected;
         const reviewed = new Map(request.items.map((item) => [item.id, item]));
         if (!items.length || items.length !== request.items.length ||
-            items.some(({ id, quantity, price }) => quantity !== reviewed.get(id)?.quantity || price !== reviewed.get(id)?.price) ||
+            items.some(item => {
+                const prior = reviewed.get(item.id);
+                return !prior || item.quantity !== prior.quantity || item.price !== prior.price || itemShipping(item) !== itemShipping(prior);
+            }) ||
             (request.shipping === "delivery" && items.some(requiresStorePickup))) {
             throw new CartChangedError("장바구니 내용이 바뀌었어요. 주문 상품을 다시 확인해 주세요.");
         }
@@ -419,14 +441,18 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
         const order: Order = {
             id: request.id,
             date: new Date().toISOString(),
-            items,
+            items: items.map(item => ({
+                ...item, preferredShipping: itemShipping(item),
+                ...(itemShipping(item) === "pickup" && request.pickupStore
+                    ? { pickupLocation: { name: request.pickupStore, address: request.pickupAddress } } : {}),
+            })),
             shipping: request.shipping,
             ...(request.shipping === "pickup" && request.pickupStore ? {
                 pickupStore: request.pickupStore,
                 ...(request.pickupAddress ? { pickupAddress: request.pickupAddress } : {}),
                 ...(request.pickupFitting ? { pickupFitting: true } : {}),
             } : {}),
-            ...(request.shipping === "delivery" && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
+            ...(items.some(item => itemShipping(item) === "delivery") && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
             payment: request.payment,
             totals: calculateTotals(items, request.coupon, request.points),
         };

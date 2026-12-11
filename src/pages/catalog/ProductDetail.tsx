@@ -216,7 +216,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         purchasePending.current = true;
         setAdding(true);
         setPurchaseStatus("");
-        const id = JSON.stringify([product.id, color?.name, size]);
+        const id = JSON.stringify([product.id, color?.name, size, shipping, shipping === "pickup" ? store?.name : null]);
         try {
             const item: CartItem = {
                 id,
@@ -226,6 +226,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                 quantity: 1,
                 image: gallery[0]?.image,
                 preferredShipping: shipping,
+                ...(shipping === "pickup" && store ? { pickupLocation: store } : {}),
                 options: [color ? `색상 ${color.name}` : "", size === null ? "" : `사이즈 ${size}`].filter(Boolean),
             };
             await addCartItem(item, buyNow);

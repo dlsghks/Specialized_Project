@@ -2,7 +2,7 @@ import { Breadcrumbs } from "../ui/Breadcrumbs";
 import { useLayoutEffect, type ReactNode } from "react";
 import { Bike } from "lucide-react";
 import { Link } from "react-router-dom";
-import { calculateTotals, shippingMethods, type CartItem, type Order } from "../../data/commerce";
+import { calculateTotals, itemShipping, shippingMethods, type CartItem, type Order } from "../../data/commerce";
 import { ProductThumbnail } from "../products/ProductThumbnail";
 import { won } from "../../data/products";
 import "../../styles/pages/Cart.scss";
@@ -64,7 +64,7 @@ export function OrderItems({ items, selection, actions, remove }: { items: reado
                     <div className="order-item__info">
                         <h3>{item.productId ? <Link to={`/products/${item.productId}`}>{item.name}</Link> : item.name}</h3>
                         {!!item.options?.length && <p className="order-item__options">{item.options.join(" / ")}</p>}
-                        <p>{selection ? (item.productId && `제품 번호 ${item.productId}`) : `수량 ${item.quantity}개`}</p>
+                        <p>{selection ? [shippingMethods[itemShipping(item)], item.productId && `제품 번호 ${item.productId}`].filter(Boolean).join(" · ") : `수량 ${item.quantity}개`}</p>
                     </div>
                     {actions?.(item)}
                     <div className="order-item__amount"><strong>{won.format(item.price * item.quantity)}</strong>
@@ -79,7 +79,7 @@ export function OrderItems({ items, selection, actions, remove }: { items: reado
 
 export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결제 금액", items, before, children, shipping }: {
     totals: ReturnType<typeof calculateTotals>; title?: string; totalLabel?: string;
-    items?: readonly CartItem[]; before?: ReactNode; children?: ReactNode; shipping?: Order["shipping"];
+    items?: readonly CartItem[]; before?: ReactNode; children?: ReactNode; shipping?: Order["shipping"] | "mixed";
 }) {
     return (
         <section className="order-summary">
@@ -89,7 +89,7 @@ export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결
             <dl>
                 <div><dt>상품 소계</dt><dd>{won.format(totals.subtotal)}</dd></div>
                 <div><dt>쿠폰 할인</dt><dd className="order-summary__discount">−{won.format(totals.discount)}</dd></div>
-                <div><dt>{shipping === "pickup" ? "매장 수령" : "배송비"}</dt><dd>무료</dd></div>
+                <div><dt>{shipping === "mixed" ? "배송비 · 매장 수령" : shipping === "pickup" ? "매장 수령" : "배송비"}</dt><dd>무료</dd></div>
                 <div className="order-summary__total"><dt>{totalLabel}</dt><dd>{won.format(totals.total)}</dd></div>
             </dl>
             {children}
@@ -98,20 +98,23 @@ export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결
 }
 
 export function OrderReceipt({ order }: { order: Order }) {
+    const pickupItems = order.items.filter(item => (item.preferredShipping ?? order.shipping) === "pickup");
+    const deliveryItems = order.items.filter(item => (item.preferredShipping ?? order.shipping) === "delivery");
+    const mixed = pickupItems.length > 0 && deliveryItems.length > 0;
     const pickup = order.shipping === "pickup";
     const finished = order.status === "배송 완료";
     const ended = order.status === "취소" || order.status === "반품";
-    const labels = pickup ? ["주문 접수", "매장 도착 · 수령 가능", "수령 완료"] : ["주문 접수", "배송 중", "배송 완료"];
+    const labels = mixed ? ["주문 접수", "배송 · 수령 준비", "배송 · 수령 완료"] : pickup ? ["주문 접수", "매장 도착 · 수령 가능", "수령 완료"] : ["주문 접수", "배송 중", "배송 완료"];
     return <section className="order-block order-receipt">
         {ended ? <p role="status">{order.status} 완료</p> : <ol className="order-receipt__steps" aria-label="주문 진행 상태">
             {labels.map((label, index) => <li key={label} aria-current={index === (finished ? 2 : 0) ? "step" : undefined}>{label}</li>)}
         </ol>}
-        <h2>{pickup ? "매장 수령" : "집 배송"}</h2>
-        <OrderItems items={order.items} />
+        {deliveryItems.length > 0 && <><h2>집 배송</h2><OrderItems items={deliveryItems} /></>}
+        {pickupItems.length > 0 && <><h2>매장 수령</h2><OrderItems items={pickupItems} /></>}
         {order.pickupStore && <div className="order-note"><strong>픽업 매장 · {order.pickupStore}</strong>
             {order.pickupAddress && <p>{order.pickupAddress}</p>}
             {order.pickupFitting && <p>매장 수령 피팅 쿠폰 · 시연 혜택</p>}
         </div>}
-        <p className="order-hint">{shippingMethods[order.shipping]} · {order.payment} · 가상 결제</p>
+        <p className="order-hint">{mixed ? "택배 배송 · 매장 수령" : shippingMethods[order.shipping]} · {order.payment} · 가상 결제</p>
     </section>;
 }

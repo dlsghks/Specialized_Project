@@ -31,10 +31,10 @@ export function CheckoutContact({ contact, member, prefilled, onChange, error }:
     </section>;
 }
 
-export function RecipientFields({ recipient, onChange, requireFamily, error }: { recipient: OrderPerson; requireFamily: boolean; onChange: (recipient: OrderPerson) => void; error: FieldError }) {
+export function RecipientFields({ recipient, onChange, requireFamily, error, prefix = "recipient" }: { prefix?: string; recipient: OrderPerson; requireFamily: boolean; onChange: (recipient: OrderPerson) => void; error: FieldError }) {
     return <div className="order-form-row order-form-row--three">
-        <CheckoutField name="recipient-name" label="수령인 이름 *" error={error}><input required placeholder="수령인 이름" value={recipient.name} onChange={(event) => onChange({ ...recipient, name: event.target.value })} /></CheckoutField>
-        <CheckoutField name="recipient-family" label={requireFamily ? "성 *" : "성"} error={error}><input required={requireFamily} placeholder="수령인 성" value={recipient.family} onChange={(event) => onChange({ ...recipient, family: event.target.value })} /></CheckoutField>
-        <CheckoutField name="recipient-phone" label="전화번호 *" error={error}><PhoneInput required pattern="[0-9]{2,3}-[0-9]{3,4}-[0-9]{4}" placeholder="010-0000-0000" value={recipient.phone} onValueChange={(phone) => onChange({ ...recipient, phone })} /></CheckoutField>
+        <CheckoutField name={`${prefix}-name`} label="수령인 이름 *" error={error}><input required placeholder="수령인 이름" value={recipient.name} onChange={(event) => onChange({ ...recipient, name: event.target.value })} /></CheckoutField>
+        <CheckoutField name={`${prefix}-family`} label={requireFamily ? "성 *" : "성"} error={error}><input required={requireFamily} placeholder="수령인 성" value={recipient.family} onChange={(event) => onChange({ ...recipient, family: event.target.value })} /></CheckoutField>
+        <CheckoutField name={`${prefix}-phone`} label="전화번호 *" error={error}><PhoneInput required pattern="[0-9]{2,3}-[0-9]{3,4}-[0-9]{4}" placeholder="010-0000-0000" value={recipient.phone} onValueChange={(phone) => onChange({ ...recipient, phone })} /></CheckoutField>
     </div>;
 }

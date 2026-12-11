@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { saveAccountEntry } from "../../../data/accountActivity";
-import { amountInWon, type Order } from "../../../data/commerce";
+import { amountInWon, isMixedOrder, shippingMethods, type Order } from "../../../data/commerce";
 import { orderStatusLabels } from "../../../data/orderHistory";
 import { bikes } from "../../../data/products";
 import { Empty, OrderBikePhoto } from "./SectionUI";
@@ -22,7 +22,7 @@ export function OrdersSection({ visibleOrders, ordersLoading, ordersError, uid, 
             const status = order.status ?? "진행중";
             const showShipping = status === "진행중" || status === "배송 완료";
             return <article className="my-account__order" key={order.id} data-progress={status === "진행중"}>
-            <details open={order.items.length === 1 || undefined}>
+            <details open={order.items.length === 1 || isMixedOrder(order) || undefined}>
                 <summary>{shortDate(order.date)} <span>대표 주문번호 {order.id}</span></summary>
                 {order.items.map((item) => {
                     const isBike = bikes.some((bike) => bike.id === item.productId || bike.id === item.id);
@@ -31,13 +31,13 @@ export function OrdersSection({ visibleOrders, ordersLoading, ordersError, uid, 
                         <span className="my-account__status">{orderStatusLabels[status]}</span><OrderBikePhoto image={item.image} title={item.name} />
                         <div className="my-account__order-info">
                             <h3>{item.name}</h3>
-                            <p>{[...(item.options ?? []), `수량 ${item.quantity}`].join(" · ")}</p>
+                            <p>{[shippingMethods[item.preferredShipping ?? order.shipping], ...(item.options ?? []), `수량 ${item.quantity}`].join(" · ")}</p>
                             <strong>{status === "취소" ? "취소 금액 " : status === "반품" ? "환불 금액 " : ""}{amountInWon(item.price * item.quantity)}</strong>
                         </div>
                         <div className="my-account__order-actions">
                             {status === "배송 완료" && isBike && <Link className="my-account__button my-account__button--danger" to={`/community/reviews/write?${reviewQuery}`}>상품 리뷰 쓰기</Link>}
                             {status === "배송 완료" && <Link className="my-account__button" to="/info/returns">반품·환불 안내</Link>}
-                            <Link className={`my-account__button${showShipping && isBike ? " my-account__button--outline" : ""}`} to={`/mypage/orders/${order.id}${showShipping && isBike ? "?view=shipping" : ""}`}>{showShipping && isBike ? (order.shipping === "pickup" ? "픽업 정보" : "배송 조회") : "주문 상세"}</Link>
+                            <Link className={`my-account__button${showShipping && isBike ? " my-account__button--outline" : ""}`} to={`/mypage/orders/${order.id}${showShipping && isBike ? "?view=shipping" : ""}`}>{showShipping && isBike ? ((item.preferredShipping ?? order.shipping) === "pickup" ? "픽업 정보" : "배송 조회") : "주문 상세"}</Link>
                         </div>
                     </div>;
                 })}

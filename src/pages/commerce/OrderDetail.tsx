@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
 import { useGuestOrder } from "../../data/commerce/useGuestOrder";
-import { useShop } from "../../data/commerce";
+import { isMixedOrder, useShop } from "../../data/commerce";
 
 export function GuestOrderLookup() {
     const [number, setNumber] = useState("");
@@ -40,8 +40,8 @@ export function OrderDetail({ guest = false }: { guest?: boolean }) {
                     <div className="order-flow__receipt">
                         <OrderReceipt order={order} />
                         {order.deliveryNote && <p className="order-note">배송 요청사항 · {order.deliveryNote}</p>}
-                        {showShipping && <p className="order-note">{order.shipping === "pickup" ? `픽업 매장 · ${order.pickupStore ?? "미지정"}` : "등록된 운송장 정보가 없어요."}</p>}
-                        <OrderTotals shipping={order.shipping} totals={order.totals}>
+                        {showShipping && <p className="order-note">{isMixedOrder(order) ? "매장 수령 상품은 위 픽업 매장에서 수령해 주세요. 배송 상품의 운송장 정보는 아직 등록되지 않았어요." : order.shipping === "pickup" ? `픽업 매장 · ${order.pickupStore ?? "미지정"}` : "등록된 운송장 정보가 없어요."}</p>}
+                        <OrderTotals shipping={isMixedOrder(order) ? "mixed" : order.shipping} totals={order.totals}>
                             <div className="order-flow__actions">
                                 <Link className="order-button" to="/products">쇼핑 계속하기</Link>
                                 <Link className="order-button order-button--primary" to={guest ? "/guest-orders" : "/mypage?section=orders"}>{guest ? "다른 비회원 주문 조회" : "주문 내역 보기"}</Link>

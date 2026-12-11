@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
 import { useGuestOrder } from "../../data/commerce/useGuestOrder";
-import { useShop } from "../../data/commerce";
+import { isMixedOrder, useShop } from "../../data/commerce";
 
 export function OrderComplete() {
     const [search] = useSearchParams();
@@ -27,7 +27,7 @@ export function OrderComplete() {
                     <div className="order-flow__receipt">
                         <OrderReceipt order={order} />
                         {order.deliveryNote && <p className="order-note">배송 요청사항 · {order.deliveryNote}</p>}
-                        <OrderTotals shipping={order.shipping} totals={order.totals}>
+                        <OrderTotals shipping={isMixedOrder(order) ? "mixed" : order.shipping} totals={order.totals}>
                             <div className="order-flow__actions">
                                 <Link className="order-button" to="/products">쇼핑 계속하기</Link>
                                 <Link className="order-button order-button--primary" to={`/${order.ownerId ? "mypage/orders" : "guest-orders"}/${order.id}`}>{order.ownerId ? "주문 내역 보기" : "비회원 주문 상세 보기"}</Link>

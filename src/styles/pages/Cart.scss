@@ -94,6 +94,10 @@
 .order-cart, .order-items { display: grid; gap: var(--space-16); }
 .order-cart__fulfillment, .order-cart__selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .order-cart__fulfillment .order-button { padding-inline: 20px; }
+@media (max-width: 600px) {
+    .order-cart__fulfillment .order-button { padding-inline: 6px; flex: 1; white-space: nowrap; font-size: 13px; }
+    .order-cart__fulfillment svg { display: none; }
+}
 .order-cart__selection { justify-content: space-between; min-height: 52px; padding-block: var(--space-8); }
 .order-cart__selection label, .order-checkbox { display: flex; align-items: center; gap: var(--space-8); font-size: .875rem; }
 .order-cart__selection .order-button { min-height: 36px; }
