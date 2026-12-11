@@ -10,7 +10,7 @@ export function SavedProductsSection({ current, entries, heading, oldest, sortCo
     paged: RenderPage; addEntry: (entry: AccountEntry) => Promise<void>; confirmRemove: ConfirmRemove;
 }) {
     const actions = (entry: AccountEntry, collection: AccountList) => <>
-        {entry.cartItem && <button className="my-account__button my-account__button--dark" type="button" onClick={() => void addEntry(entry)}>장바구니 담기</button>}
+        {(entry.cartItem || (collection === "wishlist" && entry.productId)) && <button className="my-account__button my-account__button--dark" type="button" onClick={() => void addEntry(entry)}>장바구니 담기</button>}
         {entry.href && <Link className="my-account__button" to={entry.href} state={collection === "builds" ? { savedBuild: entry.configuration } : undefined}>{collection === "builds" ? "구성 불러오기" : "상품 보기"}</Link>}
         <button className="my-account__button" type="button" onClick={() => confirmRemove(collection, entry)}>삭제</button>
     </>;

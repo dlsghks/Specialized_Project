@@ -112,6 +112,36 @@ img {
     background: transparent;
 }
 
+.header-member { display: contents; }
+.header-guest {
+    position: relative;
+    &__menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        z-index: 10;
+        display: none;
+        width: 176px;
+        padding: 8px;
+        background: var(--color-background);
+        color: var(--color-text);
+        border: 1px solid var(--color-border-light);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px #0002;
+        &::before { content: ""; position: absolute; inset: -12px 0 100%; }
+        a {
+            display: block;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 20px;
+            border-radius: 4px;
+            &:is(:hover, :focus-visible) { background: var(--color-background-light); color: var(--color-primary); }
+        }
+    }
+    &:is(:hover, :focus-within) &__menu { display: block; }
+}
+
 .header-account__login {
     display: none;
 }

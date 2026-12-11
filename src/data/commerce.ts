@@ -12,6 +12,7 @@ export type CartItem = {
     options?: string[];
     pickupOnly?: boolean;
     preferredShipping?: ShippingMethod;
+    pickupLocation?: { name: string; address?: string };
     productId?: string;
 };
 
@@ -23,9 +24,21 @@ export function requiresStorePickup(item: CartItem) {
     return Boolean(item.pickupOnly && !item.productId);
 }
 
+export function itemShipping(item: CartItem): ShippingMethod {
+    if (requiresStorePickup(item)) return "pickup";
+    return item.preferredShipping ?? (item.pickupOnly ? "pickup" : "delivery");
+}
+
+// Firestore expects a single shipping value. Pickup metadata requires "pickup";
+// the individual lines retain their own methods for mixed orders.
 export function preferredOrderShipping(items: readonly CartItem[]): ShippingMethod {
-    return items.some((item) => item.preferredShipping === "pickup" ||
-        (item.preferredShipping === undefined && item.pickupOnly)) ? "pickup" : "delivery";
+    return items.some(item => itemShipping(item) === "pickup") ? "pickup" : "delivery";
+}
+
+export function pickupLocation(items: readonly CartItem[]) {
+    const locations = items.flatMap(item => itemShipping(item) === "pickup" && item.pickupLocation ? [item.pickupLocation] : []);
+    const first = locations[0];
+    return first && locations.every(location => location.name === first.name && location.address === first.address) ? first : null;
 }
 
 export const paymentMethods = ["신용카드", "무통장입금", "카카오페이", "네이버페이", "토스페이", "계좌이체"] as const;
@@ -50,6 +63,10 @@ export type Order = {
     payment: PaymentMethod;
     totals: Totals;
 };
+
+export function isMixedOrder(order: Order) {
+    return order.items.some(item => item.preferredShipping && item.preferredShipping !== order.shipping);
+}
 
 type Shop = { cart: CartItem[]; orders: Order[] };
 type ShopSnapshot = Shop & { loading: boolean; error: boolean; member?: boolean };
@@ -113,12 +130,13 @@ function guestSnapshot() {
     }
 }
 
-function isCartItem(value: unknown): value is CartItem {
+export function isCartItem(value: unknown): value is CartItem {
     const item = value as Partial<CartItem> | null;
     return typeof item?.id === "string" &&
         typeof item.name === "string" &&
         typeof item.price === "number" && Number.isSafeInteger(item.price) && item.price >= 0 &&
         typeof item.quantity === "number" && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= maxQuantity &&
+        (item.preferredShipping === undefined || item.preferredShipping === "pickup" || item.preferredShipping === "delivery") &&
         (item.options === undefined || Array.isArray(item.options) && item.options.every((option) => typeof option === "string"));
 }
 
@@ -158,6 +176,17 @@ function changeCloud(next: ShopSnapshot) {
     window.dispatchEvent(new Event(shopEvent));
 }
 
+// Clear only guest cart lines. Keep previous orders and the separate lookup index.
+function clearGuestCart() {
+    try {
+        const guest = JSON.parse(readStorage());
+        localStorage.setItem(shopKey, JSON.stringify({ ...guest, cart: [] }));
+        localStorage.removeItem("specialized-gear-cart");
+    } catch {
+        // Storage may be disabled. Do not interrupt sign-out.
+    }
+}
+
 function startShopAuth() {
     if (!configured || authStarted) return;
     authStarted = true;
@@ -169,6 +198,7 @@ function startShopAuth() {
     void Promise.all([import("../firebase/firebase"), import("firebase/firestore")]).then(([{ auth, db }, fs]) => {
         auth.onAuthStateChanged((user) => {
             stopAccount?.();
+            if (!user && activeUid) clearGuestCart();
             activeUid = user?.uid ?? null;
             changeCloud({ ...emptyShop, loading: Boolean(user), error: false });
             if (!user) return;
@@ -230,7 +260,8 @@ export function useShop(): ShopSnapshot {
 const guestOrderIdPattern = /^SP-[0-9]{8}-[0-9A-F]{32}$/;
 
 function guestOrderItems(items: CartItem[]): CartItem[] {
-    return items.map(({ id, name, price, quantity, image, options }) => ({
+    return items.map(({ id, name, price, quantity, image, options, preferredShipping }) => ({
+        ...(preferredShipping ? { preferredShipping } : {}),
         id, name, price, quantity,
         ...(typeof image === "string" && /^\/[^/\\\s]/.test(image) ? { image } : {}),
         ...(options ? { options } : {}),
@@ -256,8 +287,9 @@ export async function findGuestOrder(id: string): Promise<Order | null> {
     return decodeGuestOrder(snapshot.data(), id);
 }
 
-async function updateShop(update: (state: Shop) => Shop, orderId?: string): Promise<Shop> {
+async function updateShop(update: (state: Shop) => Shop, orderId?: string, expectedUid?: string): Promise<Shop> {
     const user = configured ? await getAccountUser() : null;
+    if (expectedUid && user?.uid !== expectedUid) throw new Error("Account changed");
     if (user) {
         const [{ db, auth }, fs] = await Promise.all([import("../firebase/firebase"), import("firebase/firestore")]);
         const cartRef = fs.doc(db, "memberCommerce", user.uid, "cart", "current");
@@ -325,7 +357,35 @@ async function updateShop(update: (state: Shop) => Shop, orderId?: string): Prom
     return navigator.locks ? navigator.locks.request(shopKey, save) : Promise.resolve().then(save);
 }
 
-export function addCartItem(item: CartItem, once = false) {
+// Only an explicit sign-in from the cart prompt carries the selected guest lines.
+export async function resumeGuestOrder(uid: string, selectedIds: string[]) {
+    const ids = new Set(selectedIds);
+    const lines = parseShop(readStorage()).cart.filter(item => ids.has(item.id));
+    if (!lines.length || lines.length !== ids.size) throw new Error("Cart changed");
+    let combined = false;
+    await updateShop(state => {
+        const cart = [...state.cart];
+        combined = false;
+        for (const item of lines) {
+            const index = cart.findIndex(line => line.id === item.id);
+            if (index < 0) cart.push(item);
+            else {
+                combined = true;
+                const quantity = cart[index].quantity + item.quantity;
+                if (quantity > maxQuantity) throw new Error("Quantity limit exceeded");
+                cart[index] = { ...cart[index], quantity };
+            }
+        }
+        return { ...state, cart };
+    }, undefined, uid);
+    const guest = parseShop(readStorage());
+    guest.cart = guest.cart.filter(item => !lines.some(line => line.id === item.id && line.quantity === item.quantity));
+    localStorage.setItem(shopKey, JSON.stringify(guest));
+    window.dispatchEvent(new Event(shopEvent));
+    return combined;
+}
+
+export function addCartItem(item: CartItem, once = false, expectedUid?: string) {
     return updateShop((state) => {
         const existing = state.cart.find(({ id }) => id === item.id);
         const preferredShipping = item.preferredShipping ?? existing?.preferredShipping;
@@ -336,7 +396,7 @@ export function addCartItem(item: CartItem, once = false) {
             quantity: once ? line.quantity : Math.min(maxQuantity, line.quantity + item.quantity),
         }) : [...state.cart, item];
         return { ...state, cart };
-    });
+    }, undefined, expectedUid);
 }
 
 export function replaceCartItem(previousId: string, item: CartItem) {
@@ -382,7 +442,10 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
             : selected;
         const reviewed = new Map(request.items.map((item) => [item.id, item]));
         if (!items.length || items.length !== request.items.length ||
-            items.some(({ id, quantity, price }) => quantity !== reviewed.get(id)?.quantity || price !== reviewed.get(id)?.price) ||
+            items.some(item => {
+                const prior = reviewed.get(item.id);
+                return !prior || item.quantity !== prior.quantity || item.price !== prior.price || itemShipping(item) !== itemShipping(prior);
+            }) ||
             (request.shipping === "delivery" && items.some(requiresStorePickup))) {
             throw new CartChangedError("장바구니 내용이 바뀌었어요. 주문 상품을 다시 확인해 주세요.");
         }
@@ -390,14 +453,18 @@ export async function confirmDemoOrder(request: OrderRequest): Promise<Order> {
         const order: Order = {
             id: request.id,
             date: new Date().toISOString(),
-            items,
+            items: items.map(item => ({
+                ...item, preferredShipping: itemShipping(item),
+                ...(itemShipping(item) === "pickup" && request.pickupStore
+                    ? { pickupLocation: { name: request.pickupStore, address: request.pickupAddress } } : {}),
+            })),
             shipping: request.shipping,
             ...(request.shipping === "pickup" && request.pickupStore ? {
                 pickupStore: request.pickupStore,
                 ...(request.pickupAddress ? { pickupAddress: request.pickupAddress } : {}),
                 ...(request.pickupFitting ? { pickupFitting: true } : {}),
             } : {}),
-            ...(request.shipping === "delivery" && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
+            ...(items.some(item => itemShipping(item) === "delivery") && request.deliveryNote ? { deliveryNote: request.deliveryNote } : {}),
             payment: request.payment,
             totals: calculateTotals(items, request.coupon, request.points),
         };

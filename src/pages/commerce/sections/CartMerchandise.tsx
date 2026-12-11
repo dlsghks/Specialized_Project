@@ -23,7 +23,7 @@ export function CartMerchandise({ wishlist, pending, onAdd }: {
                 return <article className="order-merch__card" key={entry.id}>
                     <Link to={href}>
                         {entry.image && <ProductThumbnail src={entry.image} />}<strong>{entry.title}</strong>
-                        {entry.details && <small>{entry.details}</small>}
+                        {entry.details && <small title={entry.details}>{entry.details}</small>}
                         {price != null && <strong>{won.format(price)}</strong>}
                     </Link>
                     {item
