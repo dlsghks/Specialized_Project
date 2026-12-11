@@ -2,7 +2,7 @@ import { FulfillmentOptions } from "../../components/commerce/FulfillmentOptions
 import { CartMerchandise } from "./sections/CartMerchandise";
 import { CartRemoveDialog } from "./sections/CartRemoveDialog";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShoppingBag, X } from "lucide-react";
 import { OrderItems, OrderPage, OrderTotals } from "../../components/commerce/OrderFlow";
 import { OrderCoupon } from "../../components/commerce/OrderCoupon";
@@ -18,7 +18,8 @@ export function Cart() {
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
     const [shipping, setShipping] = useState<ShippingMethod | null>(null);
-    const [store, setStore] = useState<PickupStore | null>(null);
+    const { state } = useLocation();
+    const [store, setStore] = useState<PickupStore | null>(() => typeof state?.store?.name === "string" ? state.store : null);
     const [coupon, setCoupon] = useState(false);
     const [wishlist, setWishlist] = useState<AccountEntry[]>([]);
     const [removeIds, setRemoveIds] = useState<string[]>([]);

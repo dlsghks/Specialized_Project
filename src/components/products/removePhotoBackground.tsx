@@ -155,14 +155,16 @@ export function preparePhoto(image: HTMLImageElement, photo: Pick<ProductPhoto, 
 export function studioPhotoProps(
     photo: Pick<ProductPhoto, "image" | "fallbackImage" | "removeBackground" | "preserveForeground" | "backgroundSeeds">,
     source = photo.image,
+    preserveOriginal = false,
 ) {
     return {
         crossOrigin: source.startsWith("https://") ? "anonymous" as const : undefined,
         "data-preparing-photo": true,
         onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
             const image = event.currentTarget;
-            if (preparePhoto(image, photo)) return;
+            if (!preserveOriginal && preparePhoto(image, photo)) return;
             delete image.dataset.preparingPhoto;
+            delete image.dataset.photoUnavailable;
         },
         onError: (event: SyntheticEvent<HTMLImageElement>) => {
             const image = event.currentTarget;
@@ -183,6 +185,7 @@ export function studioPhotoProps(
             }
             if (alternate && !current?.startsWith("data:")) {
                 if (!alternate.startsWith("https://")) delete image.dataset.photoWithoutCors;
+                image.style.removeProperty("transform");
                 image.src = alternate;
                 return;
             }

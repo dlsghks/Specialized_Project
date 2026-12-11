@@ -403,6 +403,7 @@ p.order-field-error { margin: var(--space-8) 0 0; }
 }
 
 .order-dialog--store {
+    width: min(1680px, calc(100% - 2 * clamp(16px, 6.25vw, 120px)));
     padding: clamp(24px, 2.45vw, 47px);
     padding-top: clamp(52px, 4.58vw, 88px);
 

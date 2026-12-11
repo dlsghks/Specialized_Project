@@ -117,10 +117,10 @@ export const grades = [
 ];
 
 export const frames = [
-    { name: "S-Works Tarmac SL9 프레임셋", detail: "FACT 12r 카본", price: 8_500_000, image: photo("s-works-frameset"), url: `${official}/s-works-tarmac-sl9-프레임셋-fact-12r-카본/p/4293537?color=5473792-4293537` },
-    { name: "Tarmac SL9 프레임셋", detail: "FACT 10r 카본", price: 4_500_000, image: photo("tarmac-frameset"), url: `${official}/tarmac-sl9-프레임셋-fact-10r-카본/p/4295005` },
-    { name: "S-Works Tarmac SL9 팀 레플리카", detail: "Soudal Quick-Step", price: 8_900_000, image: photo("quick-step-frameset"), url: `${official}/s-works-tarmac-sl9-팀-레플리카-프레임셋-soudal-quick-step/p/4295584?color=5472520-4295584` },
-    { name: "S-Works Tarmac SL9 팀 레플리카", detail: "Red Bull – BORA – hansgrohe", price: 8_900_000, image: photo("red-bull-frameset"), url: `${official}/s-works-tarmac-sl9-팀-레플리카-프레임셋-red-bull-bora-hansgrohe/p/4295586` },
+    { productId: "4293537", name: "S-Works Tarmac SL9 프레임셋", detail: "FACT 12r 카본", price: 8_500_000, image: photo("s-works-frameset"), url: `${official}/s-works-tarmac-sl9-프레임셋-fact-12r-카본/p/4293537?color=5473792-4293537` },
+    { productId: "4295005", name: "Tarmac SL9 프레임셋", detail: "FACT 10r 카본", price: 4_500_000, image: photo("tarmac-frameset"), url: `${official}/tarmac-sl9-프레임셋-fact-10r-카본/p/4295005` },
+    { productId: "4295584", name: "S-Works Tarmac SL9 팀 레플리카", detail: "Soudal Quick-Step", price: 8_900_000, image: photo("quick-step-frameset"), url: `${official}/s-works-tarmac-sl9-팀-레플리카-프레임셋-soudal-quick-step/p/4295584?color=5472520-4295584` },
+    { productId: "4295586", name: "S-Works Tarmac SL9 팀 레플리카", detail: "Red Bull – BORA – hansgrohe", price: 8_900_000, image: photo("red-bull-frameset"), url: `${official}/s-works-tarmac-sl9-팀-레플리카-프레임셋-red-bull-bora-hansgrohe/p/4295586` },
 ];
 
 export const tarmacProduct: Product = {

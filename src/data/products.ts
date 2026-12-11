@@ -105,6 +105,20 @@ export const equipment: readonly Product[] = [
             highlights: [["프레임", sWorksFrame.detail]],
         },
     },
+    // The remaining comparison frames have their own internal detail routes.
+    ...frames.slice(1).map((frame): Product => ({
+        id: frame.productId, name: frame.name, category: "프레임셋", model: "Tarmac",
+        group: "프레임셋", grade: frame.name.startsWith("S-Works") ? "S-Works" : undefined,
+        price: frame.price, detail: frame.detail, image: frame.image,
+        filters: { 소재: ["카본"] },
+        page: {
+            badge: frame.name.startsWith("S-Works") ? "S-Works" : "프레임셋",
+            subtitle: frame.detail, purchaseUrl: frame.url, pickupOnly: true,
+            gallery: [{ label: "측면", image: frame.image, originalStudio: true }],
+            highlights: [[frame.name.includes("레플리카") ? "팀 에디션" : "프레임", frame.detail]],
+            frames: tarmacProduct.page?.frames,
+        },
+    })),
     { id: "evade-4", name: "S-Works Evade 4 LTD", category: "헬멧", price: 450000, image: gearAssets + "S-Works_Evade4.webp" },
     { id: "s-works-carbon-rib-cage-3", name: "S-Works Carbon Rib Cage 3", category: "물통 케이지", price: 99000, image: gearAssets + "S-Works_Carbon_Rib_Cage3.webp" },
     { id: "ares-2", name: "S-Works Ares 2 LTD", category: "슈즈", price: 590000, image: gearAssets + "S-Works_Ares2.webp" },

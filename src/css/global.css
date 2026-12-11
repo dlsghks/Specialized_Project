@@ -21,13 +21,13 @@
   --space-64: 64px;
   --space-80: 80px;
   --space-120: 120px;
-  --layout-width: 1920px;
-  --content-max-width: 1840px;
+  --layout-width: 100%;
+  --content-max-width: calc(100% - 2 * var(--grid-margin));
   --grid-margin: var(--space-40);
   --grid-gutter: var(--space-32);
   --grid-columns: 12;
   --grid-card-span: 3;
-  --content-width: min(var(--content-max-width), 100% - 2 * var(--grid-margin));
+  --content-width: calc(100% - 2 * var(--grid-margin));
   --font-body: "Noto Sans KR Variable", Arial, sans-serif;
   --font-display: "Barlow", var(--font-body);
   --type-body: 16px;
@@ -90,6 +90,7 @@ html {
   --site-header-height: clamp(60px, 3.65vw, 70px);
   scroll-padding-top: var(--site-header-height);
   scrollbar-gutter: stable;
+  font-synthesis: weight;
 }
 
 body {
@@ -283,4 +284,20 @@ select,
 
 textarea {
   resize: none !important;
+}
+
+@media (min-width: 1024px) {
+  .site-header {
+    padding-inline: var(--grid-margin);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a[href^="/products/"], .catalog__tile, .order-merch__card) img {
+    transition: scale 280ms ease;
+  }
+  a[href^="/products/"]:is(:hover, :focus-visible) img,
+  .catalog__tile:is(:hover, :focus-within) .catalog__photo img,
+  .order-merch__card:is(:hover, :focus-within) img {
+    scale: 1.05;
+  }
 }
