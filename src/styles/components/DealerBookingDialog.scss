@@ -1,0 +1,111 @@
+// 대리점찾기 · 회원 전용 안내 팝업 (480): 딤 배경 위 화면 가운데
+.dealer-booking-dialog {
+    box-sizing: border-box;
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 40px 40px 32px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    overflow: auto;
+
+    &::backdrop { background: #00000066; }
+
+    // 기본 여백만 지우고 각 요소의 간격(margin-top)이 이기도록 우선순위를 낮춘다.
+    :where(p, h2) { margin: 0; }
+
+    &__eyebrow {
+        color: var(--color-primary);
+        font-family: var(--font-display);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 16px;
+        letter-spacing: 1.2px;
+    }
+    h2 {
+        margin-top: 8px;
+        font-size: var(--type-heading-6);
+        font-weight: 700;
+        line-height: 26px;
+        letter-spacing: .1px;
+    }
+    &__text {
+        margin-top: 12px;
+        color: var(--color-text-secondary);
+        font-size: var(--type-body-small);
+        line-height: 22px;
+        letter-spacing: .05px;
+        word-break: keep-all;
+    }
+    &__store {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+        padding: 14px 16px;
+        border-radius: 4px;
+        background: #f5f5f5;
+
+        span { flex: none; color: var(--color-text-secondary); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
+        strong { min-width: 0; font-size: var(--type-button-medium); font-weight: 700; line-height: 18px; letter-spacing: .9px; overflow-wrap: anywhere; }
+    }
+    &__actions {
+        display: grid;
+        gap: 8px;
+        margin-top: 24px;
+    }
+    &__button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 48px;
+        padding: 0 24px;
+        box-sizing: border-box;
+        border: 1px solid var(--color-border);
+        border-radius: 4px;
+        background: var(--color-background);
+        color: var(--color-text);
+        font-size: var(--type-button-large);
+        font-weight: 700;
+        line-height: 20px;
+        letter-spacing: 1px;
+        text-decoration: none;
+
+        &:hover { border-color: var(--color-text); }
+        &--primary { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-background); }
+        &--primary:hover { border-color: var(--color-primary); filter: brightness(.92); }
+    }
+    &__cancel {
+        display: block;
+        width: 100%;
+        margin-top: 16px;
+        padding: 12px 0;
+        border: 0;
+        background: transparent;
+        color: var(--color-text-secondary);
+        font: inherit;
+        font-size: var(--type-button-medium);
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: .9px;
+        cursor: pointer;
+
+        &:hover { color: var(--color-text); }
+    }
+    &__note {
+        margin-top: 4px;
+        color: var(--color-text-secondary);
+        font-size: var(--type-caption-small);
+        font-weight: 500;
+        line-height: 16px;
+        letter-spacing: .3px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 560px) {
+    .dealer-booking-dialog { padding: 32px 24px 24px; }
+}

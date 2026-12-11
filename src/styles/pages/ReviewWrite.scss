@@ -113,7 +113,6 @@
     .review-write__purchase { align-self: stretch; justify-content: space-between; column-gap: var(--space-16); }
     // 방문일: 값(Heading EN/H6)을 누르면 달력이 열림
     .review-write__visit { position: relative; cursor: pointer; }
-    .review-write__visit:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
     .review-write__visit input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
 
     // 최근 방문한 매장 카드: 이미지 없이 패딩 20/16/20/20 · 매장명 Button/Medium · 보조 정보 Caption/Large
@@ -394,4 +393,143 @@
 @media (max-width: 520px) {
     .review-write__score { grid-template-columns: 96px minmax(0, 1fr); }
     .review-write__selected img { width: 100%; }
+}
+
+// Figma 1256:7402 — store visit form only (bike review stays unchanged).
+.review-write[data-kind="store"] {
+    padding-bottom: clamp(var(--space-48), 6.25vw, 120px);
+
+    .review-write__recent-heading {
+        @include type.button-medium;
+        margin-bottom: var(--space-16);
+    }
+
+    .review-write__selected .review-write__purchase {
+        justify-content: flex-start;
+        gap: var(--space-12) 30px;
+    }
+
+    .review-write__stars {
+        gap: var(--space-16);
+        :is(b, small) { margin-left: 0; }
+    }
+    .review-write__store-stars, .review-write__summary-stars {
+        --rating-fill: 0%;
+        &[data-rating="1"] { --rating-fill: 19%; }
+        &[data-rating="2"] { --rating-fill: 39%; }
+        &[data-rating="3"] { --rating-fill: 60%; }
+        &[data-rating="4"] { --rating-fill: 81%; }
+        &[data-rating="5"] { --rating-fill: 100%; }
+    }
+    .review-write__store-stars {
+        position: relative;
+        display: grid;
+        flex: none;
+        width: 212px;
+        max-width: 100%;
+        height: 36px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--space-8);
+
+        &::before {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, var(--color-primary) var(--rating-fill), var(--write-line) var(--rating-fill));
+            mask: url("/images/community/review-write/rating-large.svg") center / contain no-repeat;
+            content: "";
+            pointer-events: none;
+        }
+        button { position: relative; min-width: 0; height: 36px; }
+    }
+    .review-write__summary-stars {
+        display: inline-block;
+        width: 90px;
+        height: 18px;
+        background: linear-gradient(to right, var(--color-primary) var(--rating-fill), var(--write-line) var(--rating-fill));
+        mask: url("/images/community/review-write/rating-small.svg") center / contain no-repeat;
+    }
+
+    .review-write__main > section:nth-child(3) {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-32);
+
+        .review-write__section, .review-write__field { margin: 0; }
+    }
+    .review-write__detail-field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        > small { @include type.caption-large; color: var(--write-muted); }
+    }
+    .review-write__field .review-write__fixed-input {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 280px;
+        overflow: hidden;
+        border: var(--border-width) solid var(--write-line);
+        border-radius: 4px;
+        background: var(--color-background);
+
+        textarea {
+            flex: 1 1 0;
+            min-height: 0;
+            height: auto;
+            width: 100%;
+            margin: 0;
+            padding: 20px;
+            border: 0;
+            border-radius: 0;
+            resize: none;
+            field-sizing: fixed;
+            overflow-y: auto;
+            outline: none;
+        }
+        &:focus-within { outline: none; }
+        > small { position: static; flex: none; align-self: flex-end; margin: 0 20px 16px; pointer-events: none; }
+    }
+    .review-write__tips {
+        margin: 0;
+        gap: var(--space-12);
+        p { line-height: calc(22 / 14); }
+    }
+    .review-write__photos {
+        .review-write__plus {
+            display: grid;
+            place-items: center;
+            position: static;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            background: transparent;
+        }
+        .review-write__plus img, .remove img { width: auto; height: auto; }
+        .remove img { opacity: .7; }
+    }
+    .review-write__summary {
+        dl { gap: var(--space-16); }
+        .review-write__summary-product strong { @include type.button-medium; }
+        .review-write__required ul { gap: var(--space-12); }
+        .review-write__notice { padding: var(--space-16); }
+    }
+    .review-write__check { display: grid; place-items: center; flex: none; width: 16px; height: 16px; }
+    .review-write__main > section:last-child > small { margin-top: var(--space-24); }
+    // The Figma button remains red; native disabled prevents incomplete submission.
+    .review-write__submit .review-primary:disabled { opacity: 1; }
+}
+@media (max-width: 900px) {
+    .review-write[data-kind="store"] {
+        .review-write__stars { flex-wrap: wrap; gap: var(--space-8); }
+        .review-write__store-stars { flex-shrink: 1; }
+    }
+}
+
+@media (max-width: 520px) {
+    .review-write[data-kind="store"] .review-write__section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-8);
+        > small { text-align: left; }
+    }
 }

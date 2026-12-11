@@ -206,20 +206,19 @@ img {
     img { display: block; width: 100%; height: 100%; object-fit: cover; }
 }
 
-:is(.account-access, .account-profile, .order-flow, .order-dialog, .my-account, .test-ride, .review-write, .bike-finder) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: -2px;
-    border-color: transparent;
-    box-shadow: none;
+// Site-wide input policy: retain the normal border during editing.
+// Override older page-specific focus outlines without affecting buttons, links,
+// checkboxes, radio buttons, sliders or their keyboard navigation.
+:is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"], [type="color"]),
+    textarea,
+    select,
+    [contenteditable="true"]
+):focus {
+    outline: none !important;
 }
 
-.dealer-finder .dealer-finder__search {
-    input:focus-visible {
-        outline: none;
-    }
-
-    &:focus-within {
-        outline: 2px solid var(--color-text);
-        outline-offset: -2px;
-    }
+// Disable manual drag resizing without changing textarea sizing or scrolling.
+textarea {
+    resize: none !important;
 }

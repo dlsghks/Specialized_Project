@@ -108,7 +108,7 @@ export const customizeParts = {
                 productUrl: officialStore + "roval-rapide-콕핏/p/218323?color=352960-218323",
             },
             {
-                id: "alpinist-handlebar", name: "Roval Alpinist Handlebar", thumbnailScale: 1.48,
+                id: "alpinist-handlebar", name: "Roval Alpinist Handlebar", thumbnailScale: 0.9,
                 productUrl: officialStore + "roval-alpinist-handlebar/p/1000256469?color=1000256474-1000256469",
             },
             {
