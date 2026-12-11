@@ -927,12 +927,38 @@ function addTarmacSurfaceDetail(model: Group) {
     });
 }
 
+// The 321 GLB combines both wheels by material. Reuse its rear disc at the
+// front axle, leaving the separate brake hardware and tire options untouched.
+function matchTarmacDiscWheels(model: Group) {
+    const pair = model.getObjectByName("wheel__roval-321-disc");
+    if (!pair) return;
+    const { rearX, frontX, axle } = layouts["tarmac-sl9"];
+    // The two rim radii in the source mesh differ slightly.
+    const rearY = .50715;
+    const scale = .454198 / .457492;
+    for (const mesh of [...pair.children]) {
+        if (!(mesh instanceof Mesh) || !["carbon", "dark-alloy"].includes(mesh.material.name)) continue;
+        const geometry = mesh.geometry as BufferGeometry;
+        const index = geometry.getIndex();
+        if (!index) continue;
+        const positions = geometry.getAttribute("position");
+        const rear = Array.from(index.array).filter(i => positions.getX(i) < 0);
+        if (!rear.length || rear.length === index.count) continue;
+        geometry.setIndex(rear);
+        const front = mesh.clone();
+        front.scale.set(scale, scale, 1);
+        front.position.set(frontX - rearX * scale, axle - rearY * scale, 0);
+        pair.add(front);
+    }
+}
+
 export async function buildBike(kind: BikeKind): Promise<Group> {
     const loader = new GLTFLoader();
     const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}models/customize/${kind}.glb`);
     if (kind === "tarmac-sl9") {
         await replaceTarmacCockpit(loader, gltf.scene);
         calibrateTarmacGeometry(gltf.scene);
+        matchTarmacDiscWheels(gltf.scene);
         addCottonLabels(gltf.scene);
         addTarmacSurfaceDetail(gltf.scene);
         const textureLoader = new TextureLoader();
