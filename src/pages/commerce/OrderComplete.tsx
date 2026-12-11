@@ -1,10 +1,11 @@
 import { Check } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
 import { useGuestOrder } from "../../data/commerce/useGuestOrder";
 import { isMixedOrder, useShop } from "../../data/commerce";
 
 export function OrderComplete() {
+    const { state } = useLocation();
     const [search] = useSearchParams();
     const { orders, loading: shopLoading, error: shopError } = useShop();
     const id = search.get("order");
@@ -22,6 +23,9 @@ export function OrderComplete() {
                         <span><Check size={36} aria-hidden="true" /></span>
                         <h1>주문이 완료되었어요</h1>
                         <p>주문 내역에서 배송과 매장 수령 상태를 확인할 수 있어요.</p>
+                        {guest && <p>{state?.lookupUnavailable
+                            ? "전화번호 조회 정보를 저장하지 못했어요. 주문번호를 꼭 보관해 주세요."
+                            : "다른 기기에서 조회하거나 브라우저 데이터를 지울 경우를 대비해 주문번호를 보관해 주세요."}</p>}
                         <div className="order-number">주문번호 <b>{order.id}</b></div>
                     </div>
                     <div className="order-flow__receipt">

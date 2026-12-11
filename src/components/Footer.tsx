@@ -54,6 +54,7 @@ export const Footer = () => {
                     <nav key={title} aria-label={label}>
                         <h3>{title}</h3>
                         <ul>
+                            {title === "Support" && <li><Link to="/guest-orders">비회원 주문조회</Link></li>}
                             {pages.map(({ title, slug }) => (
                                 <li key={slug}><Link to={`/info/${slug}`}>{title}</Link></li>
                             ))}

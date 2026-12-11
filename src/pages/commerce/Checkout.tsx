@@ -14,6 +14,7 @@ import {
     type OrderRequest, type PaymentMethod, type CartItem,
 } from "../../data/commerce";
 import { getAccountUser, readAccountList, writeAccountList, type AccountEntry } from "../../data/accountActivity";
+import { rememberGuestOrder } from "../../data/commerce/guestLookup";
 import { won } from "../../data/products";
 
 const blankAddress = { postcode: "", address: "", detail: "" };
@@ -179,6 +180,11 @@ export function Checkout() {
         setPaymentError("");
         try {
             const order = await confirmDemoOrder(review);
+            let lookupUnavailable = false;
+            if (!order.ownerId) {
+                try { await rememberGuestOrder(contact.phone, order); }
+                catch { lookupUnavailable = true; }
+            }
             if (hasDelivery && saveAddress && !selectedAddress && order.ownerId) {
                 try {
                     const currentUser = await getAccountUser();
@@ -194,7 +200,7 @@ export function Checkout() {
                 } catch { /* The saved order remains valid if browser storage is unavailable. */ }
             }
             paymentDialog.current?.close();
-            navigate(`/order-complete?order=${order.id}${order.ownerId ? "" : "&guest=1"}`, { replace: true });
+            navigate(`/order-complete?order=${order.id}${order.ownerId ? "" : "&guest=1"}`, { replace: true, state: { lookupUnavailable } });
         } catch (error) {
             setCartChanged(error instanceof CartChangedError);
             setPaymentError(error instanceof CartChangedError ? error.message : "가상 주문을 저장하지 못했어요. 다시 시도해 주세요.");

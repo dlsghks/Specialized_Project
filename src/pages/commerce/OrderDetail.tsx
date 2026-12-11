@@ -1,24 +1,7 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { OrderPage, OrderReceipt, OrderTotals } from "../../components/commerce/OrderFlow";
 import { useGuestOrder } from "../../data/commerce/useGuestOrder";
 import { isMixedOrder, useShop } from "../../data/commerce";
-
-export function GuestOrderLookup() {
-    const [number, setNumber] = useState("");
-    const navigate = useNavigate();
-    return <OrderPage step={2} title="비회원 주문 조회">
-        <form className="order-block" onSubmit={(event) => {
-            event.preventDefault();
-            if (number.trim()) navigate(`/guest-orders/${encodeURIComponent(number.trim().toUpperCase())}`);
-        }}>
-            <h2>비회원 주문 조회</h2>
-            <p>주문에 사용한 때 받은 주문번호를 입력해 주세요.</p>
-            <label className="order-field">주문번호<input required value={number} onChange={(event) => setNumber(event.target.value)} autoComplete="off" spellCheck={false} /></label>
-            <button className="order-button order-button--primary" type="submit" disabled={!number.trim()}>조회하기</button>
-        </form>
-    </OrderPage>;
-}
 
 export function OrderDetail({ guest = false }: { guest?: boolean }) {
     const { id } = useParams();

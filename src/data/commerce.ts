@@ -176,6 +176,17 @@ function changeCloud(next: ShopSnapshot) {
     window.dispatchEvent(new Event(shopEvent));
 }
 
+// Clear only guest cart lines. Keep previous orders and the separate lookup index.
+function clearGuestCart() {
+    try {
+        const guest = JSON.parse(readStorage());
+        localStorage.setItem(shopKey, JSON.stringify({ ...guest, cart: [] }));
+        localStorage.removeItem("specialized-gear-cart");
+    } catch {
+        // Storage may be disabled. Do not interrupt sign-out.
+    }
+}
+
 function startShopAuth() {
     if (!configured || authStarted) return;
     authStarted = true;
@@ -187,6 +198,7 @@ function startShopAuth() {
     void Promise.all([import("../firebase/firebase"), import("firebase/firestore")]).then(([{ auth, db }, fs]) => {
         auth.onAuthStateChanged((user) => {
             stopAccount?.();
+            if (!user && activeUid) clearGuestCart();
             activeUid = user?.uid ?? null;
             changeCloud({ ...emptyShop, loading: Boolean(user), error: false });
             if (!user) return;

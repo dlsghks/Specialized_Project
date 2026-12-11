@@ -16,7 +16,7 @@ export function CheckoutContact({ contact, member, prefilled, onChange, error }:
 }) {
     return <section className="order-block">
         <header className="order-block__heading"><h2>주문자 정보</h2>
-            <p>{member ? "주문 확인과 수령 안내에 사용할 정보를 입력해 주세요." : "비회원 주문은 주문번호로 조회할 수 있어요."}</p>
+            <p>{member ? "주문 확인과 수령 안내에 사용할 정보를 입력해 주세요." : "이 브라우저에서는 주문자 전화번호 또는 주문번호로 조회할 수 있어요."}</p>
         </header>
         {prefilled && <div className="order-account-note"><Check size={16} aria-hidden="true" />
             <span>로그인한 회원 정보에서 자동으로 불러왔어요.</span>
