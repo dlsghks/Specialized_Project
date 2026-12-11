@@ -35,6 +35,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const navigate = useNavigate();
     const purchasePending = useRef(false);
     const purchaseRow = useRef<HTMLDivElement>(null);
+    const purchaseActions = useRef<HTMLDivElement>(null);
     const [stickyPurchase, setStickyPurchase] = useState(false);
     useEffect(() => {
         const update = () => {
@@ -137,6 +138,21 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         else window.scrollTo(0, 0);
     }, [hash]);
 
+    const selectSize = (value: ProductSize) => {
+        setSize(value);
+        setPurchaseStatus("");
+        requestAnimationFrame(() => {
+            const actions = purchaseActions.current;
+            if (!actions) return;
+            const overflow = actions.getBoundingClientRect().bottom - window.innerHeight;
+            if (overflow <= 0) return;
+            window.scrollBy({
+                top: overflow + 24,
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            });
+        });
+    };
+
     const returnToOption = () => {
         window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     };
@@ -235,7 +251,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                             <div className="product-options__choices product-options__sizes">
                                 {sizes.map(({ value, available }) => (
                                     <button key={value} type="button" disabled={available === false} aria-pressed={value === size}
-                                        onClick={() => { setSize(value); setPurchaseStatus(""); }}>{value}</button>
+                                        onClick={() => selectSize(value)}>{value}</button>
                                 ))}
                             </div>
                         </> : <div className="product-options__heading"><h2>사이즈</h2><p>선택 옵션 미등록</p></div>}
@@ -258,7 +274,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         {summary && <p>{summary}</p>}
                         {!canPurchase && <p>가격 미등록 상품입니다.</p>}
                     </div>
-                    <div className="product-purchase__actions">
+                    <div className="product-purchase__actions" ref={purchaseActions}>
                         {customModel ? <Link to={`/customize/${customModel}`}>3D 커스텀</Link> :
                             bikes.includes(product) && <button type="button" disabled title="이 상품은 3D 커스텀을 지원하지 않아요.">3D 커스텀</button>}
                         <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
