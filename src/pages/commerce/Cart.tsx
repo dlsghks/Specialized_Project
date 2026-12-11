@@ -1,3 +1,4 @@
+import { AccountPrompt } from "../../components/ui/AccountPrompt";
 import { FulfillmentOptions } from "../../components/commerce/FulfillmentOptions";
 import { CartMerchandise } from "./sections/CartMerchandise";
 import { CartRemoveDialog } from "./sections/CartRemoveDialog";
@@ -13,7 +14,7 @@ import { customCartBuild } from "../customize/Customize";
 
 export function Cart() {
     const navigate = useNavigate();
-    const { cart, loading: cartLoading, error: cartError } = useShop();
+    const { cart, member, loading: cartLoading, error: cartError } = useShop();
     const [excluded, setExcluded] = useState<string[]>([]);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
@@ -25,12 +26,16 @@ export function Cart() {
     const [removeIds, setRemoveIds] = useState<string[]>([]);
     const [needsLogin, setNeedsLogin] = useState(false);
     const [removeOpen, setRemoveOpen] = useState(false);
+    const orderDialog = useRef<HTMLDialogElement>(null);
     const deleteDialog = useRef<HTMLDialogElement>(null);
     const selected = cart.filter(({ id }) => !excluded.includes(id));
     const selectedIds = selected.map(({ id }) => id);
     const allSelected = cart.length > 0 && selected.length === cart.length;
     const pickupOnly = selected.some(requiresStorePickup);
     const fulfillment = pickupOnly ? "pickup" : shipping ?? preferredOrderShipping(selected);
+
+    const checkout = { selectedIds, shipping: fulfillment, store, coupon };
+    const proceed = () => navigate("/checkout", { state: checkout });
 
     useEffect(() => {
         let active = true;
@@ -76,6 +81,7 @@ export function Cart() {
 
     return (
         <OrderPage step={0}>
+            {typeof state?.cartNotice === "string" && <p role="status">{state.cartNotice}</p>}
             {cartLoading ? <p role="status" className="order-empty">장바구니를 불러오는 중…</p> : cartError ? <p role="alert" className="order-empty">장바구니를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p> : cart.length ? <div className="order-flow__columns">
                 <section className="order-cart" aria-label="장바구니 상품">
                     <FulfillmentOptions value={fulfillment} pickupOnly={pickupOnly} onChange={setShipping} />
@@ -105,8 +111,7 @@ export function Cart() {
                     <OrderTotals shipping={fulfillment} title="주문 금액" totalLabel="결제 예정 금액" totals={calculateTotals(selected, coupon)}
                         before={<OrderCoupon applied={coupon} onChange={setCoupon} />}>
                         <button className="order-button order-button--primary" type="button" disabled={!selected.length || pending}
-                            onClick={() => navigate("/checkout", { state: { selectedIds, shipping: fulfillment, store, coupon } })}>주문/결제하기</button>
-                        <Link className="order-button" to="/guest-orders">비회원 주문 조회</Link>
+                            onClick={() => member ? proceed() : orderDialog.current?.showModal()}>주문/결제하기</button>
                     </OrderTotals>
                 </aside>
             </div> : <div className="order-empty order-empty--panel">
@@ -114,13 +119,17 @@ export function Cart() {
                 <strong>장바구니에 담긴 상품이 없어요.</strong>
                 <div className="order-empty__actions">
                     <Link className="order-button order-button--primary" to="/products">쇼핑 계속하기</Link>
-                    <Link className="order-button" to="/guest-orders">비회원 주문 조회</Link>
                 </div>
             </div>}
             {error && !removeOpen && <p className="order-error" role="alert">{error}</p>}
             <CartMerchandise wishlist={wishlist} pending={pending} onAdd={(item) => {
                 if (!pending) void update(() => addCartItem({ ...item, quantity: 1 }));
             }} />
+            {!member && <AccountPrompt dialog={orderDialog} eyebrow="CHECKOUT" heading="로그인하고 주문하시겠어요?"
+                description="로그인하면 마이페이지에서 주문 내역과 배송 상태를 확인할 수 있어요."
+                note="회원가입 없이도 주문할 수 있어요."
+                state={{ returnTo: "/checkout", returnState: checkout, resumeGuestOrder: true }}
+                onGuest={proceed} />}
             <CartRemoveDialog dialog={deleteDialog} count={removeIds.length} pending={pending} needsLogin={needsLogin} error={error} onConfirm={confirmRemoval} onClose={() => setRemoveOpen(false)} />
         </OrderPage>
     );

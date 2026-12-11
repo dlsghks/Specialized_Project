@@ -256,8 +256,9 @@ export async function findGuestOrder(id: string): Promise<Order | null> {
     return decodeGuestOrder(snapshot.data(), id);
 }
 
-async function updateShop(update: (state: Shop) => Shop, orderId?: string): Promise<Shop> {
+async function updateShop(update: (state: Shop) => Shop, orderId?: string, expectedUid?: string): Promise<Shop> {
     const user = configured ? await getAccountUser() : null;
+    if (expectedUid && user?.uid !== expectedUid) throw new Error("Account changed");
     if (user) {
         const [{ db, auth }, fs] = await Promise.all([import("../firebase/firebase"), import("firebase/firestore")]);
         const cartRef = fs.doc(db, "memberCommerce", user.uid, "cart", "current");
@@ -323,6 +324,34 @@ async function updateShop(update: (state: Shop) => Shop, orderId?: string): Prom
         return next;
     };
     return navigator.locks ? navigator.locks.request(shopKey, save) : Promise.resolve().then(save);
+}
+
+// Only an explicit sign-in from the cart prompt carries the selected guest lines.
+export async function resumeGuestOrder(uid: string, selectedIds: string[]) {
+    const ids = new Set(selectedIds);
+    const lines = parseShop(readStorage()).cart.filter(item => ids.has(item.id));
+    if (!lines.length || lines.length !== ids.size) throw new Error("Cart changed");
+    let combined = false;
+    await updateShop(state => {
+        const cart = [...state.cart];
+        combined = false;
+        for (const item of lines) {
+            const index = cart.findIndex(line => line.id === item.id);
+            if (index < 0) cart.push(item);
+            else {
+                combined = true;
+                const quantity = cart[index].quantity + item.quantity;
+                if (quantity > maxQuantity) throw new Error("Quantity limit exceeded");
+                cart[index] = { ...cart[index], quantity };
+            }
+        }
+        return { ...state, cart };
+    }, undefined, uid);
+    const guest = parseShop(readStorage());
+    guest.cart = guest.cart.filter(item => !lines.some(line => line.id === item.id && line.quantity === item.quantity));
+    localStorage.setItem(shopKey, JSON.stringify(guest));
+    window.dispatchEvent(new Event(shopEvent));
+    return combined;
 }
 
 export function addCartItem(item: CartItem, once = false) {

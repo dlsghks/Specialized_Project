@@ -6,6 +6,7 @@ import "swiper/css";
 import { getRiderReviews, riderReviewPath } from "../../data/riderReviews";
 import "../../styles/pages/Login.scss";
 
+import { resumeGuestOrder } from "../../data/commerce";
 import { firebaseConfig } from "../../firebase/firebaseConfig";
 
 const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId);
@@ -150,6 +151,19 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                     else localStorage.removeItem(rememberedEmailKey);
                 } catch {
                     // Storage can be unavailable in private or restricted browsers.
+                }
+            }
+            if (returnTo === "/checkout" && state?.resumeGuestOrder && Array.isArray(returnState?.selectedIds)) {
+                try {
+                    if (!auth.currentUser) throw new Error("Missing account");
+                    const combined = await resumeGuestOrder(auth.currentUser.uid, returnState.selectedIds);
+                    if (combined) {
+                        navigate("/cart", { replace: true, state: { ...returnState, cartNotice: "같은 상품의 수량을 합쳤어요. 주문 전 수량을 확인해 주세요." } });
+                        return;
+                    }
+                } catch {
+                    navigate("/cart", { replace: true, state: { cartNotice: "비회원 상품을 가져오지 못했어요. 장바구니를 확인해 주세요." } });
+                    return;
                 }
             }
             navigate(returnTo, { replace: true, state: returnState });

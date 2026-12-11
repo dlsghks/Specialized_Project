@@ -70,14 +70,21 @@ export const Header = () => {
             <img src={`${iconDirectory}cart.png`} alt="" width={24} height={24} />
             {cartCount > 0 && <span className="header-cart__count" aria-hidden="true">{cartCount > 9 ? "9+" : cartCount}</span>}
         </Link>
-        <Link className="header-icon header-account" to={signedIn ? "/mypage" : "/login"} state={signedIn ? undefined : loginState}
-            aria-label={signedIn ? "마이페이지 · 로그인 상태" : "로그인"} title={signedIn ? "로그인됨 · 마이페이지" : "로그인"}
-            data-signed-in={signedIn} onClick={closeMenu}>
-            {signedIn ? <span className="header-account__avatar" aria-hidden="true">
-                {visibleAvatar ? <img src={visibleAvatar} alt="" onError={() => setFailedAvatar(visibleAvatar)} /> : <UserRound size={22} />}
-            </span> :
-                <span className="header-account__login">로그인</span>}
-        </Link>
+        <div className={signedIn ? "header-member" : "header-guest"}>
+            <Link className="header-icon header-account" to={signedIn ? "/mypage" : "/login"} state={signedIn ? undefined : loginState}
+                aria-label={signedIn ? "마이페이지 · 로그인 상태" : "로그인"} title={signedIn ? "로그인됨 · 마이페이지" : undefined}
+                data-signed-in={signedIn} onClick={closeMenu}>
+                {signedIn ? <span className="header-account__avatar" aria-hidden="true">
+                    {visibleAvatar ? <img src={visibleAvatar} alt="" onError={() => setFailedAvatar(visibleAvatar)} /> : <UserRound size={22} />}
+                </span> :
+                    <span className="header-account__login">로그인</span>}
+            </Link>
+            {!signedIn && <nav className="header-guest__menu" aria-label="비회원 메뉴">
+                <Link to="/login" state={loginState} onClick={closeMenu}>로그인</Link>
+                <Link to="/signup" state={loginState} onClick={closeMenu}>회원가입</Link>
+                <Link to="/guest-orders" onClick={closeMenu}>비회원 주문 조회</Link>
+            </nav>}
+        </div>
     </>;
 
     return (

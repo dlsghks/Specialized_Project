@@ -495,3 +495,11 @@
 .my-account__content:is([data-section="addresses"], [data-section="payments"]) .my-account__details .my-account__info {
     background: var(--color-background-light);
 }
+
+.my-account__content[data-section="wishlist"] .my-account__cards article > p {
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

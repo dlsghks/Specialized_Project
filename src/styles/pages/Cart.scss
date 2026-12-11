@@ -435,7 +435,13 @@ p.order-field-error { margin: var(--space-8) 0 0; }
     border-radius: 8px;
     padding-bottom: var(--space-16);
 
-    > a:first-child { border: 0; border-radius: 0; }
+    grid-template-rows: 1fr auto;
+    > a:first-child {
+        border: 0;
+        border-radius: 0;
+        grid-template-columns: minmax(0, 1fr);
+        small { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
     > .order-button { display: flex; margin-inline: var(--space-16); padding: var(--space-8); }
 }
 
