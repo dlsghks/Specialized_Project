@@ -10,6 +10,8 @@ html {
     --site-header-height: clamp(60px, 3.65vw, 70px);
     scroll-padding-top: var(--site-header-height);
     scrollbar-gutter: stable;
+    // Keep real Barlow italics, but never synthesize italics on upright Korean glyphs.
+    font-synthesis: weight;
 }
 
 body {
@@ -221,4 +223,16 @@ img {
 // Disable manual drag resizing without changing textarea sizing or scrolling.
 textarea {
     resize: none !important;
+}
+
+@media (min-width: 1024px) {
+    .site-header { padding-inline: var(--grid-margin); }
+}
+
+// Zoom linked product photos independently of their measured positioning transform.
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(a[href^="/products/"], .catalog__tile, .order-merch__card) img { transition: scale 280ms ease; }
+    a[href^="/products/"]:is(:hover, :focus-visible) img,
+    .catalog__tile:is(:hover, :focus-within) .catalog__photo img,
+    .order-merch__card:is(:hover, :focus-within) img { scale: 1.05; }
 }

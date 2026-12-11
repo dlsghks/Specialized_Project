@@ -168,7 +168,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, pr
                     <div className="product-grades">
                         {grades.items.map(({ productId, name, price, image, specs }) => (
                             <article key={productId} data-current={productId === product.id}>
-                                <img src={image} {...studioPhotoProps({ image })} alt="" loading="lazy" width={800} height={450} />
+                                <span className="product-card-image"><img src={image} {...studioPhotoProps({ image }, image, true)} alt="" loading="lazy" width={800} height={450} /></span>
                                 <div>
                                     {productId === product.id ? <h3>{name} <small>보는 중</small></h3> : <h3><Link to={`/products/${productId}`}>{name}</Link></h3>}
                                     <p>{won.format(price)}</p>
@@ -184,13 +184,13 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, pr
                 <section aria-labelledby="product-frames-title">
                     <h2 id="product-frames-title">{frames.title}</h2>
                     <div className="product-frames">
-                        {frames.items.map(({ name, detail, price, image, url }) => (
-                            <a key={url} href={url} target="_blank" rel="noreferrer">
-                                <img src={image} {...studioPhotoProps({ image })} alt="" loading="lazy" width={680} height={680} />
+                        {frames.items.map(({ productId, name, detail, price, image }) => (
+                            <Link key={productId} to={`/products/${productId}`}>
+                                <span className="product-card-image"><img src={image} {...studioPhotoProps({ image }, image, true)} alt="" loading="lazy" width={680} height={680} /></span>
                                 <h3>{name}</h3>
                                 <p>{detail}</p>
                                 <strong>{won.format(price)}</strong>
-                            </a>
+                            </Link>
                         ))}
                     </div>
                 </section>
@@ -240,7 +240,7 @@ export function ProductDetailSections({ product, page = {}, detailsUrl, size, pr
                 <section className="product-related">
                     <h2>함께 살펴볼 그래블 자전거</h2>
                     <Link to={`/products/${related.id}`}>
-                        {related.image && <img src={related.image} {...studioPhotoProps({ image: related.image })} alt="" loading="lazy" />}
+                        {related.image && <span className="product-card-image"><img src={related.image} {...studioPhotoProps({ image: related.image }, related.image, true)} alt="" loading="lazy" /></span>}
                         <div><h3>{related.name}</h3><p>{related.page?.colors?.[0]?.name}</p><strong>{formatProductPrice(related.price)}</strong></div>
                     </Link>
                 </section>

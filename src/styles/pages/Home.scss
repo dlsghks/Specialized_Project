@@ -857,17 +857,18 @@
 // 메인 · 05 라이더 후기 (1920 시안 기준 1px = --u, 좁은 화면에서는 비율대로 줄어든다)
 @media (min-width: 801px) {
     .home .home-sections > .home-community {
-        --u: min(1px, calc(100vw / 1920));
+        --u: min(1px, calc(100vw / 1920), calc((max(640px, 100svh - var(--site-header-height))) / 1080));
         display: block;
-        padding-block: clamp(32px, 2.5vw, 48px) clamp(48px, 4.17vw, 80px);
+        min-height: max(640px, calc(100svh - var(--site-header-height)));
+        padding-block: calc(118 * var(--u)) 0;
         background: var(--color-background);
 
         .home-section-heading {
             margin: 0;
 
-            > div { display: flex; flex-direction: column; gap: 14px; }
-            h2 { color: var(--color-text); font-size: var(--type-display-italic-small); line-height: calc(66 / 56); letter-spacing: -.8px; }
-            p { margin: 0; color: var(--color-text-secondary); font-size: var(--type-body-medium); line-height: 26px; }
+            > div { display: flex; flex-direction: column; gap: calc(14 * var(--u)); }
+            h2 { color: var(--color-text); font-size: calc(56 * var(--u)); line-height: calc(66 / 56); letter-spacing: -.8px; }
+            p { margin: 0; color: var(--color-text-secondary); font-size: calc(16 * var(--u)); line-height: calc(26 * var(--u)); }
         }
     }
 
@@ -875,22 +876,23 @@
     .home-community__carousel {
         display: block;
         height: calc(600 * var(--u));
-        min-height: 400px;
+        min-height: 0;
         isolation: isolate;
-        margin-top: 48px;
+        margin-top: calc(48 * var(--u));
         overflow-x: clip;
     }
 
     .home-community__aside {
         position: absolute;
         top: calc(40 * var(--u));
-        width: calc(420 * var(--u));
+        width: auto;
+        margin-bottom: 0;
         background: #222;
         height: calc(520 * var(--u));
 
         img { filter: grayscale(1) brightness(.72); }
-        &--previous { right: calc(50% + 740 * var(--u)); }
-        &--next { left: calc(50% + 740 * var(--u)); }
+        &--previous { left: 0; right: calc(50% + 740 * var(--u)); }
+        &--next { left: calc(50% + 740 * var(--u)); right: 0; }
     }
 
     .home-community__carousel .home-carousel-button {
@@ -919,20 +921,20 @@
         padding: calc(42 * var(--u)) calc(48 * var(--u)) calc(48 * var(--u));
         background: var(--color-text);
 
-        .home-community__caption { min-height: 0; margin-top: 20px; color: var(--color-border); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
+        .home-community__caption { min-height: 0; margin-top: calc(20 * var(--u)); color: var(--color-border); font-size: calc(14 * var(--u)); line-height: calc(22 * var(--u)); letter-spacing: .05px; }
         h3 {
             gap: 6px;
             min-height: 0;
-            margin-top: 28px;
+            margin-top: calc(28 * var(--u));
             color: var(--color-background);
-            font-size: var(--type-heading-5);
+            font-size: calc(24 * var(--u));
             font-weight: 500;
-            line-height: 30px;
+            line-height: calc(30 * var(--u));
 
             // 따옴표: Heading/H1 56/60 · 빨강
-            &::before { margin-top: -7px; font-family: inherit; font-size: 56px; font-weight: 700; line-height: 60px; letter-spacing: -.8px; }
+            &::before { margin-top: -7px; font-family: inherit; font-size: calc(56 * var(--u)); font-weight: 700; line-height: calc(60 * var(--u)); letter-spacing: -.8px; }
         }
-        > p:not(.home-community__caption) { max-width: 260px; margin-top: 29px; color: var(--color-border); font-size: var(--type-body-medium); line-height: 26px; }
+        > p:not(.home-community__caption) { max-width: 260px; margin-top: calc(29 * var(--u)); color: var(--color-border); font-size: calc(16 * var(--u)); line-height: calc(26 * var(--u)); }
     }
 
     .home-community__story-media img { filter: grayscale(1); }
@@ -940,22 +942,22 @@
     .home-community__story-badge {
         inset: 16px auto auto 16px;
         min-height: 0;
-        padding: 8px 12px;
+        padding: calc(8 * var(--u)) calc(12 * var(--u));
         border-radius: 5px;
         font-family: var(--font-display);
-        font-size: var(--type-label-small);
-        line-height: 18px;
+        font-size: calc(12 * var(--u));
+        line-height: calc(18 * var(--u));
         letter-spacing: 1px;
     }
 
     .home-community__read {
         gap: 6px;
         margin-top: auto;
-        padding-top: 23px;
+        padding-top: calc(23 * var(--u));
         border-top: 1px solid var(--color-background);
         color: var(--color-background);
-        font-size: var(--type-button-large);
-        line-height: 20px;
+        font-size: calc(16 * var(--u));
+        line-height: calc(20 * var(--u));
         letter-spacing: 1px;
     }
 
@@ -979,17 +981,21 @@
 
     .home-community__bike-heading {
         align-items: center;
-        gap: 16px;
-        padding-bottom: 21px;
+        gap: calc(16 * var(--u));
+        padding-bottom: calc(21 * var(--u));
         border-bottom: 1px solid #ffffff2e;
 
-        h3 { font-family: var(--font-display); font-size: var(--type-display-xsmall); font-weight: 900; line-height: 1; letter-spacing: -.6px; }
-        p { margin-top: 11px; color: var(--color-border); font-size: var(--type-body-large); line-height: 30px; }
+        h3 { font-family: var(--font-display); font-size: calc(40 * var(--u)); font-weight: 900; line-height: 1; letter-spacing: -.6px; }
+        p { margin-top: calc(11 * var(--u)); color: var(--color-border); font-size: calc(20 * var(--u)); line-height: calc(30 * var(--u)); }
     }
 
     .home-community__detail {
         border-radius: 5px;
-        font-size: var(--type-button-medium);
+        width: calc(148 * var(--u));
+        min-height: calc(50 * var(--u));
+        padding: calc(16 * var(--u)) calc(12 * var(--u));
+        line-height: calc(18 * var(--u));
+        font-size: calc(14 * var(--u));
         letter-spacing: .9px;
     }
 
@@ -997,11 +1003,11 @@
     .home-community__progress {
         gap: max(12px, calc(100 * var(--u) - 79px));
         width: calc(1400 * var(--u));
-        margin: calc(134 * var(--u)) auto 0;
+        margin: calc(90 * var(--u)) auto 0;
         color: var(--color-text-secondary);
-        font-size: var(--type-heading-5);
+        font-size: calc(24 * var(--u));
         font-weight: 500;
-        line-height: 30px;
+        line-height: calc(30 * var(--u));
 
         > span { min-width: 79px; }
         strong { color: var(--color-text); font-weight: 500; }

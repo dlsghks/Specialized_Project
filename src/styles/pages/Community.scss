@@ -11,7 +11,7 @@
 }
 
 .community-width {
-    width: calc(100% - 2 * max(var(--grid-margin), 100% / 48));
+    width: var(--content-width);
     margin-inline: auto;
 }
 
