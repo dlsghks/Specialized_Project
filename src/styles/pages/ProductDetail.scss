@@ -895,3 +895,76 @@
         .product-review-card h3 { -webkit-line-clamp: 2; }
     }
 }
+
+// Desktop content and hero share the same 40px outer grid.
+@media (min-width: 1024px) {
+    .product-gallery { --gallery-inset: 0px; }
+    .product-order { --purchase-inset: 0px; }
+    .product-order__price { padding-inline-end: 0; }
+}
+
+// 상세 선택 영역이 헤더 위로 사라졌을 때만 표시되는 구매 바.
+.product-sticky-purchase { display: none; }
+@media (min-width: 1024px) {
+    .product-detail .product-sticky-purchase {
+        position: fixed;
+        inset: var(--site-header-height) 0 auto;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: clamp(16px, 2vw, 40px);
+        padding: 14px clamp(40px, 4.167vw, 80px);
+        min-height: 76px;
+        background: var(--color-background);
+        border-bottom: 1px solid var(--detail-border);
+        &__name { flex: 1; font-size: 20px; }
+        &__summary { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+        &__summary span { color: var(--color-text-secondary); }
+        &__price { font-size: 20px; white-space: nowrap; }
+        &__actions { display: flex; gap: 12px; }
+        &__actions button {
+            min-height: 48px; padding: 0 20px; min-width: 148px;
+            border: 1px solid var(--color-text); border-radius: 4px;
+            font: inherit; font-weight: 700; font-size: 14px;
+        }
+        &__actions .product-sticky-purchase__buy { min-width: 192px; color: white; background: var(--detail-accent); border-color: var(--detail-accent); }
+        &__actions button:disabled { color: var(--color-text-secondary); background: var(--color-background); border-color: var(--detail-border); }
+        &__error { position: absolute; right: 40px; top: 100%; padding: 8px 16px; background: var(--color-background); color: var(--detail-accent); }
+    }
+}
+@media (min-width: 1024px) and (max-width: 1300px) {
+    .product-detail .product-sticky-purchase { gap: 16px; }
+    .product-detail .product-sticky-purchase__actions button { min-width: 110px; padding-inline: 12px; }
+}
+
+.product-detail .product-fulfillment__find-store {
+    grid-column: 2; grid-row: 1 / span 2;
+    align-self: center; padding: 0; border: 0;
+    background: transparent; text-decoration: underline; text-underline-offset: 2px;
+    font-size: .82rem;
+}
+
+// Figma product component image has its original neutral matte and natural shadow.
+.product-detail .product-detail__hero[data-original-studio] {
+    background: var(--studio-matte, #f1f1f1);
+    .product-gallery__heading { color: var(--color-text); }
+    .product-gallery__heading p { color: var(--color-text-secondary); }
+    .product-gallery__heading strong { color: var(--color-on-dark); }
+    .product-gallery__controls { background: #dedede; }
+    .product-gallery > button { background: var(--color-background); color: var(--color-text); border-color: var(--detail-border); }
+}
+
+.product-detail[data-line="standard"] .product-detail__hero[data-original-studio] .product-gallery__heading strong { color: var(--detail-accent); }
+
+.product-card-image { display: block; overflow: hidden; min-width: 0; border-radius: .25rem; }
+.product-detail .product-sticky-purchase__options {
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px;
+    button { padding: 0; border: 0; background: transparent; color: var(--color-text-secondary); font: inherit; text-align: left; }
+    button:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; color: var(--color-text); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .product-card-image img { transition: scale 280ms ease; }
+    .product-grades article:has(a):is(:hover, :focus-within) .product-card-image img,
+    .product-frames a:is(:hover, :focus-visible) .product-card-image img,
+    .product-related a:is(:hover, :focus-visible) .product-card-image img { scale: 1.05; }
+}

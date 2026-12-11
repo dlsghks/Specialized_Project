@@ -2,11 +2,13 @@ import { Heart, Share } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CartAddedDrawer } from "../../components/commerce/CartAddedDrawer";
+import type { PickupStore } from "../../components/commerce/PickupStoreDialog";
 import { ProductFulfillment } from "../../components/products/ProductFulfillment";
 import { ProductGallery } from "../../components/products/ProductGallery";
 import { ProductDetailSections } from "../../components/products/ProductDetailSections";
 import { getAccountUser, readAccountList, saveAccountEntry, writeAccountList } from "../../data/accountActivity";
 import { addCartItem, type CartItem, type ShippingMethod } from "../../data/commerce";
+import { originalProductGallery } from "../../data/figmaProductPhotos";
 import { frameColorGallery } from "../../data/productColorFraming";
 import { bikes, formatProductPrice, products } from "../../data/products";
 import { showcaseProductIds } from "../../data/showcaseProducts";
@@ -24,7 +26,7 @@ export function ProductDetail() {
     if (!product) return <NotFound />;
     const page = productDetailPage(product);
     const colorName = params.get("color") ?? page?.defaultColor;
-    const colorIndex = Math.max(0, page?.colors?.findIndex(({ name }) => name === colorName) ?? 0);
+    const colorIndex = Math.max(0, page?.colors?.findIndex((color: { name: string }) => color.name === colorName) ?? 0);
     return <ProductDetailView key={`${product.id}:${colorIndex}`} product={product} page={page} initialColor={colorIndex} />;
 }
 
@@ -32,10 +34,30 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const { hash, pathname, search } = useLocation();
     const navigate = useNavigate();
     const purchasePending = useRef(false);
+    const purchaseRow = useRef<HTMLDivElement>(null);
+    const [stickyPurchase, setStickyPurchase] = useState(false);
+    useEffect(() => {
+        const update = () => {
+            const row = purchaseRow.current;
+            const header = document.querySelector(".site-header");
+            setStickyPurchase(Boolean(row && row.getBoundingClientRect().bottom <= (header?.getBoundingClientRect().bottom ?? 0)));
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        const observer = new ResizeObserver(update);
+        if (purchaseRow.current) observer.observe(purchaseRow.current);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
+    }, []);
     const colors = page?.colors ?? [];
     const [colorIndex, setColorIndex] = useState(initialColor);
     const [galleryVersion, setGalleryVersion] = useState(0);
     const [shipping, setShipping] = useState<ShippingMethod>(page?.pickupOnly ? "pickup" : "delivery");
+    const [store, setStore] = useState<PickupStore | null>(null);
     const [size, setSize] = useState<ProductSize | null>(null);
     const [purchaseStatus, setPurchaseStatus] = useState("");
     const [addedItem, setAddedItem] = useState<CartItem | null>(null);
@@ -100,8 +122,8 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const showReviews = premium || !!page?.reviews || productReviews.length > 0;
     const color = colors[colorIndex];
     const sizes = color?.sizes ?? page?.sizes ?? [];
-    const gallery = frameColorGallery(product.id, color?.name,
-        color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : []));
+    const gallery = originalProductGallery(frameColorGallery(product.id, color?.name,
+        color?.gallery ?? page?.gallery ?? (product.image ? [{ label: "제품 사진", image: product.image, removeBackground: true }] : [])));
     const purchaseUrl = color?.purchaseUrl ?? page?.purchaseUrl;
     const customModel = Object.entries(showcaseProductIds).find(([, id]) => id === product.id)?.[0];
     const canPurchase = product.price !== null;
@@ -114,6 +136,10 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         if (section) section.scrollIntoView();
         else window.scrollTo(0, 0);
     }, [hash]);
+
+    const returnToOption = () => {
+        window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    };
 
     const shareProduct = async () => {
         setWishFeedback("");
@@ -155,7 +181,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                 options: [color ? `색상 ${color.name}` : "", size === null ? "" : `사이즈 ${size}`].filter(Boolean),
             };
             await addCartItem(item, buyNow);
-            if (buyNow) navigate("/checkout", { state: { buyNowId: id, shipping } });
+            if (buyNow) navigate("/checkout", { state: { buyNowId: id, shipping, store } });
             else setAddedItem({ ...item, image: gallery[0]?.fallbackImage ?? item.image ?? product.image });
         } catch {
             setPurchaseStatus("error");
@@ -181,7 +207,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
 
             <section className="product-order product-detail__content" aria-labelledby="product-name">
                 <div className="product-options">
-                    <div>
+                    <div id="product-option-color">
                         {color ? <>
                             <div className="product-options__heading"><h2>컬러</h2><p>{color.name}</p></div>
                             <div className="product-options__choices">
@@ -199,7 +225,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                             </div>
                         </> : <div className="product-options__heading"><h2>컬러</h2><p>선택 옵션 미등록</p></div>}
                     </div>
-                    <div className="product-options__size">
+                    <div className="product-options__size" id="product-option-size">
                         {sizes.length > 0 ? <>
                             <div className="product-options__heading">
                                 <h2>사이즈</h2>
@@ -225,8 +251,8 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         {showReviews && <a className="product-order__review-link" href="#product-reviews">리뷰 {productReviews.length}개</a>}
                     </div>
                 </div>
-                <ProductFulfillment value={shipping} size={size} needsSize={needsSize} onChange={setShipping} />
-                <div className="product-purchase">
+                <ProductFulfillment value={shipping} size={size} needsSize={needsSize} onChange={setShipping} store={store} onStoreChange={setStore} />
+                <div className="product-purchase" ref={purchaseRow}>
                     <div>
                         <h2>{summary ? "선택 요약" : "구매 안내"}</h2>
                         {summary && <p>{summary}</p>}
@@ -247,7 +273,21 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                 </div>
             </section>
 
-            {addedItem && <CartAddedDrawer item={addedItem} isBike={bikes.includes(product)} onClose={() => setAddedItem(null)} />}
+            {stickyPurchase && <aside className="product-sticky-purchase" aria-label="고정 구매 바">
+                <strong className="product-sticky-purchase__name">{product.name}</strong>
+                <div className="product-sticky-purchase__summary"><strong>선택 요약</strong><span className="product-sticky-purchase__options">
+                    {color && <><button type="button" onClick={returnToOption} aria-label={`컬러 변경: ${color.name}`}>{color.name}</button><span aria-hidden="true"> / </span></>}
+                    {sizes.length > 0 && <><button type="button" onClick={returnToOption} aria-label="사이즈 변경">{size === null ? "사이즈 미선택" : `사이즈 ${size}`}</button><span aria-hidden="true"> / </span></>}
+                    <button type="button" onClick={returnToOption} aria-label="수령 방식 변경">{shipping === "pickup" ? "매장 수령" : "집으로 수령"}</button>
+                </span></div>
+                <strong className="product-sticky-purchase__price">{formatProductPrice(product.price, page?.priceFrom)}</strong>
+                <div className="product-sticky-purchase__actions">
+                    <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
+                    <button type="button" className="product-sticky-purchase__buy" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(true); }}>바로 구매</button>
+                </div>
+                {purchaseStatus && <span className="product-sticky-purchase__error" role="status">상품을 담지 못했어요. 다시 시도해 주세요.</span>}
+            </aside>}
+            {addedItem && <CartAddedDrawer item={addedItem} isBike={bikes.includes(product)} store={shipping === "pickup" ? store : null} onClose={() => setAddedItem(null)} />}
             <ProductDetailSections product={product} page={page} detailsUrl={purchaseUrl} size={size} premium={premium} geometryPanel={geometryPanel} matchingReviews={productReviews} showReviews={showReviews} />
         </article>
     );

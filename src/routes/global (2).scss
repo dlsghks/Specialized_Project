@@ -1,0 +1,238 @@
+@use "design-tokens";
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    --site-header-height: clamp(60px, 3.65vw, 70px);
+    scroll-padding-top: var(--site-header-height);
+    scrollbar-gutter: stable;
+    // Keep real Barlow italics, but never synthesize italics on upright Korean glyphs.
+    font-synthesis: weight;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    line-height: var(--type-body-leading);
+    color: var(--color-text);
+    background-color: var(--color-background);
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+.layout {
+    padding-top: var(--site-header-height);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    // Keep the content's stacking order below the fixed site header.
+    > :is(main, footer) {
+        isolation: isolate;
+    }
+
+    &--home {
+        padding-top: 0;
+    }
+}
+
+.main-content {
+    flex: 1;
+}
+
+.site-header {
+    --site-header-icon-height: 40px;
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--site-header-height);
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding: var(--space-8) clamp(8px, 3vw, 40px);
+    gap: var(--space-4);
+    background: var(--color-text);
+    color: var(--color-on-dark);
+
+    .logo img {
+        width: clamp(76px, 30vw, 184px);
+        height: auto;
+    }
+
+    .header-icon {
+        display: grid;
+        place-items: center;
+        width: clamp(28px, 9vw, 40px);
+        min-height: var(--site-header-icon-height);
+        border: 0;
+        background: transparent;
+    }
+
+    .header-menu {
+        display: flex;
+        justify-self: end;
+    }
+
+}
+
+.layout--home[data-over-hero]>.site-header {
+    background: transparent;
+}
+
+.header-account__login {
+    display: none;
+}
+
+.site-header>.header-menu {
+    align-items: center;
+    gap: var(--space-12);
+
+    >button[aria-controls="site-search"] img {
+        transform: translateY(1px) scale(1.1);
+    }
+
+    .header-account[data-signed-in="false"] {
+        margin-inline-start: 10px; // 추가
+        width: 75px;
+        min-height: 34px;
+        border: 1px solid currentColor;
+        border-radius: 18px;
+
+        .header-account__login {
+            display: block;
+            font-size: var(--type-button-medium);
+            font-weight: 700;
+            line-height: 18px;
+            letter-spacing: .9px;
+            white-space: nowrap;
+        }
+    }
+
+    @media (max-width: 420px) {
+        >.header-icon {
+            width: 26px;
+        }
+
+        .header-account[data-signed-in="false"] {
+            width: auto;
+            padding-inline: 6px;
+        }
+
+        .header-account__login {
+            font-size: 12px;
+        }
+    }
+}
+
+@media (max-width: 420px) {
+    .site-header>.logo img {
+        width: clamp(56px, calc(35vw - 52px), 90px);
+    }
+}
+
+@media (max-width: 400px) {
+    .site-header {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+
+        >.logo {
+            justify-self: center;
+        }
+    }
+}
+
+.site-header .header-cart {
+    position: relative;
+}
+
+.site-header .header-cart__count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    display: grid;
+    place-items: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 var(--space-4);
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-on-dark);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.header-account__avatar {
+    display: grid;
+    place-items: center;
+    width: min(100%, 36px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-on-dark);
+    color: var(--color-text);
+    overflow: hidden;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+
+// Site-wide input policy: retain the normal border during editing.
+// Override older page-specific focus outlines without affecting buttons, links,
+// checkboxes, radio buttons, sliders or their keyboard navigation.
+:is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"], [type="color"]),
+    textarea,
+    select,
+    [contenteditable="true"]
+):focus {
+    outline: none !important;
+}
+
+// Disable manual drag resizing without changing textarea sizing or scrolling.
+textarea {
+    resize: none !important;
+}
+
+@media (min-width: 1024px) {
+    .site-header { padding-inline: var(--grid-margin); }
+}
+
+// Zoom linked product photos independently of their measured positioning transform.
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(a[href^="/products/"], .catalog__tile, .order-merch__card) img { transition: scale 280ms ease; }
+    a[href^="/products/"]:is(:hover, :focus-visible) img,
+    .catalog__tile:is(:hover, :focus-within) .catalog__photo img,
+    .order-merch__card:is(:hover, :focus-within) img { scale: 1.05; }
+}

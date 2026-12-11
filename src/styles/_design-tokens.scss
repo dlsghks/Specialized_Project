@@ -23,13 +23,13 @@
     --space-80: 80px;
     --space-120: 120px;
 
-    --layout-width: 1920px;
-    --content-max-width: 1840px;
+    --layout-width: 100%;
+    --content-max-width: calc(100% - 2 * var(--grid-margin));
     --grid-margin: var(--space-40);
     --grid-gutter: var(--space-32);
     --grid-columns: 12;
     --grid-card-span: 3;
-    --content-width: min(var(--content-max-width), 100% - 2 * var(--grid-margin));
+    --content-width: calc(100% - 2 * var(--grid-margin));
 
     --font-body: "Noto Sans KR Variable", Arial, sans-serif;
     --font-display: "Barlow", var(--font-body);
