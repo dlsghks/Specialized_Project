@@ -1,3 +1,4 @@
+import { catalogCartItem } from "../../data/commerce/catalogCartItem";
 import { Heart, Share } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -216,21 +217,10 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         purchasePending.current = true;
         setAdding(true);
         setPurchaseStatus("");
-        const id = JSON.stringify([product.id, color?.name, size, shipping, shipping === "pickup" ? store?.name : null]);
         try {
-            const item: CartItem = {
-                id,
-                productId: product.id,
-                name: product.name,
-                price: product.price,
-                quantity: 1,
-                image: gallery[0]?.image,
-                preferredShipping: shipping,
-                ...(shipping === "pickup" && store ? { pickupLocation: store } : {}),
-                options: [color ? `색상 ${color.name}` : "", size === null ? "" : `사이즈 ${size}`].filter(Boolean),
-            };
+            const item = catalogCartItem(product, color?.name, size, shipping, gallery[0]?.image, store);
             await addCartItem(item, buyNow);
-            if (buyNow) navigate("/checkout", { state: { buyNowId: id, shipping, store } });
+            if (buyNow) navigate("/checkout", { state: { buyNowId: item.id, shipping, store } });
             else setAddedItem({ ...item, image: gallery[0]?.fallbackImage ?? item.image ?? product.image });
         } catch {
             setPurchaseStatus("error");

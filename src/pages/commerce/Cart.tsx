@@ -10,7 +10,7 @@ import { OrderCoupon } from "../../components/commerce/OrderCoupon";
 import { PickupStoreDialog, type PickupStore } from "../../components/commerce/PickupStoreDialog";
 import { getAccountUser, readAccountList, writeAccountList, type AccountEntry } from "../../data/accountActivity";
 import { addCartItem, calculateTotals, preferredOrderShipping, itemShipping, pickupLocation, changeCartQuantity, maxQuantity, removeCartItems, useShop, type ShippingMethod } from "../../data/commerce";
-import { customCartBuild } from "../customize/Customize";
+import { customCartBuild } from "../../data/customize/customCartBuild";
 
 export function Cart() {
     const navigate = useNavigate();

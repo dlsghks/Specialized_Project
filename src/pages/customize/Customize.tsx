@@ -1,3 +1,4 @@
+import { customCartBuild, restoreBuild, engravingFonts, type Build, type EngravingFont } from "../../data/customize/customCartBuild";
 import { CarouselArrow } from "../../components/ui/CarouselArrow";
 import { PageLoading } from "../../components/ui/PageLoading";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -11,7 +12,7 @@ import { photoFramingStyle } from "../../data/photoFraming";
 
 import { gearImage, type GearItem } from "../../data/commerce/gearCart";
 import { bikePhoto, customizeBikes, customizeCategories, defaultRecommendedGear, type CustomizeBike, type FrameColor } from "../../data/customize/customizeBikes";
-import { partImage, partSteps, type PartCatalog, type PartKind } from "../../data/customize/customizeParts";
+import { partImage, partSteps, type PartKind } from "../../data/customize/customizeParts";
 
 const BikePreview3D = lazy(() => import("../../components/customize/BikePreview3D").catch(() => ({ default: UnavailablePreview })));
 
@@ -25,16 +26,6 @@ const steps = ["CATEGORY", "MODEL", "SIZE", "COLOR", ...partSteps.map(({ label }
 const gearStep = steps.length - 2;
 const engravingStep = steps.length - 1;
 const categoryNames: Record<string, string> = { "tarmac-sl9": "ROAD", "crux-5": "GRAVEL", "demo-11": "MOUNTAIN" };
-const engravingFonts = ["이탤릭", "스탠다드", "라이트"] as const;
-type EngravingFont = typeof engravingFonts[number];
-
-type Build = {
-    engraving?: { text: string; font: EngravingFont };
-    size: number | string | null;
-    color: number | null;
-    parts: Partial<Record<PartKind, string | null>>;
-};
-
 type LoginBuildDraft = {
     build: Partial<Build>;
     categoryId: string;
@@ -58,43 +49,6 @@ function parseLoginBuild(value: unknown): LoginBuildDraft | undefined {
         gearImages: draft.gearImages.filter((image): image is string => typeof image === "string"),
         summaryOpen: draft.summaryOpen !== false,
     };
-}
-
-function restoreBuild(saved: Partial<Build> | null, sizes: (number | string)[], colors: FrameColor[], catalog: PartCatalog, confirmedParts = 0): Build {
-    const parts: Build["parts"] = {};
-    partSteps.forEach(({ key }, index) => {
-        const choice = saved?.parts?.[key];
-        if (choice === null || (choice && catalog[key].some(({ id }) => id === choice))) {
-            parts[key] = choice;
-        } else if (!saved?.parts && index < confirmedParts) {
-            parts[key] = null;
-        }
-    });
-
-    return {
-        size: saved?.size != null && sizes.includes(saved.size) ? saved.size : null,
-        color: typeof saved?.color === "number" && Number.isInteger(saved.color) && colors[saved.color] ? saved.color : null,
-        parts,
-        engraving: saved?.engraving && engravingFonts.includes(saved.engraving.font) ? { text: String(saved.engraving.text ?? "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 12), font: saved.engraving.font } : undefined,
-    };
-}
-
-export function customCartBuild(id: string) {
-    if (!id.startsWith('["custom",')) return null;
-    try {
-        const data: unknown = JSON.parse(id);
-        if (!Array.isArray(data) || (data.length !== 4 + partSteps.length && data.length !== 5 + partSteps.length)) return null;
-        const [, bikeId, size, colorName, ...choices] = data;
-        const bike = customizeBikes.find((entry) => entry.id === bikeId);
-        if (!bike || !bike.sizes.includes(size)) return null;
-        const color = bike.colors.findIndex((entry) => entry.name === colorName);
-        if (color < 0) return null;
-        const build = restoreBuild({ size, color, parts: Object.fromEntries(partSteps.map(({ key }, index) => [key, choices[index]])), engraving: choices[partSteps.length] }, bike.sizes, bike.colors, bike.parts);
-        if (partSteps.some(({ key }) => build.parts[key] === undefined)) return null;
-        return { bikeId: bike.id, build };
-    } catch {
-        return null;
-    }
 }
 
 // A configuration is transient unless the signed-in user explicitly saves it.
@@ -338,7 +292,18 @@ function BikeCustomizer({ bike, initialStep, savedBuild, editId, memberUid, logi
     const activePart = partSteps[step - firstPartStep];
     const engraving = build.engraving ?? { text: "", font: "이탤릭" as EngravingFont };
     const setEngraving = (text: string, font: EngravingFont = engraving.font) => setBuild(current => ({ ...current, engraving: { text: text.toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 12), font } }));
+    const configurator = useRef<HTMLDivElement>(null);
     const changeStep = (nextStep: number) => {
+        requestAnimationFrame(() => {
+            const options = configurator.current?.querySelector(".bike-build__options");
+            if (!options) return;
+            const { top, bottom } = options.getBoundingClientRect();
+            const offset = Math.min(bottom - window.innerHeight, top - 88);
+            if (offset > 0) window.scrollBy({
+                top: Math.ceil(offset),
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            });
+        });
         if (nextStep === step) return;
         setOverviewStep(null);
         setStep(nextStep);
@@ -521,7 +486,7 @@ function BikeCustomizer({ bike, initialStep, savedBuild, editId, memberUid, logi
 
     return (
         <article className="bike-build bike-build--detail" data-engraving-step={step === engravingStep} data-step={step}>
-            <div className="bike-build__configurator">
+            <div ref={configurator} className="bike-build__configurator">
                 <div className="bike-build__workspace" data-summary={summaryOpen}>
                     <section className="bike-build__preview" aria-label="자전거 미리보기">
                         <header><span>CONFIGURE</span><h1>{model}</h1></header>

@@ -1,4 +1,4 @@
-import { demoCardIssuers, demoCardNumber } from "../../data/demoCards";
+import { cardTypes, demoCardIssuers, demoCardNumber } from "../../data/demoCards";
 import { saveAccountBooking, useAccountBookings } from "../../data/accountBookings";
 import { Breadcrumbs } from "../../components/ui/Breadcrumbs";
 import { Pagination } from "../../components/ui/Pagination";
@@ -8,6 +8,7 @@ import { ArrowLeft, Camera, CircleCheck, Pencil, UserRound, X } from "lucide-rea
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { PhoneInput } from "../../components/forms/PhoneInput";
 import { formatContactPhone } from "../../utils/contactPhone";
+import { WishlistOptions } from "../../components/account/WishlistOptions";
 import { AccountDialog } from "../../components/account/AccountDialog";
 import { accountFields, accountSections } from "../../data/accountSections";
 import { clearAccountLists, readAccountList, saveAccountEntry, writeAccountList, type AccountEntry, type AccountList } from "../../data/accountActivity";
@@ -197,12 +198,20 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         finally { setPending(false); }
     }
 
+    const [wishProduct, setWishProduct] = useState<(typeof products)[number]>();
     async function addEntry(entry: AccountEntry) {
         try {
             if (entry.cartItem) await addCartItem(entry.cartItem);
             else {
                 const product = products.find(({ id }) => id === entry.productId);
-                if (!product || product.price == null) return;
+                if (!product || product.price == null) {
+                    setError("현재 장바구니에 담을 수 없는 상품이에요.");
+                    return;
+                }
+                if (current === "wishlist") {
+                    setWishProduct(product);
+                    return;
+                }
                 const page = productDetailPage(product);
                 if (page?.officialPriceReference || page?.sizes?.length || page?.colors?.length) {
                     navigate(`/products/${product.id}`);
@@ -323,6 +332,11 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                 {content}
             </section>
         </div>
+        {wishProduct && <WishlistOptions product={wishProduct} onClose={() => setWishProduct(undefined)}
+            onAdd={async item => {
+                try { await addCartItem(item); report("장바구니에 담았어요."); }
+                catch { setError("장바구니에 담지 못했어요."); }
+            }} />}
         {action && <AccountDialog title={action.title} onClose={closeModal}><p>{action.text}</p>{errorText}<div className="my-account__actions">
             <button className="my-account__button" type="button" onClick={closeModal}>닫기</button>
             <button className={`my-account__button my-account__button--${action.danger ? "danger" : "dark"}`} type="button" disabled={pending} onClick={async () => {
@@ -340,6 +354,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                 }
                 return <label key={field}>{field}
                 {field === "카드 종류" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""} required><option value="">카드사 선택</option>{demoCardIssuers.map((name) => <option key={name}>{name}</option>)}</select> :
+                    field === "카드 구분" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? cardTypes[0]} required>{cardTypes.map(type => <option key={type}>{type}</option>)}</select> :
                     field === "테스트 카드 번호" ? <><input name={field} inputMode="numeric" autoComplete="off" maxLength={19} required /><small>시연용 번호 {demoCardNumber}만 입력해 주세요.</small></> :
                     field === "아치 높이" ? <select name={field} defaultValue={editor.entry?.fields?.[field] ?? ""}><option value="">선택</option>{["낮음", "보통", "높음"].map((option) => <option key={option}>{option}</option>)}</select> :
                     field === "문의 내용" ? <textarea name={field} defaultValue={editor.entry?.fields?.[field]} maxLength={500} required /> :

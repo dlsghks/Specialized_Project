@@ -1231,7 +1231,7 @@
             > strong { font-weight: 600; }
             > small { font-size: 12px; font-weight: 400; line-height: 18px; color: #777; }
         }
-        &:has([data-multiple="true"]) { min-height: 60px; }
+        &:has([data-multiple="true"]) { min-height: 48px; }
     }
     .bike-build__options[data-gear="true"] {
         .bike-build__options-actions > .bike-build__finish { width: 128px; flex-basis: 128px; }
@@ -1361,7 +1361,7 @@
         .bike-build__configurator {
             height: auto;
             min-height: 0;
-            grid-template-rows: var(--build-view-height) auto auto;
+            grid-template-rows: minmax(var(--build-view-height), auto) auto auto;
             row-gap: 0;
 
             .bike-build__workspace {
@@ -1381,12 +1381,12 @@
                     right: calc(var(--summary-width) + clamp(14px, 1.25vw, 24px) + clamp(24px, 2.5vw, 48px));
                 }
             }
-            .bike-build__summary-slot { grid-template-rows: minmax(0, 1fr); }
-            .bike-build__summary-clip { min-height: 0; }
+            .bike-build__summary-slot { grid-template-rows: auto; }
+            .bike-build__summary-clip { min-height: min-content; overflow: visible; }
             .bike-build__summary {
-                min-height: 0;
-                padding: clamp(16px, 1.25vw, 24px) clamp(14px, 1.4583vw, 28px) clamp(16px, 1.4583vw, 28px);
-                overflow-y: auto;
+                min-height: min-content;
+                padding: 14px clamp(14px, 1.25vw, 24px);
+                overflow: visible;
                 h2 { font-size: 24px; line-height: 30px; font-weight: 700; }
             }
             .bike-build__summary-top { flex: 0 0 32px; }
@@ -1397,7 +1397,7 @@
                     flex: 1 0 auto;
                     flex-direction: column;
                     justify-content: flex-start;
-                    margin: 16px -12px 8px;
+                    margin: 8px -10px 4px;
                     min-height: min-content;
                 }
                 > :not(dl) { flex-shrink: 0; }
@@ -1511,8 +1511,8 @@
         .bike-build__configurator .bike-build__summary-gear-row {
             grid-template-columns: minmax(64px, 32.5%) minmax(0, 1fr) auto;
             gap: 12px;
-            min-height: clamp(36px, 2.5vw, 48px);
-            padding: 4px 12px;
+            min-height: clamp(30px, 2.08vw, 40px);
+            padding: 2px 10px;
             dt { font-family: var(--font-display); font-size: clamp(11px, .7292vw, 14px); line-height: 22px; letter-spacing: .2px; }
             dd { font-family: var(--font-display); font-size: clamp(13px, .8333vw, 16px); font-weight: 500; line-height: 22px; letter-spacing: 1.3px; }
             button { font-size: clamp(12px, .7292vw, 14px); line-height: 22px; letter-spacing: .05px; white-space: nowrap; }
@@ -1522,7 +1522,7 @@
         .bike-build__summary-toggle { border-left: 1px solid var(--build-line); height: 32px; }
         .bike-build__total {
             margin-top: auto;
-            padding-block: 20px 16px;
+            padding-block: 10px 8px;
             span { font-size: 14px; }
             strong { font-family: var(--font-display); font-size: clamp(24px, 1.6667vw, 32px); line-height: 38px; }
         }
