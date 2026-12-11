@@ -8,6 +8,20 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
     반품: "반품 완료",
 };
 
+// 진행중 주문은 주문 시각부터 5분마다 다음 단계로 넘어가고, 마지막 단계에서 배송 완료가 된다
+export const orderStepInterval = 5 * 60 * 1000;
+const orderProgressLabels = ["주문 접수", "배송 준비중", "배송 중"] as const;
+
+export function orderProgress(order: Order, now: number): { status: OrderStatus; label: string } {
+    const status = order.status ?? "진행중";
+    if (status !== "진행중") return { status, label: orderStatusLabels[status] };
+    const placed = Date.parse(order.date);
+    const step = Number.isNaN(placed) ? 0 : Math.floor(Math.max(0, now - placed) / orderStepInterval);
+    return step < orderProgressLabels.length
+        ? { status, label: orderProgressLabels[step] }
+        : { status: "배송 완료", label: orderStatusLabels["배송 완료"] };
+}
+
 const examples = [
     { id: "DEMO-ORDER-001", productId: "4293534", status: "진행중", date: "2026-12-04" },
     { id: "DEMO-ORDER-002", productId: "roubaix-sl8-comp", status: "배송 완료", date: "2026-11-24" },

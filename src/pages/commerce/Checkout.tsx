@@ -1,4 +1,4 @@
-import { DemoAddressDialog, PaymentConfirmation } from "./sections/CheckoutDialogs";
+import { AddressSearchDialog, PaymentConfirmation } from "./sections/CheckoutDialogs";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, Store, Truck } from "lucide-react";
@@ -7,15 +7,18 @@ import { CheckoutContact, RecipientFields } from "./sections/CheckoutContact";
 import { DeliveryNote, SavedDeliveryAddresses } from "./sections/DeliveryOptions";
 import { OrderPage, OrderTotals } from "../../components/commerce/OrderFlow";
 import { CheckoutDiscounts } from "./sections/CheckoutDiscounts";
+import { CheckoutSectionHeading } from "./sections/CheckoutSectionHeading";
 import { PickupStoreDialog, type PickupStore } from "../../components/commerce/PickupStoreDialog";
 import { CheckoutPayment } from "../../components/commerce/CheckoutPayment";
 import {
-    calculateTotals, preferredOrderShipping, itemShipping, pickupLocation, CartChangedError, confirmDemoOrder, createOrderId, demoPoints, useShop,
+    calculateTotals, preferredOrderShipping, itemShipping, pickupLocation, CartChangedError, confirmDemoOrder, createOrderId, shippingMethods, useShop,
     type OrderRequest, type PaymentMethod, type CartItem,
 } from "../../data/commerce";
 import { getAccountUser, readAccountList, writeAccountList, type AccountEntry } from "../../data/accountActivity";
 import { rememberGuestOrder } from "../../data/commerce/guestLookup";
+import { couponUnavailable, type CouponChoice } from "../../data/commerce/coupons";
 import { won } from "../../data/products";
+import "../../styles/pages/Checkout.scss";
 
 const blankAddress = { postcode: "", address: "", detail: "" };
 const sampleAddress = { postcode: "04524", address: "서울특별시 중구 테스트로 1" };
@@ -30,12 +33,21 @@ function inputErrorMessage(field: HTMLInputElement) {
 }
 
 function FulfillmentHeading({ pickup = false, items }: { pickup?: boolean; items: CartItem[] }) {
+    const first = items[0]?.name.split(" – ")[0] ?? "";
+    const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
     return <div className="order-fulfillment-heading">
-        {pickup ? <Store size={21} /> : <Truck size={21} />}
-        <div><h3>{pickup ? "매장 수령" : "집 배송"}</h3>
-            {items.map(item => <p key={item.id}>{[item.name, ...(item.options ?? []), `수량 ${item.quantity}`].join(" · ")}</p>)}
+        <span className="order-fulfillment-heading__icon" aria-hidden="true">{pickup ? <Store size={22} /> : <Truck size={24} />}</span>
+        <div><h3>{pickup ? "매장 수령" : "집 배송"}{!pickup && <small>CJ 로지스</small>}</h3>
+            <p title={items.map(item => item.name).join(", ")}>{first}{items.length > 1 && ` 외 ${items.length - 1}건`} · 총 수량 {quantity}</p>
         </div>
     </div>;
+}
+
+// 하단 주문하기 버튼은 *가 붙은 필수 항목이 모두 채워져야 활성화된다
+const phonePattern = /^[0-9]{2,3}-?[0-9]{3,4}-?[0-9]{4}$/;
+const filled = (value: string) => value.trim().length > 0;
+function personComplete(person: { name: string; family: string; phone: string }, requireFamily: boolean) {
+    return filled(person.name) && (!requireFamily || filled(person.family)) && phonePattern.test(person.phone);
 }
 
 export function Checkout() {
@@ -70,8 +82,7 @@ export function Checkout() {
         return typeof value?.name === "string" && value.name ? { name: value.name, address: typeof value.address === "string" ? value.address : undefined } : null;
     });
     const store = chosenStore ?? pickupLocation(pickupItems);
-    const [coupon, setCoupon] = useState(state?.coupon === true);
-    const [pickupFitting, setPickupFitting] = useState(false);
+    const [coupon, setCoupon] = useState<CouponChoice>(state?.coupon === true ? "DEMO" : "");
     const [deliveryNote, setDeliveryNote] = useState("");
     const [customDeliveryNote, setCustomDeliveryNote] = useState("");
     const [addresses, setAddresses] = useState<AccountEntry[]>([]);
@@ -80,7 +91,6 @@ export function Checkout() {
     const [prefilled, setPrefilled] = useState(false);
     const deliveryChanged = useRef(false);
     const savedRecipientName = useRef(false);
-    const [points, setPoints] = useState(0);
     const [agreed, setAgreed] = useState(false);
     const [bank, setBank] = useState("");
     const [cardId, setCardId] = useState("");
@@ -92,13 +102,21 @@ export function Checkout() {
     const [pending, setPending] = useState(false);
     const submitting = useRef(false);
     const paymentDialog = useRef<HTMLDialogElement>(null);
-    const addressDialog = useRef<HTMLDialogElement>(null);
-    const availablePoints = member ? demoPoints : 0;
-    const usedPoints = Math.min(availablePoints, Math.max(0, points));
-    const totals = calculateTotals(items, coupon, usedPoints);
+    const [addressSearch, setAddressSearch] = useState(false);
+    const detailInput = useRef<HTMLInputElement>(null);
+    const addressPicked = useRef(false);
+    const subtotal = calculateTotals(items).subtotal;
+    // 발급받은 쿠폰 중 고른 것만 적용하고, 조건이 맞지 않게 된 쿠폰은 적용하지 않는다
+    const appliedCoupon: CouponChoice = coupon && !couponUnavailable(coupon, { subtotal, pickup: hasPickup }) ? coupon : "";
+    const totals = calculateTotals(items, appliedCoupon);
     const pickupError = hasPickup && !store ? "수령 매장을 선택해 주세요." : "";
     const paymentMethodError = payment === "계좌이체" && !bank ? "출금 은행을 선택해 주세요." :
         payment === "신용카드" && !cardId ? "시연용 카드를 선택하거나 등록해 주세요." : "";
+    const requiredComplete = personComplete(contact, true) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()) &&
+        (!hasPickup || selfPickup || personComplete(pickupRecipient, true)) &&
+        (!hasDelivery || (/^[0-9]{5}$/.test(address.postcode) && filled(address.address) &&
+            personComplete(recipient, !selectedAddress && !savedRecipientName.current))) &&
+        (sameBilling || filled(billing)) && !pickupError && !paymentMethodError && agreed;
 
     useLayoutEffect(() => {
         if (!validationError) return;
@@ -167,8 +185,8 @@ export function Checkout() {
         setReview({
             id: createOrderId(), items, shipping: fulfillment, pickupStore: hasPickup ? store?.name : undefined,
             pickupAddress: hasPickup ? store?.address : undefined,
-            pickupFitting: hasPickup && pickupFitting,
-            payment, coupon, points: usedPoints, singleItem, deliveryNote: hasDelivery ? (deliveryNote === "custom" ? customDeliveryNote.trim() : deliveryNote) : undefined,
+            pickupFitting: hasPickup && appliedCoupon === "PICKUP_FIT",
+            payment, coupon: appliedCoupon, points: 0, singleItem, deliveryNote: hasDelivery ? (deliveryNote === "custom" ? customDeliveryNote.trim() : deliveryNote) : undefined,
         });
         paymentDialog.current?.showModal();
     };
@@ -242,18 +260,18 @@ export function Checkout() {
                             </div>
                             <label className="order-checkbox"><input type="checkbox" checked={selfPickup} onChange={(e) => setSelfPickup(e.target.checked)} />주문자가 직접 수령해요.</label>
                             {!selfPickup && <RecipientFields prefix="pickup" recipient={pickupRecipient} onChange={setPickupRecipient} error={validationError} requireFamily />}
-                            <p className="order-note"><strong>매장 수령 안내</strong>수령 안내를 확인한 뒤 선택한 매장에 방문해 주세요.</p>
+                            <p className="order-note"><strong>매장 수령 안내</strong>수령 준비가 완료되면 이메일로 알려드려요. 안내를 받은 뒤 7일 이내에 수령해 주세요. 기간 내 방문이 어렵다면 주문 확인 이메일에 적힌 매장으로 연락해 주세요. 방문 시 주문 확인 이메일과 정부 발급 신분증이 필요해요. 최초 안내 후 15일이 지나도록 미수령하거나 매장에 연락하지 않으면 주문이 취소되고, 보관·재입고 비용 50,000원이 부과될 수 있어요.</p>
                         </section>}
                         {hasDelivery && <section className="order-block">
                             <FulfillmentHeading items={deliveryItems} />
-                            <h3>배송지 주소</h3>
+                            <CheckoutSectionHeading title="배송지 주소" level={3} editable />
                             {member && <SavedDeliveryAddresses entries={addresses} selected={selectedAddress} onSelect={(entry) => {
                                 deliveryChanged.current = true;
                                 selectAddress(entry);
                             }} />}
                             <div className="order-form-action order-postcode">
                                 <CheckoutField name="postcode" label="우편번호 *" error={validationError}><input required inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="[0-9]{5}" placeholder="우편번호" value={address.postcode} onChange={(e) => changeAddress({ ...address, postcode: e.target.value })} /></CheckoutField>
-                                <button className="order-button" type="button" onClick={() => addressDialog.current?.showModal()}>주소 검색</button>
+                                <button className="order-button" type="button" onClick={() => setAddressSearch(true)}>주소 검색</button>
                             </div>
                             <RecipientFields error={validationError} requireFamily={!selectedAddress && !savedRecipientName.current} recipient={recipient} onChange={(next) => {
                                 deliveryChanged.current = true;
@@ -262,18 +280,17 @@ export function Checkout() {
                             }} />
                             <div className="order-form-row">
                                 <CheckoutField name="street" label="도로명 주소 *" error={validationError}><input required autoComplete="address-line1" placeholder="기본 주소를 입력해 주세요" value={address.address} onChange={(e) => changeAddress({ ...address, address: e.target.value })} /></CheckoutField>
-                                <label className="order-field">상세 주소<input autoComplete="address-line2" placeholder="동·호수 또는 층" value={address.detail} onChange={(e) => changeAddress({ ...address, detail: e.target.value })} /></label>
+                                <label className="order-field">상세 주소<input ref={detailInput} autoComplete="address-line2" placeholder="동·호수 또는 층" value={address.detail} onChange={(e) => changeAddress({ ...address, detail: e.target.value })} /></label>
                             </div>
                             <DeliveryNote value={deliveryNote} custom={customDeliveryNote} onChange={setDeliveryNote} onCustomChange={setCustomDeliveryNote} />
                             {member && !selectedAddress && <label className="order-checkbox"><input type="checkbox" checked={saveAddress} onChange={(event) => setSaveAddress(event.target.checked)} />다음 주문을 위해 배송지 정보를 저장할래요.</label>}
                         </section>}
 
                         <h2 className="order-checkout__section-title">결제 정보</h2>
-                        <CheckoutDiscounts {...{ coupon, member, pickupFitting, availablePoints, usedPoints }} pickup={hasPickup}
-                            onCouponChange={setCoupon} onPickupFittingChange={setPickupFitting} onPointsChange={setPoints} />
+                        <CheckoutDiscounts coupon={appliedCoupon} pickup={hasPickup} subtotal={subtotal} onCouponChange={setCoupon} />
                         <CheckoutPayment method={payment} onMethodChange={setPayment} bank={bank} onBankChange={setBank} cardId={cardId} onCardChange={setCardId} validationMessage={validationError?.field === "payment" ? paymentMethodError : ""} />
                         <section className="order-block">
-                            <h2>청구 주소</h2>
+                            <CheckoutSectionHeading title="청구 주소" />
                             <label className="order-checkbox"><input type="checkbox" checked={sameBilling} onChange={(e) => setSameBilling(e.target.checked)} />청구 주소가 배송지와 같아요</label>
                             {sameBilling ? <p className="order-note">{!hasDelivery ? "매장 수령 주문입니다." : "배송지에 입력한 수령인, 연락처와 주소를 사용해요."}</p> :
                                 <CheckoutField name="billing" label="청구 주소 *" error={validationError}><input required value={billing} onChange={(e) => setBilling(e.target.value)} /></CheckoutField>}
@@ -283,17 +300,29 @@ export function Checkout() {
                             {!agreed && <p className="order-validation"><AlertCircle size={16} />주문하려면 필수 약관에 동의해 주세요.</p>}
                         </section>
                     </div>
-                    <aside aria-label="주문 요약"><OrderTotals shipping={hasDelivery && hasPickup ? "mixed" : fulfillment} title="주문 요약" totalLabel="주문 합계" totals={totals} items={items} /></aside>
+                    <aside aria-label="주문 요약"><OrderTotals shipping={hasDelivery && hasPickup ? "mixed" : fulfillment} title="주문 요약" totalLabel="주문 합계" totals={totals} items={items}
+                        describe={(item) => [shippingMethods[itemShipping(item)], `수량 ${item.quantity}`, `개당 ${won.format(item.price)}`].join(" · ")}>
+                        <p className="order-summary__note">평일 오후 2시 전 주문은 당일 발송합니다. 주문 취소는 오후 2시 30분까지 채팅으로 문의해 주세요. 기본 배송은 영업일 기준 7일 이내입니다.</p>
+                    </OrderTotals></aside>
                 </div>
                 <div className="order-checkout__pay">
-                    <div><strong>주문 합계 {won.format(totals.total)}</strong><small>실제로 청구되지 않는 가상 결제예요.</small></div>
+                    <p><strong>주문 합계</strong><span>{won.format(totals.total)}</span></p>
                     <button className="order-text-button" type="button" onClick={fillExample}>테스트 정보 채우기</button>
-                    <button className="order-button order-button--primary" type="submit" disabled={!agreed || pending}>결제하기</button>
+                    <button className="order-button order-button--primary" type="submit" disabled={!requiredComplete || pending}
+                        title={requiredComplete ? undefined : "필수 항목(*)을 모두 입력하면 주문할 수 있어요."}>주문하기</button>
                 </div>
             </form>}
-        <DemoAddressDialog dialog={addressDialog} sample={sampleAddress} onSelect={() => {
-            changeAddress({ ...address, ...sampleAddress });
+        <AddressSearchDialog open={addressSearch} onClose={() => {
+            setAddressSearch(false);
+            // 주소를 고르고 닫혔다면 팝업이 포커스를 되돌린 뒤 상세 주소 칸으로 옮겨 동·호수를 바로 쓰게 한다
+            if (!addressPicked.current) return;
+            addressPicked.current = false;
+            detailInput.current?.focus();
+        }} onSelect={({ zonecode, address: picked }) => {
+            changeAddress({ ...address, postcode: zonecode, address: picked });
             if (validationError?.field === "postcode" || validationError?.field === "street") setValidationError(null);
+            addressPicked.current = true;
+            setAddressSearch(false);
         }} />
         <PaymentConfirmation dialog={paymentDialog} review={review} pending={pending} bank={bank}
             error={paymentError} cartChanged={cartChanged} onPay={() => { void pay(); }} />

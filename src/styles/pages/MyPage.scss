@@ -8,7 +8,8 @@
     h2, h3 { color: var(--color-text); line-height: 1.25; }
     h3 { font-size: 1.125rem; }
     p { overflow-wrap: anywhere; }
-    a:hover { text-decoration: underline; }
+    // 글 링크만 밑줄을 보여 주고, 링크로 만든 버튼(배송 조회·주문 상세 등)은 호버해도 모양을 바꾸지 않는다
+    a:not(.my-account__button):hover { text-decoration: underline; }
     :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 }
 
@@ -117,66 +118,165 @@
 .my-account__photo--framed img { position: absolute; max-width: none; height: auto; }
 .my-account__row > div:not(.my-account__photo) { flex: 1 1 160px; min-width: 0; }
 .my-account__row p, .my-account__text-row :is(p, time), .my-account__muted { color: var(--color-text-secondary); font-size: .875rem; }
+.my-account__content[data-section="orders"] .my-account__tabs {
+    margin-bottom: var(--space-24);
+
+    button { min-height: var(--space-40); padding: 0 20px; font-size: var(--type-body-medium); line-height: 26px; }
+    button[aria-pressed="true"] { font-size: var(--type-button-large); font-weight: 700; line-height: 20px; letter-spacing: 1px; }
+}
+.my-account__order-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin-bottom: var(--space-24);
+    color: var(--color-text-secondary);
+    font-size: var(--type-body-medium);
+    line-height: 26px;
+
+    svg { flex: none; }
+}
 .my-account__order {
     position: relative;
-    border-radius: 5px;
+    border: var(--border-width) solid var(--color-border-light);
+    border-radius: 6px;
+    overflow: hidden;
 
-    details { border-radius: inherit; overflow: hidden; }
-    summary { padding-inline-end: 48px; }
     .my-account__row {
-        display: grid;
-        grid-template-columns: 150px var(--space-40) 120px var(--space-32) minmax(0, 1fr) var(--space-32) minmax(120px, 168px);
-        grid-template-areas: "status . photo . info . actions";
-        gap: var(--space-16) 0;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: var(--space-40);
         padding: var(--space-32) 20px;
     }
+    .my-account__row + .my-account__row { border-top: var(--border-width) solid var(--color-border-light); }
     .my-account__status {
-        grid-area: status;
+        flex: 0 0 140px;
         text-align: center;
-        font-size: 1.25rem;
+        font-size: var(--type-heading-5);
+        line-height: 30px;
+        font-weight: 500;
     }
-    .my-account__photo { grid-area: photo; border-radius: 6px; }
+    .my-account__status[data-summary] { color: var(--color-text); }
+    .my-account__order-product,
+    .my-account__row > .my-account__order-product {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        gap: var(--space-32);
+        min-width: 0;
+    }
+    .my-account__photo { flex: 0 0 120px; width: 120px; border-radius: 6px; }
     .my-account__order-info {
         display: grid;
-        gap: var(--space-8);
-        grid-area: info;
+        gap: var(--space-16);
+        min-width: 0;
         overflow-wrap: anywhere;
 
-        strong { margin-block-start: var(--space-8); }
+        > div { display: grid; gap: var(--space-4); }
+        h3, strong { font-size: var(--type-heading-6); line-height: 26px; letter-spacing: .1px; font-weight: 700; }
+        p { font-size: var(--type-body-medium); line-height: 26px; }
     }
-    .my-account__order-actions { grid-area: actions; display: grid; gap: var(--space-8); }
-    .my-account__button { border-radius: 5px; }
-}
+    .my-account__order-actions,
+    .my-account__row > .my-account__order-actions { flex: none; display: grid; justify-items: end; gap: var(--space-8); }
+    // 버튼이 둘 이상이면 같은 폭(168)으로 세로로 쌓는다 · 배송 완료 시안
+    .my-account__order-actions:has(> :nth-child(2)) { min-width: 168px; justify-items: stretch; }
 
-@media (max-width: 1100px) {
-    .my-account__order .my-account__row {
-        grid-template-columns: 96px var(--space-40) 120px var(--space-32) minmax(0, 1fr);
-        grid-template-areas: "status . photo . info" ". . actions actions actions";
+    // Button/Medium · Noto Sans KR Bold 14/18 · 0.9px, 높이 40 · 좌우 24
+    .my-account__button {
+        min-height: var(--space-40);
+        padding: 10px var(--space-24);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--color-text);
+        font-size: var(--type-button-medium);
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: .9px;
     }
-    .my-account__order .my-account__order-actions { justify-self: end; width: min(100%, 9rem); }
+    .my-account__button--outline { border-color: var(--color-primary); color: var(--color-primary); }
+    .my-account__button--danger { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-dark); }
+    .my-account__order-toggle { gap: var(--space-4); }
+    .my-account__order-toggle svg { flex: none; }
 }
+.my-account__order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-16);
+    min-height: 54px;
+    padding: 14px 20px;
+    background: var(--color-background-light);
 
-@media (max-width: 640px) {
-    .my-account__order .my-account__row {
-        grid-template-columns: 88px var(--space-16) minmax(0, 1fr);
-        grid-template-areas: "status status status" "photo . info" "actions actions actions";
-        padding-block: var(--space-16);
-    }
-    .my-account__order .my-account__status { text-align: start; font-size: 1rem; }
+    p { font-size: var(--type-body-medium); line-height: 26px; overflow-wrap: anywhere; }
+    span { margin-inline-start: var(--space-12); color: var(--color-text-secondary); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
 }
-
 .my-account__order-remove {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: var(--space-8);
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 54px;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--color-text-secondary);
 }
+// 묶음 주문 펼침 · 상태 제목, 상품별 행, 결제 합계, 접기 버튼을 세로로 쌓는다
+.my-account__order-group {
+    display: grid;
+    gap: 20px;
+    padding: var(--space-32) 20px;
+}
+.my-account__order-group-title {
+    font-size: var(--type-heading-5);
+    line-height: 30px;
+    font-weight: 500;
+}
+.my-account__order-group-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-24);
+    padding-top: 20px;
+    border-top: var(--border-width) solid var(--color-border-light);
+}
+.my-account__order-total {
+    justify-self: end;
+    font-size: var(--type-button-large);
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 1px;
+}
+// 주문내역은 버튼이 하나뿐이어도(주문 상세·배송 조회 등) 배송 완료 버튼과 같은 168 폭으로 맞춘다
+.my-account__content[data-section="orders"] .my-account__order-actions { min-width: 168px; justify-items: stretch; }
+
+.my-account__order .my-account__order-collapse { width: 100%; gap: var(--space-8); }
+
+@media (max-width: 1100px) {
+    .my-account__order .my-account__row { flex-wrap: wrap; gap: var(--space-16) var(--space-24); }
+    .my-account__order .my-account__status { flex-basis: 96px; font-size: var(--type-heading-6); }
+    .my-account__order-group-item { flex-wrap: wrap; }
+    .my-account__order-group-item .my-account__order-product { flex: 1 1 0; }
+    .my-account__order .my-account__row > .my-account__order-product { flex: 1 1 0; }
+    .my-account__order .my-account__row > .my-account__order-actions { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; }
+}
+
+@media (max-width: 640px) {
+    .my-account__order .my-account__row { padding: var(--space-16); }
+    .my-account__order .my-account__status { flex-basis: 100%; text-align: start; font-size: var(--type-body-medium); line-height: var(--type-body-leading); }
+    .my-account__order .my-account__order-product { gap: var(--space-16); }
+    .my-account__order .my-account__photo { flex-basis: 88px; width: 88px; }
+    .my-account__order .my-account__order-info { gap: var(--space-8); }
+    .my-account__order .my-account__order-info :is(h3, strong) { font-size: var(--type-body-medium); line-height: var(--type-body-leading); }
+    .my-account__order .my-account__order-info p { font-size: var(--type-body-small); line-height: var(--type-body-leading); }
+    .my-account__order .my-account__row > .my-account__order-actions { display: grid; justify-items: stretch; }
+    .my-account__order-group { padding: var(--space-16); }
+    .my-account__order-group-item { flex-wrap: wrap; }
+    .my-account__order-group-item .my-account__order-actions { flex-basis: 100%; justify-items: stretch; }
+    .my-account__order-group-title { font-size: var(--type-body-medium); line-height: var(--type-body-leading); }
+}
+
 .my-account__status { color: var(--color-primary); font-weight: 700; font-size: .8125rem; }
 .my-account__text-row { display: flex; justify-content: space-between; gap: var(--space-16); align-items: center; border-bottom: 1px solid var(--color-border-light); padding: var(--space-16) 0; }
 .my-account__info { border: 1px solid var(--color-border-light); padding: clamp(16px, 2.08vw, 40px); border-radius: 6px; overflow-wrap: anywhere; }
@@ -262,6 +362,133 @@
     .my-account__error { color: var(--color-primary); }
 }
 
+// 주문내역 · 반품 진행 단계 (반품 접수 → 회수 완료 → 환불 완료). 현재 단계 라벨만 굵게 보여 준다
+.my-account__return-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    border-top: var(--border-width) solid var(--color-border-light);
+    padding: var(--space-24) var(--space-32);
+    list-style: none;
+    color: var(--color-text-secondary);
+    font-size: var(--type-body-small);
+    line-height: 22px;
+    letter-spacing: .05px;
+
+    li { display: flex; align-items: center; gap: var(--space-8); }
+    li + li::before { content: ""; width: 48px; height: 1px; background: var(--color-border-light); }
+    span {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border: var(--border-width) solid var(--color-border);
+        border-radius: 50%;
+        background: var(--color-background);
+        font-size: var(--type-caption-small);
+        font-weight: 500;
+        line-height: 16px;
+        letter-spacing: .3px;
+    }
+    li[data-done="true"] span { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-dark); }
+    li[aria-current="step"] { color: var(--color-text); font-size: var(--type-body-medium); font-weight: 700; line-height: 26px; letter-spacing: 0; }
+}
+
+// 주문내역 · 반품·환불 신청 팝업과 삭제·취소·신청 확인 팝업
+.my-account-dialog:is([data-variant="return"], [data-variant="confirm"]) {
+    --account-dialog-width: 560px;
+    &[data-variant="confirm"] { --account-dialog-width: 440px; }
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+
+    header { margin-bottom: var(--space-8); }
+    h2 { font-size: var(--type-heading-5); font-weight: 500; line-height: 30px; }
+    header button { width: 26px; height: 26px; color: var(--color-text-secondary); }
+}
+
+.my-account-return, .my-account-confirm {
+    display: grid;
+    gap: var(--space-24);
+    font-size: var(--type-body-small);
+    line-height: 22px;
+
+    p { margin: 0; }
+    &__lead { letter-spacing: .05px; }
+    &__target { border-radius: 6px; padding: var(--space-16); background: #f5f5f5; color: var(--color-text) !important; letter-spacing: .05px; }
+    &__product, &__summary {
+        display: grid;
+        border-radius: 6px;
+        padding: var(--space-16) var(--space-24);
+        background: #f5f5f5;
+    }
+    &__product {
+        gap: var(--space-4);
+        strong { font-size: var(--type-body-medium); line-height: 26px; }
+        span { color: var(--color-text-secondary); }
+    }
+    fieldset { display: grid; gap: var(--space-8); min-width: 0; margin: 0; border: 0; padding: 0; }
+    legend { padding: 0; margin-bottom: var(--space-8); font-size: var(--type-body-medium); font-weight: 700; line-height: 26px; }
+    &__options { display: grid; }
+    &__options[data-inline] { display: flex; flex-wrap: wrap; gap: 0 var(--space-24); }
+    label.my-account-return__choice {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        padding: var(--space-8) 0;
+        font-size: var(--type-body-medium);
+        font-weight: 400;
+        line-height: 26px;
+        cursor: pointer;
+        &:has(:checked) { font-weight: 700; }
+    }
+    input[type="radio"] {
+        appearance: none;
+        width: 20px;
+        min-width: 20px;
+        height: 20px;
+        min-height: 0;
+        margin: 0;
+        border: 1.5px solid var(--color-border);
+        border-radius: 50%;
+        padding: 0;
+        background: var(--color-background);
+        cursor: pointer;
+        &:checked { border: 6px solid var(--color-primary); }
+        &:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+    }
+    textarea {
+        min-height: 88px;
+        resize: vertical;
+        border-color: var(--color-border);
+        padding: var(--space-12) var(--space-16);
+        font-size: var(--type-body-small);
+        line-height: 22px;
+        &::placeholder { color: var(--color-text-secondary); }
+    }
+    &__summary {
+        gap: var(--space-12);
+        margin: 0;
+        div { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); }
+        dt { color: var(--color-text-secondary); }
+        dd { margin: 0; text-align: right; }
+        [data-total] {
+            border-top: var(--border-width) solid var(--color-border-light);
+            padding-top: var(--space-12);
+            dt { color: var(--color-text); font-size: var(--type-body-medium); font-weight: 700; line-height: 26px; }
+            dd { color: var(--color-primary); font-size: var(--type-heading-6); font-weight: 700; line-height: 26px; letter-spacing: .1px; }
+        }
+    }
+    &__note { font-size: var(--type-caption-small); font-weight: 500; line-height: 16px; letter-spacing: .3px; }
+    &__actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-8);
+        .my-account__button { min-height: 48px; font-size: var(--type-button-large); letter-spacing: 1px; }
+        .my-account__button:not(.my-account__button--dark, .my-account__button--danger) { background: var(--color-background); }
+    }
+}
+
 .my-account :is(input, select, textarea):focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: -2px;
@@ -337,7 +564,7 @@
     p { color: var(--color-text-secondary); font-size: .875rem; }
 }
 
-.my-account__content[data-section="reservations"] .my-account__booking .my-account__row { gap: var(--space-16) 0; }
+.my-account__content[data-section="reservations"] .my-account__booking .my-account__row { gap: var(--space-16) var(--space-32); }
 
 .my-account__pagination {
     display: flex;
@@ -462,6 +689,21 @@
     p { display: flex; align-items: center; gap: var(--space-8); }
     svg { flex: none; }
     button { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; background: transparent; }
+}
+
+// 제목과 안내 문구가 함께 있는 완료 안내 (반품·환불 신청 완료 등)
+.my-account__toast[data-detail] {
+    align-items: flex-start;
+    width: min(440px, calc(100vw - 32px));
+    border: 0;
+    padding: var(--space-24) 20px var(--space-24) var(--space-24);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+
+    > svg { margin-top: 5px; color: var(--color-text); }
+    > div { display: grid; flex: 1; gap: var(--space-4); min-width: 0; }
+    p { display: block; margin: 0; font-size: var(--type-body-large); line-height: 30px; }
+    p + p { color: var(--color-text-secondary); font-size: var(--type-body-small); line-height: 22px; letter-spacing: .05px; }
+    button { width: 20px; height: 30px; color: var(--color-text-secondary); }
 }
 
 .my-account__withdrawn > svg { margin-bottom: var(--space-24); }

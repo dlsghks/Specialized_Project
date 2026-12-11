@@ -1,0 +1,160 @@
+// 주문/결제(02) 시안 전용 스타일. 장바구니와 같이 쓰는 기본은 Cart.scss에 있고 여기서는 주문서만 덮어쓴다.
+.order-flow[data-step="1"] .order-flow__heading-row > span { font-size: var(--type-body-large); line-height: 30px; }
+.order-flow[data-step="1"] .order-flow__crumb { font-size: var(--type-caption-large); line-height: 18px; }
+
+.order-checkout {
+    .order-block, .order-summary { background: var(--color-background); }
+    .order-block h2, .order-block h3, .order-summary h2 { font-size: var(--type-heading-6); line-height: 26px; letter-spacing: .1px; font-weight: 700; }
+
+    // 카드 머리글: 제목·설명 + 오른쪽 편집 버튼
+    .order-block__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
+    .order-block__heading p { margin-top: var(--space-4); font-size: var(--type-body-small); line-height: 22px; }
+    .order-block__edit { flex: none; min-height: 36px; padding: var(--space-8) var(--space-16); font-size: var(--type-button-small); line-height: 16px; }
+
+    // 입력칸: 라벨 Caption/Small + 빨간 *, 칸 48px · 테두리 #C4C4C4 · 모서리 4px
+    .order-field { gap: var(--space-8); font-size: var(--type-caption-small); line-height: 16px; font-weight: 500; letter-spacing: .3px; }
+    .order-field__required { margin-inline-start: 2px; color: var(--color-primary); }
+    .order-field :is(input, select), .order-coupon input {
+        min-height: 48px;
+        padding: 0 var(--space-16);
+        border-color: var(--color-border);
+        border-radius: 4px;
+        font-size: var(--type-body-small);
+        line-height: 22px;
+        font-weight: 400;
+        letter-spacing: .05px;
+        &::placeholder { color: var(--color-text-secondary); }
+        &:disabled { background: var(--color-background-light); }
+    }
+    .order-field select { appearance: none; padding-inline-end: 44px; background: var(--color-background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23222' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center; }
+    .order-form-row, .order-form-action { gap: var(--space-16); }
+    .order-postcode { width: auto; grid-template-columns: minmax(0, 300px) auto; justify-content: start; gap: var(--space-8); }
+    .order-postcode > .order-button { min-width: 109px; padding: 0 var(--space-24); }
+
+    // 체크박스 20px · 체크되면 검정 바탕에 흰 체크
+    input[type="checkbox"] {
+        appearance: none;
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        border: 1px solid var(--color-border);
+        border-radius: 2px;
+        background: var(--color-background);
+        &:checked { border-color: var(--color-text); background: var(--color-text) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m3 7.5 2.5 2.5L11 4.5'/%3E%3C/svg%3E") no-repeat center; }
+    }
+    .order-checkbox { gap: var(--space-12); font-size: var(--type-body-small); line-height: 22px; }
+
+    .order-note, .order-account-note { border-radius: 4px; background: var(--color-background-light); font-size: var(--type-body-small); line-height: 22px; }
+    .order-note { padding: var(--space-16) 20px; color: var(--color-text-secondary); }
+    .order-note strong { margin-bottom: var(--space-4); color: var(--color-text); }
+    .order-account-note { padding: 10px var(--space-16); }
+    .order-account-note a { text-underline-offset: 3px; }
+    .order-validation { padding: var(--space-12) var(--space-16); background: rgb(168 0 0 / 6%); font-size: var(--type-body-small); }
+    .order-agreements { gap: var(--space-16); }
+}
+
+// 묶음 제목: 주문 수령 방법 확인 / 결제 정보 (H5 Medium)
+.order-checkout__section-title { margin-top: var(--space-16); font-size: var(--type-heading-5); line-height: 30px; font-weight: 500; }
+
+// 수령 방법 머리글: 48px 원 아이콘 + 제목·배송사 + 상품 줄
+.order-checkout .order-fulfillment-heading {
+    padding-bottom: var(--space-24);
+    h3 { display: flex; align-items: baseline; gap: var(--space-8); font-size: var(--type-button-large); line-height: 20px; }
+    h3 small { color: var(--color-text-secondary); font-size: var(--type-caption-large); font-weight: 400; line-height: 18px; }
+    p { margin-top: var(--space-4); font-size: var(--type-body-small); line-height: 22px; }
+}
+.order-fulfillment-heading__icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--color-background-light); }
+
+.order-checkout .order-pickup {
+    min-height: 72px;
+    font-size: var(--type-body-small);
+    line-height: 22px;
+    span { font-weight: 700; }
+    .order-pickup__address { margin-top: 2px; font-weight: 400; }
+    small { color: var(--color-text); font-size: var(--type-button-small); font-weight: 700; }
+}
+
+// 쿠폰: 보유 쿠폰 라디오 목록 + 쿠폰 코드
+.order-coupons {
+    display: grid;
+    gap: var(--space-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    legend { margin-bottom: var(--space-8); font-size: var(--type-caption-small); line-height: 16px; font-weight: 500; }
+    legend strong { color: var(--color-primary); }
+}
+.order-coupons__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-height: 70px;
+    padding: 14px var(--space-16);
+    border: 1px solid var(--color-border-light);
+    border-radius: 4px;
+    cursor: pointer;
+    input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--color-primary); }
+    &:has(:checked) { border-color: var(--color-primary); }
+    > b { margin-inline-start: auto; color: var(--color-primary); font: 700 var(--type-body-en-medium)/22px var(--font-display); white-space: nowrap; }
+    &[data-disabled] { background: var(--color-background-light); cursor: not-allowed; }
+    &[data-disabled] :is(strong, small, b) { opacity: .5; }
+}
+.order-coupons__info {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    strong { font-size: var(--type-body-small); line-height: 22px; }
+    small { color: var(--color-text-secondary); font-size: var(--type-caption-large); line-height: 18px; }
+    em { color: var(--color-primary); font-size: var(--type-caption-large); font-style: normal; line-height: 18px; }
+}
+.order-checkout .order-coupon {
+    label { font-size: var(--type-caption-small); line-height: 16px; font-weight: 500; }
+    > div > .order-button { min-width: 77px; min-height: 48px; }
+    small { font-size: var(--type-caption-large); }
+}
+
+// 결제 수단: 56px 행, 고르면 1.5px 검정 테두리
+.order-checkout {
+    .order-payment__methods { gap: var(--space-8); }
+    .order-payment__method {
+        min-height: 56px;
+        padding: 0 20px;
+        border-radius: 4px;
+        font-size: var(--type-body-small);
+        &:has(:checked) { border-color: var(--color-text); box-shadow: inset 0 0 0 .5px var(--color-text); font-weight: 700; }
+        input { width: 20px; height: 20px; margin: 0; }
+    }
+    .order-payment__cards { padding: var(--space-16) 0 var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+    .order-payment__cards .order-payment__saved { min-height: 88px; border-radius: 8px; }
+    .order-payment__cards > .order-button:not(.order-payment__saved) { min-height: 88px; border: 0; border-radius: 8px; background: var(--color-background-light); justify-content: center; }
+}
+
+// 주문 요약
+.order-checkout .order-summary {
+    .order-item__info p { font-size: var(--type-caption-large); line-height: 18px; }
+    .order-item__amount strong, dd { font-family: var(--font-display); }
+    dl > .order-summary__total { padding: var(--space-16); border-radius: 8px; }
+    dl > .order-summary__total dt { font-size: var(--type-button-large); }
+    dl > .order-summary__total dd { font-size: var(--type-heading-5); line-height: 30px; }
+}
+.order-summary__note { color: var(--color-text-secondary); font-size: var(--type-caption-large); line-height: 18px; }
+
+// 하단 주문 합계 + 주문하기 (필수 항목을 다 채우기 전에는 회색)
+.order-checkout .order-checkout__pay {
+    min-height: 88px;
+    padding-block: var(--space-16);
+    > p { display: flex; align-items: baseline; gap: var(--space-16); margin-inline-end: auto; }
+    > p strong { font-size: var(--type-heading-6); line-height: 26px; }
+    > p span { font: 700 var(--type-heading-5)/30px var(--font-display); }
+    > .order-button { min-height: 56px; min-width: min(100%, 320px); font-size: var(--type-button-large); line-height: 20px; letter-spacing: 1px; }
+    > .order-button--primary:disabled { opacity: 1; border-color: var(--color-border-light); background: var(--color-border-light); color: var(--color-text-secondary); cursor: not-allowed; }
+}
+
+@media (max-width: 520px) {
+    .order-checkout .order-postcode { grid-template-columns: minmax(0, 1fr) auto; }
+    .order-checkout .order-block__heading { flex-wrap: wrap; }
+}

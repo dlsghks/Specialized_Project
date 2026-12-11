@@ -2,6 +2,7 @@ import { firebaseConfig } from "../firebase/firebaseConfig";
 import { getAccountUser } from "./accountActivity";
 import { useMemo, useSyncExternalStore } from "react";
 import { gearImage, readLegacyGearCart, type GearItem } from "./commerce/gearCart";
+import { heldCouponDiscount, type CouponChoice } from "./commerce/coupons";
 
 export type CartItem = {
     id: string;
@@ -80,7 +81,8 @@ export type OrderRequest = {
     pickupFitting?: boolean;
     deliveryNote?: string;
     payment: PaymentMethod;
-    coupon: boolean;
+    // true와 "DEMO"는 쿠폰 코드, 나머지는 주문서 보유 쿠폰
+    coupon: boolean | CouponChoice;
     points: number;
 };
 
@@ -107,9 +109,10 @@ export function gearCartItem(gear: GearItem): CartItem {
     };
 }
 
-export function calculateTotals(items: readonly CartItem[], coupon = false, points = 0): Totals {
+export function calculateTotals(items: readonly CartItem[], coupon: boolean | CouponChoice = false, points = 0): Totals {
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const discount = Math.min(subtotal, (coupon ? demoCoupon : 0) + Math.min(demoPoints, Math.max(0, points)));
+    const couponAmount = coupon === true || coupon === "DEMO" ? demoCoupon : heldCouponDiscount(coupon, subtotal);
+    const discount = Math.min(subtotal, couponAmount + Math.min(demoPoints, Math.max(0, points)));
     return { subtotal, discount, total: subtotal - discount };
 }
 

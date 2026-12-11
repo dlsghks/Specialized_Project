@@ -1,6 +1,7 @@
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { LoaderCircle } from "lucide-react";
 import { OrderDialogClose } from "../../../components/commerce/OrderDialogClose";
+import { PostcodeSearch, type PostcodeResult } from "../../../components/forms/PostcodeSearch";
 import { calculateTotals, type OrderRequest } from "../../../data/commerce";
 import { won } from "../../../data/products";
 
@@ -32,15 +33,22 @@ export function PaymentConfirmation({ dialog, review, pending, bank, error, cart
     </dialog>;
 }
 
-export function DemoAddressDialog({ dialog, sample, onSelect }: {
-    dialog: RefObject<HTMLDialogElement | null>;
-    sample: { postcode: string; address: string };
-    onSelect: () => void;
+// 주문서 주소 검색: 열려 있는 동안만 카카오 우편번호 검색을 붙이고, 주소를 고르면 onSelect로 넘긴다
+export function AddressSearchDialog({ open, onClose, onSelect }: {
+    open: boolean;
+    onClose: () => void;
+    onSelect: (result: PostcodeResult) => void;
 }) {
-    return <dialog className="order-dialog" ref={dialog} aria-labelledby="delivery-search-title">
-        <OrderDialogClose onClose={() => dialog.current?.close()} />
-        <h2 id="delivery-search-title">테스트 주소 검색</h2>
-        <button type="button" className="order-button order-address-option" onClick={() => { onSelect(); dialog.current?.close(); }}>{sample.postcode} · {sample.address}</button>
-        <form method="dialog" className="order-dialog__actions"><button className="order-button">닫기</button></form>
+    const dialog = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const element = dialog.current;
+        if (!element) return;
+        if (open && !element.open) element.showModal();
+        if (!open && element.open) element.close();
+    }, [open]);
+    return <dialog className="order-dialog order-dialog--address" ref={dialog} aria-labelledby="delivery-search-title" onClose={onClose}>
+        <OrderDialogClose onClose={onClose} />
+        <h2 id="delivery-search-title">우편번호 검색</h2>
+        {open && <PostcodeSearch className="order-address-search" onSelect={onSelect} />}
     </dialog>;
 }

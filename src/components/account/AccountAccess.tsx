@@ -246,13 +246,13 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                             </div>}
                             <div className="account-access__field">
                                 <label htmlFor="account-email">이메일</label>
-                                <input id="account-email" name="email" type="email" autoComplete="email" placeholder="이메일 주소를 입력해 주세요"
+                                <input id="account-email" name="email" type="email" autoComplete="email" placeholder={signup ? "이메일 주소를 입력해 주세요" : "test@example.com"}
                                     value={email} onChange={(event) => setEmail(event.target.value)} required />
                             </div>
                             {!resetMode && <div className="account-access__field">
                                 <label htmlFor="account-password">비밀번호</label>
                                 <PasswordField id="account-password" name="password" autoComplete={signup ? "new-password" : "current-password"}
-                                    placeholder="비밀번호를 입력해 주세요" minLength={signup ? 6 : undefined} value={password} onChange={setPassword} />
+                                    placeholder={signup ? "비밀번호를 입력해 주세요" : "1234"} minLength={signup ? 6 : undefined} value={password} onChange={setPassword} />
                             </div>}
                             {signup && <>
                                 <div className="account-access__field">
