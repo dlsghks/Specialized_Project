@@ -130,7 +130,7 @@ function guestSnapshot() {
     }
 }
 
-function isCartItem(value: unknown): value is CartItem {
+export function isCartItem(value: unknown): value is CartItem {
     const item = value as Partial<CartItem> | null;
     return typeof item?.id === "string" &&
         typeof item.name === "string" &&
@@ -385,7 +385,7 @@ export async function resumeGuestOrder(uid: string, selectedIds: string[]) {
     return combined;
 }
 
-export function addCartItem(item: CartItem, once = false) {
+export function addCartItem(item: CartItem, once = false, expectedUid?: string) {
     return updateShop((state) => {
         const existing = state.cart.find(({ id }) => id === item.id);
         const preferredShipping = item.preferredShipping ?? existing?.preferredShipping;
@@ -396,7 +396,7 @@ export function addCartItem(item: CartItem, once = false) {
             quantity: once ? line.quantity : Math.min(maxQuantity, line.quantity + item.quantity),
         }) : [...state.cart, item];
         return { ...state, cart };
-    });
+    }, undefined, expectedUid);
 }
 
 export function replaceCartItem(previousId: string, item: CartItem) {

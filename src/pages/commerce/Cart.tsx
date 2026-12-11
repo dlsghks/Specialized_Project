@@ -1,4 +1,4 @@
-import { AccountPrompt } from "../../components/ui/AccountPrompt";
+import { CheckoutPrompt } from "../../components/commerce/CheckoutPrompt";
 import { FulfillmentOptions } from "../../components/commerce/FulfillmentOptions";
 import { CartMerchandise } from "./sections/CartMerchandise";
 import { CartRemoveDialog } from "./sections/CartRemoveDialog";
@@ -132,11 +132,7 @@ export function Cart() {
             <CartMerchandise wishlist={wishlist} pending={pending} onAdd={(item) => {
                 if (!pending) void update(() => addCartItem({ ...item, quantity: 1 }));
             }} />
-            {!member && <AccountPrompt dialog={orderDialog} eyebrow="CHECKOUT" heading="로그인하고 주문하시겠어요?"
-                description="로그인하면 마이페이지에서 주문 내역과 배송 상태를 확인할 수 있어요."
-                note="회원가입 없이도 주문할 수 있어요."
-                state={{ returnTo: "/checkout", returnState: checkout, resumeGuestOrder: true }}
-                onGuest={proceed} />}
+            {!member && <CheckoutPrompt dialog={orderDialog} checkout={checkout} onGuest={proceed} />}
             <CartRemoveDialog dialog={deleteDialog} count={removeIds.length} pending={pending} needsLogin={needsLogin} error={error} onConfirm={confirmRemoval} onClose={() => setRemoveOpen(false)} />
         </OrderPage>
     );

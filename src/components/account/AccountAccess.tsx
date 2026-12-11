@@ -6,7 +6,7 @@ import "swiper/css";
 import { getRiderReviews, riderReviewPath } from "../../data/riderReviews";
 import "../../styles/pages/Login.scss";
 
-import { resumeGuestOrder } from "../../data/commerce";
+import { addCartItem, isCartItem, resumeGuestOrder } from "../../data/commerce";
 import { firebaseConfig } from "../../firebase/firebaseConfig";
 
 const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId);
@@ -153,7 +153,18 @@ export function AccountAccess({ signup = false }: { signup?: boolean }) {
                     // Storage can be unavailable in private or restricted browsers.
                 }
             }
-            if (returnTo === "/checkout" && state?.resumeGuestOrder && Array.isArray(returnState?.selectedIds)) {
+            if (returnTo === "/checkout" && state?.directItem) {
+                const item = state.directItem;
+                try {
+                    if (!auth.currentUser || !isCartItem(item) || item.id !== returnState?.buyNowId || item.quantity !== 1) {
+                        throw new Error("Invalid direct purchase");
+                    }
+                    await addCartItem(item, true, auth.currentUser.uid);
+                } catch {
+                    navigate("/cart", { replace: true, state: { cartNotice: "바로 구매 상품을 담지 못했어요. 상품을 다시 선택해 주세요." } });
+                    return;
+                }
+            } else if (returnTo === "/checkout" && state?.resumeGuestOrder && Array.isArray(returnState?.selectedIds)) {
                 try {
                     if (!auth.currentUser) throw new Error("Missing account");
                     const combined = await resumeGuestOrder(auth.currentUser.uid, returnState.selectedIds);

@@ -1,3 +1,4 @@
+import { CheckoutPrompt } from "../../components/commerce/CheckoutPrompt";
 import { catalogCartItem } from "../../data/commerce/catalogCartItem";
 import { Heart, Share } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import { ProductFulfillment } from "../../components/products/ProductFulfillment
 import { ProductGallery } from "../../components/products/ProductGallery";
 import { ProductDetailSections } from "../../components/products/ProductDetailSections";
 import { getAccountUser, readAccountList, saveAccountEntry, writeAccountList } from "../../data/accountActivity";
-import { addCartItem, type CartItem, type ShippingMethod } from "../../data/commerce";
+import { addCartItem, useShop, type CartItem, type ShippingMethod } from "../../data/commerce";
 import { originalProductGallery } from "../../data/figmaProductPhotos";
 import { frameColorGallery } from "../../data/productColorFraming";
 import { bikes, formatProductPrice, products } from "../../data/products";
@@ -34,6 +35,8 @@ export function ProductDetail() {
 function ProductDetailView({ product, page, initialColor }: { product: Product; page?: ProductDetailData; initialColor: number }) {
     const { hash, pathname, search } = useLocation();
     const navigate = useNavigate();
+    const { member, loading: shopLoading } = useShop();
+    const orderDialog = useRef<HTMLDialogElement>(null);
     const purchasePending = useRef(false);
     const purchaseRow = useRef<HTMLDivElement>(null);
     const purchaseActions = useRef<HTMLDivElement>(null);
@@ -212,15 +215,23 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         geometryPanel.current.scrollIntoView();
     };
 
-    const addProduct = async (buyNow: boolean) => {
-        if (!canPurchase || product.price === null || needsSize || purchasePending.current) return;
+    const directItem = canPurchase && product.price !== null && !needsSize
+        ? catalogCartItem(product, color?.name, size, shipping, gallery[0]?.image, store) : undefined;
+    const checkout = directItem && { buyNowId: directItem.id, shipping, store };
+
+    const addProduct = async (buyNow: boolean, guestConfirmed = false) => {
+        if (!directItem || !checkout || purchasePending.current) return;
+        if (buyNow && !member && !guestConfirmed) {
+            orderDialog.current?.showModal();
+            return;
+        }
         purchasePending.current = true;
         setAdding(true);
         setPurchaseStatus("");
         try {
-            const item = catalogCartItem(product, color?.name, size, shipping, gallery[0]?.image, store);
+            const item = directItem;
             await addCartItem(item, buyNow);
-            if (buyNow) navigate("/checkout", { state: { buyNowId: item.id, shipping, store } });
+            if (buyNow) navigate("/checkout", { state: checkout });
             else setAddedItem({ ...item, image: gallery[0]?.fallbackImage ?? item.image ?? product.image });
         } catch {
             setPurchaseStatus("error");
@@ -301,7 +312,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         {customModel ? <Link to={`/customize/${customModel}`}>3D 커스텀</Link> :
                             bikes.includes(product) && <button type="button" disabled title="이 상품은 3D 커스텀을 지원하지 않아요.">3D 커스텀</button>}
                         <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
-                        <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding}
+                        <button className="product-purchase__buy" type="button" disabled={!canPurchase || needsSize || adding || shopLoading}
                             onClick={() => { void addProduct(true); }}>바로 구매</button>
                     </div>
                     {purchaseStatus && (
@@ -322,10 +333,15 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                 <strong className="product-sticky-purchase__price">{formatProductPrice(product.price, page?.priceFrom)}</strong>
                 <div className="product-sticky-purchase__actions">
                     <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
-                    <button type="button" className="product-sticky-purchase__buy" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(true); }}>바로 구매</button>
+                    <button type="button" className="product-sticky-purchase__buy" disabled={!canPurchase || needsSize || adding || shopLoading} onClick={() => { void addProduct(true); }}>바로 구매</button>
                 </div>
                 {purchaseStatus && <span className="product-sticky-purchase__error" role="status">상품을 담지 못했어요. 다시 시도해 주세요.</span>}
             </aside>}
+            {!member && directItem && checkout && <CheckoutPrompt dialog={orderDialog} checkout={checkout}
+                directItem={directItem} onGuest={() => {
+                    orderDialog.current?.close();
+                    void addProduct(true, true);
+                }} />}
             {addedItem && <CartAddedDrawer item={addedItem} isBike={bikes.includes(product)} store={shipping === "pickup" ? store : null} onClose={() => setAddedItem(null)} />}
             <ProductDetailSections product={product} page={page} detailsUrl={purchaseUrl} size={size} premium={premium} geometryPanel={geometryPanel} matchingReviews={productReviews} showReviews={showReviews} />
         </article>
