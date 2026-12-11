@@ -35,6 +35,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
     const navigate = useNavigate();
     const purchasePending = useRef(false);
     const purchaseRow = useRef<HTMLDivElement>(null);
+    const purchaseActions = useRef<HTMLDivElement>(null);
     const [stickyPurchase, setStickyPurchase] = useState(false);
     useEffect(() => {
         const update = () => {
@@ -137,6 +138,53 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
         else window.scrollTo(0, 0);
     }, [hash]);
 
+    const purchaseScroll = useRef<AbortController | null>(null);
+    useEffect(() => () => purchaseScroll.current?.abort(), []);
+
+    const selectSize = (value: ProductSize) => {
+        setSize(value);
+        setPurchaseStatus("");
+        purchaseScroll.current?.abort();
+        const controller = new AbortController();
+        purchaseScroll.current = controller;
+        const { signal } = controller;
+        requestAnimationFrame(() => {
+            const actions = purchaseActions.current;
+            if (!actions || signal.aborted) return;
+            const launcher = document.querySelector(".ai-assistant__launcher");
+            const bounds = launcher?.getBoundingClientRect();
+            let limit = window.innerHeight;
+            if (launcher && bounds?.height) {
+                // Reserve the TOP button's slot too, since it can appear mid-scroll.
+                const gap = parseFloat(getComputedStyle(launcher).getPropertyValue("--assistant-button-gap")) || 0;
+                limit = bounds.top - bounds.height - gap;
+            }
+            const distance = actions.getBoundingClientRect().bottom + 24 - limit;
+            if (distance <= 0) return;
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                window.scrollBy({ top: distance, behavior: "instant" });
+                return;
+            }
+
+            const start = window.scrollY;
+            const duration = Math.min(650, 360 + distance * 0.5);
+            const started = performance.now();
+            const stop = () => controller.abort();
+            for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "resize"]) {
+                window.addEventListener(event, stop, { passive: true, signal });
+            }
+            const animate = (now: number) => {
+                if (signal.aborted) return;
+                const progress = Math.min(1, Math.max(0, (now - started) / duration));
+                const eased = progress * progress * (3 - 2 * progress);
+                window.scrollTo({ top: start + distance * eased, behavior: "instant" });
+                if (progress < 1) requestAnimationFrame(animate);
+                else stop();
+            };
+            requestAnimationFrame(animate);
+        });
+    };
+
     const returnToOption = () => {
         window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     };
@@ -235,7 +283,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                             <div className="product-options__choices product-options__sizes">
                                 {sizes.map(({ value, available }) => (
                                     <button key={value} type="button" disabled={available === false} aria-pressed={value === size}
-                                        onClick={() => { setSize(value); setPurchaseStatus(""); }}>{value}</button>
+                                        onClick={() => selectSize(value)}>{value}</button>
                                 ))}
                             </div>
                         </> : <div className="product-options__heading"><h2>사이즈</h2><p>선택 옵션 미등록</p></div>}
@@ -258,7 +306,7 @@ function ProductDetailView({ product, page, initialColor }: { product: Product; 
                         {summary && <p>{summary}</p>}
                         {!canPurchase && <p>가격 미등록 상품입니다.</p>}
                     </div>
-                    <div className="product-purchase__actions">
+                    <div className="product-purchase__actions" ref={purchaseActions}>
                         {customModel ? <Link to={`/customize/${customModel}`}>3D 커스텀</Link> :
                             bikes.includes(product) && <button type="button" disabled title="이 상품은 3D 커스텀을 지원하지 않아요.">3D 커스텀</button>}
                         <button type="button" disabled={!canPurchase || needsSize || adding} onClick={() => { void addProduct(false); }}>장바구니 담기</button>
