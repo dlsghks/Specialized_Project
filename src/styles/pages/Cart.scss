@@ -348,7 +348,12 @@ p.order-field-error { margin: var(--space-8) 0 0; }
     .order-dialog--cart-delete .order-dialog__actions { grid-auto-flow: row; }
 }
 
-.order-address-option { width: 100%; }
+// 주문서 우편번호 검색 팝업: 카카오 검색 화면이 들어갈 높이를 잡아 준다
+.order-dialog--address {
+    width: min(560px, calc(100% - 32px));
+    h2 { padding-inline-end: var(--space-32); }
+}
+.order-address-search { width: 100%; height: min(480px, calc(100dvh - 200px)); }
 .order-demo-stores { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
 .order-processing { display: grid; gap: var(--space-12); justify-items: center; text-align: center; }
 .order-processing svg { color: var(--order-red); animation: order-spin 1s linear infinite; }

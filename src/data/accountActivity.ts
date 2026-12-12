@@ -14,7 +14,7 @@ export type AccountEntry = {
     configuration?: unknown;
 };
 
-export type AccountList = "recent" | "wishlist" | "bookings" | "gear" | "builds" | "finder" | "fitting" | "addresses" | "payments" | "profile" | "hidden-orders" | "inquiries";
+export type AccountList = "recent" | "wishlist" | "bookings" | "gear" | "builds" | "finder" | "fitting" | "addresses" | "payments" | "profile" | "hidden-orders" | "inquiries" | "returns" | "cancels";
 const eventName = "specialized-account-updated";
 
 function key(uid: string, list: AccountList) {
