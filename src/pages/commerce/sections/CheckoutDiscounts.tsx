@@ -1,24 +1,77 @@
-import { OrderCoupon } from "../../../components/commerce/OrderCoupon";
+import { useEffect, useState } from "react";
+import { getAccountUser } from "../../../data/accountActivity";
+import { couponCatalog, couponUnavailable, findCouponCode, readIssuedCoupons, writeIssuedCoupons, type CouponChoice } from "../../../data/commerce/coupons";
+import { CheckoutSectionHeading } from "./CheckoutSectionHeading";
 
-export function CheckoutDiscounts({ coupon, member, pickup, pickupFitting, availablePoints, usedPoints,
-    onCouponChange, onPickupFittingChange, onPointsChange }: {
-    coupon: boolean; member?: boolean; pickup: boolean; pickupFitting: boolean; availablePoints: number; usedPoints: number;
-    onCouponChange: (applied: boolean) => void; onPickupFittingChange: (applied: boolean) => void; onPointsChange: (points: number) => void;
+type Issued = Exclude<CouponChoice, "">;
+
+// 쿠폰 · 할인: 쿠폰 코드를 입력하면 쿠폰이 발급돼 보유 쿠폰에 추가되고, 보유 쿠폰 중 하나를 골라 쓴다
+export function CheckoutDiscounts({ coupon, pickup, subtotal, onCouponChange }: {
+    coupon: CouponChoice; pickup: boolean; subtotal: number;
+    onCouponChange: (coupon: CouponChoice) => void;
 }) {
+    const [uid, setUid] = useState("");
+    // 장바구니에서 DEMO 쿠폰을 적용하고 넘어왔다면 발급된 쿠폰으로 보여 준다
+    const [held, setHeld] = useState<Issued[]>(coupon ? [coupon] : []);
+    const [code, setCode] = useState("");
+    const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        void getAccountUser().then((user) => {
+            if (!active || !user) return;
+            setUid(user.uid);
+            setHeld((current) => {
+                const merged = [...new Set([...readIssuedCoupons(user.uid), ...current])];
+                writeIssuedCoupons(user.uid, merged);
+                return merged;
+            });
+        }).catch(() => {});
+        return () => { active = false; };
+    }, []);
+
+    const issue = () => {
+        const id = findCouponCode(code);
+        if (!id) { setMessage({ text: "사용할 수 없는 쿠폰 코드예요.", error: true }); return; }
+        setCode("");
+        if (held.includes(id)) {
+            setMessage({ text: "이미 받은 쿠폰이에요." });
+        } else {
+            const next = [...held, id];
+            setHeld(next);
+            if (uid) writeIssuedCoupons(uid, next);
+            setMessage({ text: `${couponCatalog[id].name} 쿠폰이 발급됐어요.` });
+        }
+        if (!couponUnavailable(id, { subtotal, pickup })) onCouponChange(id);
+    };
+
     return <section className="order-block">
-        <header className="order-block__heading"><h2>쿠폰 · 할인</h2><p>장바구니에서 적용한 쿠폰을 여기에서 확인하고 바꿀 수 있어요.</p></header>
-        <OrderCoupon applied={coupon} onChange={onCouponChange} member={member} />
-        {pickup && <label className="order-checkbox order-pickup-benefit">
-            <input type="checkbox" checked={pickupFitting} onChange={(event) => onPickupFittingChange(event.target.checked)} />
-            <span><strong>매장 수령 전용 피팅 쿠폰</strong><small>선택하면 시연 주문 내역에 피팅 혜택이 표시돼요.</small></span>
-        </label>}
-        <details className="order-points">
-            <summary>보유 포인트 {availablePoints.toLocaleString("ko-KR")}P · {availablePoints ? "사용 가능" : "사용할 수 있는 포인트 없음"}</summary>
-            <div className="order-form-action">
-                <label className="order-field">포인트<input type="number" min={0} max={availablePoints} disabled={!availablePoints} step={1}
-                    value={usedPoints} onChange={(event) => onPointsChange(Number(event.target.value))} /></label>
-                <button className="order-button" type="button" disabled={!availablePoints} onClick={() => onPointsChange(availablePoints)}>전액 사용</button>
+        <CheckoutSectionHeading title="쿠폰 · 할인" description="쿠폰 코드를 입력하면 쿠폰이 발급되고 바로 적용돼요." />
+        {held.length > 0 && <fieldset className="order-coupons">
+            <legend>보유 쿠폰 <strong>{held.length}장</strong></legend>
+            {held.map((id) => {
+                const { name, terms, benefit } = couponCatalog[id];
+                const reason = couponUnavailable(id, { subtotal, pickup });
+                return <label className="order-coupons__item" key={id} data-disabled={Boolean(reason) || undefined}>
+                    <input type="radio" name="checkout-coupon" checked={coupon === id} disabled={Boolean(reason)} onChange={() => onCouponChange(id)} />
+                    <span className="order-coupons__info"><strong>{name}</strong><small>{terms}</small>{reason && <em>{reason}</em>}</span>
+                    <b>{benefit}</b>
+                </label>;
+            })}
+            <label className="order-coupons__item">
+                <input type="radio" name="checkout-coupon" checked={coupon === ""} onChange={() => onCouponChange("")} />
+                <span className="order-coupons__info"><strong>쿠폰 사용 안 함</strong></span>
+            </label>
+        </fieldset>}
+        <div className="order-coupon">
+            <label htmlFor="order-coupon-code">쿠폰 코드</label>
+            <div>
+                <input id="order-coupon-code" value={code} placeholder="쿠폰 코드를 입력해 주세요" aria-invalid={message?.error || undefined}
+                    aria-describedby="order-coupon-message" onChange={(event) => { setCode(event.target.value); setMessage(null); }}
+                    onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); if (code.trim()) issue(); } }} />
+                <button className="order-button" type="button" disabled={!code.trim()} onClick={issue}>적용</button>
             </div>
-        </details>
+            <small id="order-coupon-message" role="status" data-error={message?.error}>{message?.text ?? "테스트 쿠폰 코드 DEMO · RIDE50K · NEW10 · PICKUP_FIT"}</small>
+        </div>
     </section>;
 }

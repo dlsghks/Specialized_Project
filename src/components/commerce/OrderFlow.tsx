@@ -50,9 +50,11 @@ type ItemControls = {
     selection?: (item: CartItem) => ReactNode;
     actions?: (item: CartItem) => ReactNode;
     remove?: (item: CartItem) => ReactNode;
+    // 상품 이름 아래 한 줄 설명을 바꿀 때 쓴다(주문서 요약: 배송 방법 · 수량 · 개당 가격)
+    describe?: (item: CartItem) => ReactNode;
 };
 
-export function OrderItems({ items, selection, actions, remove }: { items: readonly CartItem[] } & ItemControls) {
+export function OrderItems({ items, selection, actions, remove, describe }: { items: readonly CartItem[] } & ItemControls) {
     return (
         <ul className="order-items">
             {items.map((item) => (
@@ -64,7 +66,7 @@ export function OrderItems({ items, selection, actions, remove }: { items: reado
                     <div className="order-item__info">
                         <h3>{item.productId ? <Link to={`/products/${item.productId}`}>{item.name}</Link> : item.name}</h3>
                         {!!item.options?.length && <p className="order-item__options">{item.options.join(" / ")}</p>}
-                        <p>{selection ? [shippingMethods[itemShipping(item)], item.productId && `제품 번호 ${item.productId}`].filter(Boolean).join(" · ") : `수량 ${item.quantity}개`}</p>
+                        <p>{describe ? describe(item) : selection ? [shippingMethods[itemShipping(item)], item.productId && `제품 번호 ${item.productId}`].filter(Boolean).join(" · ") : `수량 ${item.quantity}개`}</p>
                     </div>
                     {actions?.(item)}
                     <div className="order-item__amount"><strong>{won.format(item.price * item.quantity)}</strong>
@@ -77,15 +79,15 @@ export function OrderItems({ items, selection, actions, remove }: { items: reado
     );
 }
 
-export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결제 금액", items, before, children, shipping }: {
-    totals: ReturnType<typeof calculateTotals>; title?: string; totalLabel?: string;
+export function OrderTotals({ totals, title = "결제 요약", totalLabel = "결제 금액", items, before, children, shipping, describe }: {
+    totals: ReturnType<typeof calculateTotals>; title?: string; totalLabel?: string; describe?: ItemControls["describe"];
     items?: readonly CartItem[]; before?: ReactNode; children?: ReactNode; shipping?: Order["shipping"] | "mixed";
 }) {
     return (
         <section className="order-summary">
             <header><h2>{title}</h2>{items && <small>상품 {items.length}개</small>}</header>
             {before}
-            {items && <OrderItems items={items} />}
+            {items && <OrderItems items={items} describe={describe} />}
             <dl>
                 <div><dt>상품 소계</dt><dd>{won.format(totals.subtotal)}</dd></div>
                 <div><dt>쿠폰 할인</dt><dd className="order-summary__discount">−{won.format(totals.discount)}</dd></div>

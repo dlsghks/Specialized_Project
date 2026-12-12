@@ -63,6 +63,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
     const filter = params.get("filter") ?? "전체";
     const [revision, setRevision] = useState(0);
     const [notice, setNotice] = useState("");
+    const [noticeDetail, setNoticeDetail] = useState("");
     const [error, setError] = useState("");
     const [profileFormVersion, setProfileFormVersion] = useState(0);
     const [editor, setEditor] = useState<Editor>();
@@ -75,9 +76,10 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
 
     useEffect(() => {
         if (!notice) return;
-        const timer = window.setTimeout(() => setNotice(""), 3200);
+        // 안내 문구가 있는 완료 안내는 시안대로 2초만 보여 준다
+        const timer = window.setTimeout(() => setNotice(""), noticeDetail ? 2000 : 3200);
         return () => window.clearTimeout(timer);
-    }, [notice, revision]);
+    }, [notice, noticeDetail, revision]);
 
     const list = (name: AccountList) => readAccountList(uid, name);
     const profile = list("profile")[0];
@@ -89,7 +91,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
     const finder = list("finder")[0];
     const hiddenOrders = new Set(list("hidden-orders").map(({ id }) => id));
     const visibleOrders = orders.filter(({ id, ownerId }) => ownerId === uid && !hiddenOrders.has(id));
-    const report = (message: string) => { setError(""); setNotice(message); setRevision((n) => n + 1); };
+    const report = (message: string, detail = "") => { setError(""); setNotice(message); setNoticeDetail(detail); setRevision((n) => n + 1); };
     const remove = (name: AccountList, entry: AccountEntry) => {
         writeAccountList(uid, name, list(name).filter(({ id }) => id !== entry.id));
         report("삭제했어요.");
@@ -127,10 +129,10 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
         </>;
     }
 
-    function tabs(values: readonly string[], selected = filter) {
+    function tabs(values: readonly string[], selected = filter, labels: Readonly<Record<string, string>> = {}) {
         return <div className="my-account__tabs" aria-label="목록 필터">
-            {values.map((label) => <button key={label} type="button" aria-pressed={selected === label}
-                onClick={() => updateParam("filter", label)}>{label}</button>)}
+            {values.map((value) => <button key={value} type="button" aria-pressed={selected === value}
+                onClick={() => updateParam("filter", value)}>{labels[value] ?? value}</button>)}
         </div>;
     }
 
@@ -283,7 +285,7 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
 
     let content: ReactNode;
     switch (current) {
-        case "orders": content = <OrdersSection {...{ visibleOrders, ordersLoading, ordersError, uid, filter, tabs, paged, setAction, report }} />; break;
+        case "orders": content = <OrdersSection {...{ visibleOrders, ordersLoading, ordersError, uid, filter, tabs, paged, report }} showReturns={() => updateParam("filter", "반품")} />; break;
         case "reservations": content = <ReservationsSection {...{ bookings, bookingsLoading, bookingsError, filter, tabs, paged, confirmRemove }} />; break;
         case "wishlist": case "builds":
             content = <SavedProductsSection entries={current === "wishlist" ? wish : builds} {...{ current, heading, oldest, sortControl, paged, addEntry, confirmRemove }} />;
@@ -327,7 +329,8 @@ function AccountHome({ user, onWithdraw }: { user: User; onWithdraw: () => void 
                 {current === "profile" && <Link className="my-account__back" to={path()}><ArrowLeft size={14} /> 마이페이지</Link>}
                 {current === "serials" && <Link className="my-account__back" to={path("gear")}><ArrowLeft size={14} /> My Gear</Link>}
                 <h1 className={current === "home" ? "my-account__sr-only" : undefined}>{heading}</h1>
-                {notice && <div className="my-account__toast"><p role="status"><CircleCheck size={18} aria-hidden="true" />{notice}</p><button type="button" aria-label="안내 닫기" onClick={() => setNotice("")}><X size={16} /></button></div>}
+                {notice && (noticeDetail ? <div className="my-account__toast" data-detail role="status"><CircleCheck size={20} aria-hidden="true" /><div><p>{notice}</p><p>{noticeDetail}</p></div><button type="button" aria-label="안내 닫기" onClick={() => setNotice("")}><X size={20} /></button></div>
+                    : <div className="my-account__toast"><p role="status"><CircleCheck size={18} aria-hidden="true" />{notice}</p><button type="button" aria-label="안내 닫기" onClick={() => setNotice("")}><X size={16} /></button></div>)}
                 {!action && !editor && !avatarOpen && !withdrawOpen && errorText}
                 {content}
             </section>
